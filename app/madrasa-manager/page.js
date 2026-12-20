@@ -46,9 +46,36 @@ const groups = [
 
 const packages = [
   { name: "Basic", desc: "Students, attendance, exams, fees, staff, reports" },
-  { name: "Madrasa", desc: "Basic + Hifz, hostel, kitchen, library, ID cards, timetable" },
-  { name: "School", desc: "Basic + timetable, datesheet, payroll, transport, library" },
+  { name: "Madrasa", desc: "Basic + Hifz, Paper Maker (Wifaq), hostel, kitchen, library, ID cards, timetable" },
+  { name: "School", desc: "Basic + Paper Maker (Boards), timetable, datesheet, payroll, transport, library" },
   { name: "Pro", desc: "Everything in Madrasa and School", best: true },
+];
+
+const madrasaPaper = [
+  "Full Wifaq syllabus — Banin and Banat, every darja and every paper (waraqa)",
+  "Real Arabic ibarat from 36 books and the Quran (matn from al-Maktaba al-Shamela)",
+  "Urdu instructions: tarjuma, tashreeh, tarkeeb, ikhtilaf-e-aimma, lughawi tahqeeq",
+  "Complete hadith with sanad and matn, poetry papers with verses only",
+  "Change, edit or save any question to your question bank in one click",
+  "Wifaq-style layout with roll number boxes, marks and your letterhead",
+];
+
+const schoolPaper = [
+  "Punjab Board, KPK Board, Federal Board and simple school patterns",
+  "Question bank by class, subject and chapter — add many at once",
+  "MCQs, fill in the blanks, true/false, matching, short and long questions",
+  "Separate objective sheet with bubbles, like the board paper",
+  "Answer key and A / B versions to stop copying",
+  "English or Urdu paper, change counts and marks any time",
+];
+
+const books = ["Quran", "Bukhari", "Muslim", "Tirmidhi", "Abu Dawud", "Nasai", "Ibn Majah", "Shamail", "Muwatta", "Tahawi", "Mishkat", "Riyad-us-Saliheen", "Hidaya 1-4", "Quduri", "Kanz", "Usool-ush-Shashi", "Tawdih", "Kafiya", "Jalalain", "Baidawi", "Al-Fawz-ul-Kabir", "Nukhbat-ul-Fikr", "Aqeedah Tahawiyya", "Maqamat", "Saba Muallaqat", "Hamasa", "Mutanabbi"];
+
+const papers = [
+  ["paper-quran", "Madrasa: Tarjuma o Tafseer (Quran)"],
+  ["paper-hadith", "Madrasa: Dawra-e-Hadith (Nasai, Ibn Majah)"],
+  ["paper-school", "School: Punjab Board pattern"],
+  ["paper-key", "School: answer key (Urdu paper)"],
 ];
 
 const posts = [
@@ -79,13 +106,14 @@ export default function MadrasaManagerPage() {
         <section className="bg-[#073d27] text-white">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.15fr_0.85fr] md:py-16">
             <div>
+              <a href="#paper-maker" className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#e8b94a] px-3.5 py-1 text-sm font-extrabold text-[#073d27] transition hover:bg-[#f3cd6b]">NEW · Paper Maker for madrasas &amp; schools →</a>
               <p className="text-sm font-bold tracking-wide text-[#e8b94a]">HMT SCHOOL &amp; MADRASA MANAGER</p>
               <h1 className="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">One app for your school &amp; madrasa.</h1>
               <p dir="rtl" className="mt-4 text-3xl leading-[1.9] text-[#e8b94a] sm:text-4xl" style={ur}>
                 اسکول اور مدرسے کا پورا نظام — ایک ہی ایپ میں
               </p>
               <p className="mt-3 max-w-xl text-lg text-emerald-50">
-                Admissions, attendance, Hifz, exams, fees, salaries, campuses and more. Urdu and English, on computer and mobile, without internet.
+                Admissions, attendance, Hifz, exams, exam papers, fees, salaries, campuses and more. Urdu and English, on computer and mobile, without internet.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <a href={WA} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-[#25d366] px-6 py-3.5 text-base font-extrabold text-[#06301b] shadow-lg transition hover:bg-[#3be37a]">
@@ -153,6 +181,53 @@ export default function MadrasaManagerPage() {
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* Paper Maker */}
+        <section id="paper-maker" className="scroll-mt-4 bg-[#073d27] py-14 text-white">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-sm font-bold tracking-wide text-[#e8b94a]">NEW · PAPER MAKER</p>
+                <h2 className="mt-1 text-3xl font-extrabold sm:text-4xl">Make a complete exam paper in minutes.</h2>
+                <p dir="rtl" className="mt-2 text-3xl leading-[1.9] text-[#e8b94a]" style={ur}>پرچہ ساز — منٹوں میں مکمل امتحانی پرچہ</p>
+              </div>
+              <a href={WA} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-[#25d366] px-5 py-3 font-extrabold text-[#06301b] transition hover:bg-[#3be37a]">Try Paper Maker free</a>
+            </div>
+            <div className="mt-8 grid gap-5 md:grid-cols-2">
+              {[["For madrasas (Wifaq)", "مدارس کے لیے — وفاق طرز", madrasaPaper], ["For schools (Boards)", "اسکولوں کے لیے — بورڈ طرز", schoolPaper]].map(([t, u, list]) => (
+                <div key={t} className="rounded-2xl bg-white/[0.06] p-6 ring-1 ring-white/15">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 className="text-xl font-extrabold text-[#e8b94a]">{t}</h3>
+                    <span dir="rtl" className="text-xl leading-[1.8] text-emerald-50" style={ur}>{u}</span>
+                  </div>
+                  <ul className="mt-4 space-y-2.5">
+                    {list.map((it) => (
+                      <li key={it} className="flex gap-2.5 text-[15px] leading-6 text-emerald-50"><Tick /><span>{it}</span></li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <div className="mt-6 rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/15">
+              <p className="text-sm font-bold text-[#e8b94a]">Arabic texts already inside the software</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {books.map((b) => (
+                  <span key={b} className="rounded-full bg-white/10 px-3 py-1 text-sm">{b}</span>
+                ))}
+                <span className="rounded-full bg-[#e8b94a] px-3 py-1 text-sm font-bold text-[#073d27]">+ your own questions for every book</span>
+              </div>
+            </div>
+            <div className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 md:grid md:grid-cols-4 md:overflow-visible">
+              {papers.map(([f, t]) => (
+                <a key={f} href={`/madrasa-manager/paper/${f}.webp`} target="_blank" rel="noopener" className="w-[72%] flex-none snap-start sm:w-[45%] md:w-auto">
+                  <Image src={`/madrasa-manager/paper/${f}.webp`} alt={`Sample paper — ${t}`} width={900} height={1271} className="h-auto w-full rounded-xl bg-white shadow-lg transition hover:-translate-y-1" />
+                  <span className="mt-2 block text-sm font-semibold text-emerald-50">{t}</span>
+                </a>
+              ))}
+            </div>
+            <p className="mt-4 text-sm text-emerald-100">Print, save as PDF or open in MS Word to edit. Saved papers can be printed again any time. Sample papers made with sample data.</p>
           </div>
         </section>
 

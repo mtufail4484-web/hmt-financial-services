@@ -2,7 +2,7 @@ const SITE_URL = "https://www.hmtfinancialservices.com";
 
 const title = "HMT School & Madrasa Manager | Madrasa & School Management Software (Urdu + English)";
 const description =
-  "Complete offline software for madrasas and schools in Pakistan: admissions, attendance, Hifz record, exams and result cards, fees and old dues, salaries, campuses, transport, hostel and library. Urdu and English. 5-day free trial.";
+  "Complete offline software for madrasas and schools in Pakistan: admissions, attendance, Hifz record, exams and result cards, Paper Maker for Wifaq and board exam papers, fees and old dues, salaries, campuses, transport, hostel and library. Urdu and English. 5-day free trial.";
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -13,6 +13,10 @@ export const metadata = {
     "School Management Software Pakistan",
     "Madrasa software Urdu",
     "Hifz record software",
+    "Exam paper maker",
+    "Wifaq paper maker",
+    "Paper generator Punjab Board",
+    "پرچہ ساز",
     "School fee software",
     "HMT School & Madrasa Manager",
     "HMT Madrasa Manager",

@@ -1184,10 +1184,10 @@ export default function HMTFinancialServices() {
               اسکول اور مدرسے کا پورا نظام — ایک ہی ایپ میں
             </p>
             <p className="mt-3 max-w-2xl text-lg text-emerald-50">
-              Admissions, attendance, Hifz record, exams and result cards, fees and old dues, salaries, campuses, transport, hostel and library. Urdu and English, on computer and mobile, without internet.
+              Admissions, attendance, Hifz record, exams, result cards and exam papers, fees and old dues, salaries, campuses, transport, hostel and library. Urdu and English, on computer and mobile, without internet.
             </p>
             <ul className="mt-5 grid max-w-2xl gap-2 text-sm font-semibold sm:grid-cols-2">
-              {["Hifz sabaq, sabqi & manzil record", "Fee vouchers & WhatsApp reminders", "Colour result cards & datesheets", "Many computers & phones, no internet"].map((f) => (
+              {["Hifz sabaq, sabqi & manzil record", "Fee vouchers & WhatsApp reminders", "Colour result cards & datesheets", "Many computers & phones, no internet", "NEW: Paper Maker — Wifaq & board papers", "Arabic texts of 36 books + Quran built in"].map((f) => (
                 <li key={f} className="flex items-center gap-2">
                   <span className="grid h-5 w-5 flex-none place-items-center rounded-full bg-[#e8b94a] text-xs font-black text-[#073d27]">✓</span>
                   {f}
@@ -1197,6 +1197,9 @@ export default function HMTFinancialServices() {
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/madrasa-manager" className="rounded-2xl bg-[#e8b94a] px-7 py-3.5 font-black text-[#073d27] shadow-xl transition hover:scale-105">
                 See all features
+              </Link>
+              <Link href="/madrasa-manager#paper-maker" className="rounded-2xl border-2 border-[#e8b94a] px-7 py-3.5 font-bold text-[#e8b94a] transition hover:bg-[#e8b94a] hover:text-[#073d27]">
+                New: Paper Maker
               </Link>
               <a href={"https://wa.me/923422981356?text=" + encodeURIComponent("Assalam o Alaikum, I want the 5-day free trial of HMT School & Madrasa Manager.")} target="_blank" rel="noopener noreferrer" className="rounded-2xl border-2 border-white px-7 py-3.5 font-bold transition hover:bg-white hover:text-[#073d27]">
                 5-day free trial
