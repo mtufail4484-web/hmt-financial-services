@@ -1056,6 +1056,41 @@ export default function HMTFinancialServices() {
 
       </section>
 
+      {/* HMT School & Madrasa Manager */}
+      <section id="madrasa-manager" className="bg-[#073d27] py-16 text-white md:py-20">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 md:grid-cols-[1.2fr_0.8fr]">
+          <div>
+            <p className="text-xs font-black uppercase tracking-wide text-[#e8b94a]">New software by HMT</p>
+            <h2 className="mt-2 text-3xl font-black md:text-5xl">HMT School &amp; Madrasa Manager</h2>
+            <p dir="rtl" className="mt-3 text-2xl leading-[1.9] text-[#e8b94a] md:text-3xl" style={{ fontFamily: "'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', serif" }}>
+              اسکول اور مدرسے کا پورا نظام — ایک ہی ایپ میں
+            </p>
+            <p className="mt-3 max-w-2xl text-lg text-emerald-50">
+              Admissions, attendance, Hifz record, exams and result cards, fees and old dues, salaries, campuses, transport, hostel and library. Urdu and English, on computer and mobile, without internet.
+            </p>
+            <ul className="mt-5 grid max-w-2xl gap-2 text-sm font-semibold sm:grid-cols-2">
+              {["Hifz sabaq, sabqi & manzil record", "Fee vouchers & WhatsApp reminders", "Colour result cards & datesheets", "Many computers & phones, no internet"].map((f) => (
+                <li key={f} className="flex items-center gap-2">
+                  <span className="grid h-5 w-5 flex-none place-items-center rounded-full bg-[#e8b94a] text-xs font-black text-[#073d27]">✓</span>
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/madrasa-manager" className="rounded-2xl bg-[#e8b94a] px-7 py-3.5 font-black text-[#073d27] shadow-xl transition hover:scale-105">
+                See all features
+              </Link>
+              <a href={"https://wa.me/923422981356?text=" + encodeURIComponent("Assalam o Alaikum, I want the 5-day free trial of HMT School & Madrasa Manager.")} target="_blank" rel="noopener noreferrer" className="rounded-2xl border-2 border-white px-7 py-3.5 font-bold transition hover:bg-white hover:text-[#073d27]">
+                5-day free trial
+              </a>
+            </div>
+          </div>
+          <Link href="/madrasa-manager" className="mx-auto block w-full max-w-xs">
+            <img src="/madrasa-manager/HMT-post-2.png" alt="HMT School & Madrasa Manager — one app for the whole institution" width={1080} height={1350} loading="lazy" className="h-auto w-full rounded-3xl shadow-2xl ring-1 ring-white/10 transition hover:-translate-y-1" />
+          </Link>
+        </div>
+      </section>
+
       {/* Services */}
       <section
         id="services"
