@@ -50,6 +50,7 @@ import {
   addDoc,
   deleteDoc,
   where,
+  writeBatch,
 } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 
@@ -446,6 +447,7 @@ export default function PortalPage() {
   const [showCardModal, setShowCardModal] = useState(false);
   const [showCertModal, setShowCertModal] = useState(false);
   const [selectedAdminCertStudent, setSelectedAdminCertStudent] = useState(null);
+  const [certificateIssueDates, setCertificateIssueDates] = useState({});
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showQuestionModal, setShowQuestionModal] = useState(false);
   const [showAnnouncementModal, setShowAnnouncementModal] = useState(false);
@@ -463,6 +465,8 @@ export default function PortalPage() {
   const [adminFeedbackTexts, setAdminFeedbackTexts] = useState({});
   const [adminFilter, setAdminFilter] = useState("all");
   const [cityFilter, setCityFilter] = useState("all");
+  const [studentPage, setStudentPage] = useState(1);
+  const [studentPageSize, setStudentPageSize] = useState("10");
   const [adminAssignmentStudent, setAdminAssignmentStudent] = useState(null);
   const [manualCompletionSaving, setManualCompletionSaving] = useState("");
   const [aiInterestSubmitting, setAiInterestSubmitting] = useState(false);
@@ -504,8 +508,34 @@ export default function PortalPage() {
   const lastPlayerTimeRef = useRef(0);
   const lastProgressSavedSecondsRef = useRef(0);
 
-  const completedVideos = user?.completedVideos || [];
-  const lectureProgress = user?.lectureProgress || {};
+  const getStudentCourseProgress = (student, courseId = selectedCourseId) => {
+    if (courseId === DEFAULT_COURSE.id) {
+      return {
+        completedVideos: student?.completedVideos || [],
+        lectureProgress: student?.lectureProgress || {},
+        watchTimeMinutes: student?.watchTimeMinutes || 0,
+      };
+    }
+
+    return student?.courseProgress?.[courseId] || { completedVideos: [], lectureProgress: {}, watchTimeMinutes: 0 };
+  };
+
+  const getCourseProgressFieldPath = (courseId, field) =>
+    courseId === DEFAULT_COURSE.id ? field : `courseProgress.${courseId}.${field}`;
+
+  const getCourseProgressStatePatch = (student, courseId, progressPatch) => {
+    if (courseId === DEFAULT_COURSE.id) return progressPatch;
+    return {
+      courseProgress: {
+        ...(student?.courseProgress || {}),
+        [courseId]: { ...getStudentCourseProgress(student, courseId), ...progressPatch },
+      },
+    };
+  };
+
+  const selectedCourseProgress = getStudentCourseProgress(user);
+  const completedVideos = selectedCourseProgress.completedVideos;
+  const lectureProgress = selectedCourseProgress.lectureProgress;
 
   const getLectureProgressKeys = (lecture) => {
     const keys = [lecture?.id, lecture?.videoId];
@@ -558,6 +588,7 @@ export default function PortalPage() {
   const homeworkDone = currentProgress.homeworkDone || false;
   const isLectureDone = isLectureCompleted(lectureProgress, completedVideos, activeVideo);
   const canMarkLectureDone = watchDone && !isLectureDone;
+  const activeCourseId = activeVideo.courseId || selectedCourseId;
 
   const completedCount = courseVideos.filter((v) => {
     return isLectureCompleted(lectureProgress, completedVideos, v);
@@ -1479,6 +1510,11 @@ export default function PortalPage() {
   }
 
   const normalizeRollNo = (value = "") => String(value).trim().toUpperCase().replace(/\s+/g, "");
+  const getCertificateDateInputValue = (timestamp = "") => {
+    const date = timestamp ? new Date(timestamp) : new Date();
+    if (Number.isNaN(date.getTime())) return "";
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  };
 
   const buildPublicStudentVerification = (student, overrides = {}) => {
     const merged = { ...student, ...overrides };
@@ -1932,20 +1968,22 @@ export default function PortalPage() {
   const saveLectureProgress = async (videoId, progressData) => {
     if (!user?.uid) return;
 
+    const courseId = activeVideo.courseId || selectedCourseId;
+    const courseProgress = getStudentCourseProgress(user, courseId);
     const updatedLectureProgress = {
-      ...(user.lectureProgress || {}),
+      ...courseProgress.lectureProgress,
       [videoId]: {
-        ...(user.lectureProgress?.[videoId] || {}),
+        ...(courseProgress.lectureProgress?.[videoId] || {}),
         ...progressData,
         updatedAt: new Date().toISOString(),
       },
     };
 
     await updateDoc(doc(db, "students", user.uid), {
-      lectureProgress: updatedLectureProgress,
+      [getCourseProgressFieldPath(courseId, "lectureProgress")]: updatedLectureProgress,
     });
 
-    safeUpdateUser({ lectureProgress: updatedLectureProgress });
+    safeUpdateUser(getCourseProgressStatePatch(user, courseId, { lectureProgress: updatedLectureProgress }));
   };
 
   const escapeHtml = (value) => String(value ?? "")
@@ -1974,14 +2012,6 @@ export default function PortalPage() {
     try {
       setStudentLoadError("");
       const querySnapshot = await getDocs(collection(db, "students"));
-      const legacyPasswordDocs = querySnapshot.docs.filter((studentDoc) => studentDoc.data().loginPassword);
-      if (legacyPasswordDocs.length > 0) {
-        await Promise.all(
-          legacyPasswordDocs.map((studentDoc) =>
-            updateDoc(studentDoc.ref, { loginPassword: deleteField() })
-          )
-        );
-      }
       const students = sortStudentsNewestFirst(
         querySnapshot.docs
           .map((d) => {
@@ -1992,10 +2022,45 @@ export default function PortalPage() {
       );
       setAllStudents(students);
       setTotalStudents(students.length);
+      const legacyPasswordDocs = querySnapshot.docs.filter((studentDoc) => studentDoc.data().loginPassword);
+      if (legacyPasswordDocs.length > 0) {
+        void Promise.all(
+          legacyPasswordDocs.map((studentDoc) =>
+            updateDoc(studentDoc.ref, { loginPassword: deleteField() }).catch((cleanupError) => {
+              console.warn(`Could not remove a legacy password field from student ${studentDoc.id}.`, cleanupError);
+            })
+          )
+        );
+      }
       return students;
     } catch (err) {
       console.error("Error fetching students:", err);
-      setStudentLoadError(err.message || "Could not load students.");
+      let accessSummary = "auth session unavailable";
+      const authUser = auth.currentUser;
+      if (authUser) {
+        try {
+          const [tokenResult, profileSnapshot] = await Promise.all([
+            authUser.getIdTokenResult(),
+            getDoc(doc(db, "students", authUser.uid)),
+          ]);
+          const profile = profileSnapshot.exists() ? profileSnapshot.data() : {};
+          accessSummary = [
+            `portalRole=${getEffectiveRole({ ...profile, uid: authUser.uid, email: authUser.email })}`,
+            `ownerUidMatch=${authUser.uid === OWNER_UID}`,
+            `ownerEmailMatch=${authUser.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()}`,
+            `profileRole=${profile.role || "none"}`,
+            `accountType=${profile.accountType || "none"}`,
+            `isAdmin=${profile.isAdmin === true}`,
+            `isTeacher=${profile.isTeacher === true}`,
+            `adminClaim=${tokenResult.claims.admin === true}`,
+            `teacherClaim=${tokenResult.claims.teacher === true}`,
+          ].join(", ");
+        } catch (diagnosticError) {
+          accessSummary = `could not read own access profile (${diagnosticError.code || "unknown error"})`;
+        }
+      }
+      const loadError = err.code ? `${err.code}: ${err.message}` : err.message || "Could not load students.";
+      setStudentLoadError(`${loadError} Access check: ${accessSummary}.`);
       return null;
     }
   };
@@ -2578,6 +2643,40 @@ export default function PortalPage() {
     }
   }, [courseCatalog, selectedCourseId]);
 
+  useEffect(() => {
+    if (!user?.uid) return undefined;
+    let cancelled = false;
+
+    const syncSharedCourseCatalog = async () => {
+      try {
+        const courseSnapshot = await getDocs(collection(db, "courses"));
+        const sharedCourses = courseSnapshot.docs.map((courseDoc) => ({ id: courseDoc.id, ...courseDoc.data() }));
+        const sharedCourseIds = new Set(sharedCourses.map((course) => course.id));
+        const legacyLocalCourses = courseCatalog.filter((course) => course?.id && course.id !== DEFAULT_COURSE.id);
+        const coursesToSeed = isAdmin ? legacyLocalCourses.filter((course) => !sharedCourseIds.has(course.id)) : [];
+
+        if (coursesToSeed.length) {
+          await Promise.all(coursesToSeed.map((course) => setDoc(doc(db, "courses", course.id), course)));
+        }
+        if (cancelled) return;
+
+        setCourseCatalog((currentCatalog) => {
+          const catalogById = new Map(currentCatalog.map((course) => [course.id, course]));
+          [...sharedCourses, ...coursesToSeed].forEach((course) => catalogById.set(course.id, course));
+          const defaultCourse = catalogById.get(DEFAULT_COURSE.id) || DEFAULT_COURSE;
+          return [defaultCourse, ...Array.from(catalogById.values()).filter((course) => course.id !== DEFAULT_COURSE.id)];
+        });
+      } catch (err) {
+        console.warn("Could not load shared course catalog; using courses saved in this browser.", err);
+      }
+    };
+
+    syncSharedCourseCatalog();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.uid, isAdmin]);
+
   const loadCourseVideosForSelection = useCallback(
     async (courseId) => {
       const selectedCourse = courseCatalog.find((course) => course.id === courseId) || courseCatalog[0];
@@ -2824,9 +2923,10 @@ export default function PortalPage() {
 
       setUser((prev) => {
         if (!prev) return null;
-        const existingProgress = getLectureProgress(prev.lectureProgress, activeVideo);
+        const courseProgress = getStudentCourseProgress(prev, activeCourseId);
+        const existingProgress = getLectureProgress(courseProgress.lectureProgress, activeVideo);
         const existingWatch = existingProgress.watchSeconds || 0;
-        const previousKeyWatch = prev.lectureProgress?.[activeVideo.id]?.watchSeconds || 0;
+        const previousKeyWatch = courseProgress.lectureProgress?.[activeVideo.id]?.watchSeconds || 0;
         const baseWatchSeconds = Math.max(existingWatch, previousKeyWatch);
 
         if (baseWatchSeconds >= videoTotalSeconds && (existingProgress.watchDone || previousKeyWatch >= requiredWatchSeconds)) {
@@ -2837,10 +2937,10 @@ export default function PortalPage() {
         const dynamicWatchDone = currentSeconds >= requiredWatchSeconds || existingProgress.watchDone === true;
 
         const updatedProgress = {
-          ...(prev.lectureProgress || {}),
+          ...courseProgress.lectureProgress,
           [activeVideo.id]: {
             ...existingProgress,
-            ...(prev.lectureProgress?.[activeVideo.id] || {}),
+            ...(courseProgress.lectureProgress?.[activeVideo.id] || {}),
             watchSeconds: currentSeconds,
             watchDone: dynamicWatchDone,
             requiredWatchSeconds,
@@ -2853,16 +2953,16 @@ export default function PortalPage() {
         if (currentSeconds - lastProgressSavedSecondsRef.current >= 5 || dynamicWatchDone) {
           lastProgressSavedSecondsRef.current = currentSeconds;
           updateDoc(doc(db, "students", prev.uid), {
-            [`lectureProgress.${activeVideo.id}`]: updatedProgress[activeVideo.id],
+            [getCourseProgressFieldPath(activeCourseId, `lectureProgress.${activeVideo.id}`)]: updatedProgress[activeVideo.id],
           }).catch(console.error);
         }
 
-        return { ...prev, lectureProgress: updatedProgress };
+        return { ...prev, ...getCourseProgressStatePatch(prev, activeCourseId, { lectureProgress: updatedProgress }) };
       });
     }, 1000);
 
     return () => clearInterval(intervalRef.current);
-  }, [activeVideo.id, currentProgress.watchDone, isLectureDone, requiredWatchSeconds, user?.uid, videoTotalSeconds, watchSeconds]);
+  }, [activeCourseId, activeVideo.id, currentProgress.watchDone, isLectureDone, requiredWatchSeconds, user?.uid, videoTotalSeconds, watchSeconds]);
 
   useEffect(() => {
     if (!user?.uid) {
@@ -2870,10 +2970,12 @@ export default function PortalPage() {
       return;
     }
 
+    const courseProgress = getStudentCourseProgress(user, activeCourseId);
     latestWatchSnapshotRef.current = {
       uid: user.uid,
+      courseId: activeCourseId,
       lectureProgress: {
-        ...(user.lectureProgress || {}),
+        ...courseProgress.lectureProgress,
         [activeVideo.id]: {
           ...currentProgress,
           watchSeconds,
@@ -2893,7 +2995,7 @@ export default function PortalPage() {
       if (!snapshot?.uid) return;
 
       updateDoc(doc(db, "students", snapshot.uid), {
-        lectureProgress: snapshot.lectureProgress,
+        [getCourseProgressFieldPath(snapshot.courseId, "lectureProgress")]: snapshot.lectureProgress,
       }).catch(console.error);
     };
 
@@ -3169,6 +3271,7 @@ export default function PortalPage() {
         "updatedAt",
         "lectureProgress",
         "completedVideos",
+        "courseProgress",
       ];
       const studentsCsvRows = studentRecords.map((student) => [
         student.uid || "",
@@ -3185,6 +3288,7 @@ export default function PortalPage() {
         student.profileUpdatedAt || student.updatedAt || "",
         JSON.stringify(student.lectureProgress || {}),
         JSON.stringify(student.completedVideos || []),
+        JSON.stringify(student.courseProgress || {}),
       ].map((value) => `"${String(value).replace(/"/g, '""')}"`).join(","));
       const studentsCsvContent = [studentsCsvHeader.join(","), ...studentsCsvRows].join("\n");
       const studentsCsvFileName = `hmt-portal-students-${backupStamp}.csv`;
@@ -3757,11 +3861,13 @@ export default function PortalPage() {
     setUpdatingVideo(true);
 
     try {
-      const newMinutes = (user.watchTimeMinutes || 0) + Math.ceil(videoTotalSeconds / 60);
+      const courseId = activeVideo.courseId || selectedCourseId;
+      const courseProgress = getStudentCourseProgress(user, courseId);
+      const newMinutes = courseProgress.watchTimeMinutes + Math.ceil(videoTotalSeconds / 60);
       const updatedLectureProgress = {
-        ...(user.lectureProgress || {}),
+        ...courseProgress.lectureProgress,
         [activeVideo.id]: {
-          ...(user.lectureProgress?.[activeVideo.id] || {}),
+          ...(courseProgress.lectureProgress?.[activeVideo.id] || {}),
           watchDone: true,
           completed: true,
           completedAt: new Date().toISOString(),
@@ -3769,18 +3875,20 @@ export default function PortalPage() {
       };
 
       await updateDoc(doc(db, "students", user.uid), {
-        watchTimeMinutes: newMinutes,
-        completedVideos: arrayUnion(activeVideo.id),
-        lectureProgress: updatedLectureProgress,
+        [getCourseProgressFieldPath(courseId, "watchTimeMinutes")]: newMinutes,
+        [getCourseProgressFieldPath(courseId, "completedVideos")]: arrayUnion(activeVideo.id),
+        [getCourseProgressFieldPath(courseId, "lectureProgress")]: updatedLectureProgress,
       });
 
       setUser((prev) => {
         if (!prev) return null;
         return {
           ...prev,
-          watchTimeMinutes: newMinutes,
-          completedVideos: [...new Set([...(prev.completedVideos || []), activeVideo.id])],
-          lectureProgress: updatedLectureProgress,
+          ...getCourseProgressStatePatch(prev, courseId, {
+            watchTimeMinutes: newMinutes,
+            completedVideos: [...new Set([...courseProgress.completedVideos, activeVideo.id])],
+            lectureProgress: updatedLectureProgress,
+          }),
         };
       });
 
@@ -4106,6 +4214,7 @@ export default function PortalPage() {
         playlistUrl: trimmedUrl,
         createdAt: new Date().toISOString(),
       };
+      await setDoc(doc(db, "courses", courseId), courseEntry);
 
       const normalizedCourseVideos = normalizeLectures(fetchedVideos).map((video, index) => ({
         ...video,
@@ -4207,7 +4316,9 @@ export default function PortalPage() {
       const docSnap = await getDoc(studentRef);
       if (!docSnap.exists()) return;
 
-      const currentProgress = docSnap.data().lectureProgress || {};
+      const courseId = adminAssignmentStudent?.courseId || selectedCourseId;
+      const courseProgress = getStudentCourseProgress(docSnap.data(), courseId);
+      const currentProgress = { ...courseProgress.lectureProgress };
       const targetLecture = currentProgress[videoId] || {};
       const feedbackKey = `${studentId}-${videoId}`;
       const feedback = (adminFeedbackTexts[feedbackKey] || "").trim();
@@ -4226,9 +4337,11 @@ export default function PortalPage() {
       targetLecture.homeworkReviewedAt = now;
 
       currentProgress[videoId] = targetLecture;
-      await updateDoc(studentRef, { lectureProgress: currentProgress });
+      await updateDoc(studentRef, {
+        [getCourseProgressFieldPath(courseId, "lectureProgress")]: currentProgress,
+      });
       setAdminAssignmentStudent((prev) => prev && prev.uid === studentId
-        ? { ...prev, lectureProgress: currentProgress }
+        ? { ...prev, ...getCourseProgressStatePatch(prev, courseId, { lectureProgress: currentProgress }) }
         : prev);
       setAdminFeedbackTexts((prev) => ({ ...prev, [feedbackKey]: "" }));
       alert(`Assignment successfully ${status === "approve" ? "Approved" : "Rejected and sent back"}.`);
@@ -4250,7 +4363,9 @@ export default function PortalPage() {
       if (!docSnap.exists()) return;
 
       const studentData = docSnap.data();
-      const currentProgress = studentData.lectureProgress || {};
+      const courseId = lecture.courseId || selectedCourseId;
+      const courseProgress = getStudentCourseProgress(studentData, courseId);
+      const currentProgress = courseProgress.lectureProgress;
       const existingProgress = getLectureProgress(currentProgress, lecture);
       const now = new Date().toISOString();
       const updatedLectureProgress = {
@@ -4267,14 +4382,16 @@ export default function PortalPage() {
       };
 
       await updateDoc(studentRef, {
-        completedVideos: arrayUnion(lecture.id),
-        lectureProgress: updatedLectureProgress,
+        [getCourseProgressFieldPath(courseId, "completedVideos")]: arrayUnion(lecture.id),
+        [getCourseProgressFieldPath(courseId, "lectureProgress")]: updatedLectureProgress,
       });
 
       setAdminAssignmentStudent((prev) => prev ? {
         ...prev,
-        completedVideos: [...new Set([...(prev.completedVideos || []), lecture.id])],
-        lectureProgress: updatedLectureProgress,
+        ...getCourseProgressStatePatch(prev, courseId, {
+          completedVideos: [...new Set([...courseProgress.completedVideos, lecture.id])],
+          lectureProgress: updatedLectureProgress,
+        }),
       } : prev);
       await fetchStudents();
       alert(`${lecture.title} was manually marked complete for ${studentData.name || "the student"}.`);
@@ -4358,30 +4475,48 @@ export default function PortalPage() {
     }
   };
 
-  const handleIssueCertificate = async (student) => {
+  const handleIssueCertificate = async (student, issueDate) => {
     if (!requireBackupBeforeAdminMutation("issue certificate")) return;
     const cleanRollNo = normalizeRollNo(student.rollNo);
     if (!cleanRollNo) {
       alert("Student must have a valid Roll Number to issue a certificate.");
       return;
     }
+    const issuedDate = new Date(`${issueDate}T12:00:00`);
+    if (!issueDate || Number.isNaN(issuedDate.getTime())) {
+      alert("Choose a valid certificate issue date.");
+      return;
+    }
 
     try {
       const now = new Date().toISOString();
-      const certificateId = `HMT-CERT-${cleanRollNo}`;
+      const certificateIssuedAt = issuedDate.toISOString();
+      const certificateId = student.certificateId || `HMT-CERT-${cleanRollNo}`;
       const updates = {
         certificateIssued: true,
-        certificateIssuedAt: now,
-        certificateId: certificateId
+        certificateIssuedAt,
+        certificateId,
       };
-
-      await updateDoc(doc(db, "students", student.uid), updates);
-      await upsertPublicStudentVerification(student, updates);
+      const batch = writeBatch(db);
+      batch.update(doc(db, "students", student.uid), updates);
+      batch.set(doc(db, "publicStudentVerifications", cleanRollNo), buildPublicStudentVerification(student, updates));
+      batch.set(doc(db, "certificateVerifications", certificateId), {
+        certificateId,
+        uid: student.uid,
+        rollNo: cleanRollNo,
+        name: student.name || "Student",
+        course: "Free Computer Course 2026",
+        courseModules: ["MS Word", "Excel", "PowerPoint"],
+        certificateIssuedAt,
+        status: "valid",
+        updatedAt: now,
+      });
+      await batch.commit();
 
       setAllStudents((prev) => prev.map((item) => (item.uid === student.uid ? { ...item, ...updates } : item)));
-      alert(`Certificate issued successfully! Verification ID is ${certificateId}.`);
+      alert(`Certificate marked as issued and sent to public verification. ID: ${certificateId}.`);
     } catch (err) {
-      alert("Error issuing certificate: " + err.message);
+      alert("Could not mark certificate as issued: " + err.message);
     }
   };
 
@@ -4390,17 +4525,22 @@ export default function PortalPage() {
     if (!confirm("Are you sure you want to revoke this student's certificate?")) return;
 
     try {
+      const certificateId = student.certificateId || `HMT-CERT-${normalizeRollNo(student.rollNo)}`;
+      const cleanRollNo = normalizeRollNo(student.rollNo);
       const updates = {
         certificateIssued: false,
         certificateIssuedAt: "",
-        certificateId: ""
+        certificateId,
       };
 
-      await updateDoc(doc(db, "students", student.uid), updates);
-      await upsertPublicStudentVerification(student, updates);
+      const batch = writeBatch(db);
+      batch.update(doc(db, "students", student.uid), updates);
+      batch.set(doc(db, "publicStudentVerifications", cleanRollNo), buildPublicStudentVerification(student, updates));
+      batch.delete(doc(db, "certificateVerifications", certificateId));
+      await batch.commit();
 
       setAllStudents((prev) => prev.map((item) => (item.uid === student.uid ? { ...item, ...updates } : item)));
-      alert(`Certificate revoked successfully.`);
+      alert(`Certificate verification revoked. ID retained: ${certificateId}.`);
     } catch (err) {
       alert("Error revoking certificate: " + err.message);
     }
@@ -4428,9 +4568,10 @@ export default function PortalPage() {
   };
 
   const getStudentLectureStats = (student) => {
-    const lp = student?.lectureProgress || {};
+    const courseProgress = getStudentCourseProgress(student);
+    const lp = courseProgress.lectureProgress;
     const completed = courseVideos.filter((video) => {
-      return isLectureCompleted(lp, student?.completedVideos || [], video);
+      return isLectureCompleted(lp, courseProgress.completedVideos, video);
     }).length;
     const submitted = courseVideos.filter((video) => {
       const progress = lp[video.id] || {};
@@ -4565,6 +4706,62 @@ export default function PortalPage() {
       );
     })
     .sort((a, b) => getStudentSortTime(b) - getStudentSortTime(a));
+
+  const pageSize = studentPageSize === "all" ? Math.max(1, filteredStudents.length) : Number(studentPageSize);
+  const totalStudentPages = Math.max(1, Math.ceil(filteredStudents.length / pageSize));
+  const currentStudentPage = Math.min(studentPage, totalStudentPages);
+  const studentStartIndex = filteredStudents.length ? (currentStudentPage - 1) * pageSize : 0;
+  const paginatedStudents = studentPageSize === "all"
+    ? filteredStudents
+    : filteredStudents.slice(studentStartIndex, studentStartIndex + pageSize);
+  const studentPaginationControls = (
+    <div className="flex flex-col gap-3 border-t border-slate-200 pt-3 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-xs font-semibold text-slate-500">
+        Showing {filteredStudents.length ? studentStartIndex + 1 : 0}-{Math.min(studentStartIndex + paginatedStudents.length, filteredStudents.length)} of {filteredStudents.length} students
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="flex items-center gap-2 text-xs font-bold text-slate-600">
+          Rows per page
+        <select
+          aria-label="Rows per page"
+          value={studentPageSize}
+          onChange={(event) => setStudentPageSize(event.target.value)}
+          className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700"
+        >
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+          <option value="all">All</option>
+        </select>
+        </label>
+        <button
+          type="button"
+          onClick={() => setStudentPage((page) => Math.max(1, page - 1))}
+          disabled={currentStudentPage <= 1}
+          className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Previous
+        </button>
+        <span className="min-w-16 text-center text-xs font-bold text-slate-600">{currentStudentPage} / {totalStudentPages}</span>
+        <button
+          type="button"
+          onClick={() => setStudentPage((page) => Math.min(totalStudentPages, page + 1))}
+          disabled={currentStudentPage >= totalStudentPages}
+          className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  );
+
+  useEffect(() => {
+    setStudentPage(1);
+  }, [searchQuery, adminFilter, cityFilter, studentPageSize]);
+
+  useEffect(() => {
+    if (studentPage > totalStudentPages) setStudentPage(totalStudentPages);
+  }, [studentPage, totalStudentPages]);
 
 
   // ==================== VIEW 1: LOGGED IN PORTAL VIEW ====================
@@ -4743,7 +4940,7 @@ export default function PortalPage() {
         </div>
 
         {activeTab !== "admin" && (
-          <div className="lg:hidden sticky top-0 z-30 border-b border-white/70 bg-white/90 px-3 py-2 backdrop-blur">
+          <div className="sticky top-0 z-30 border-b border-white/70 bg-white/90 px-3 py-2 backdrop-blur">
             <div className="grid grid-cols-4 gap-1 rounded-2xl bg-slate-100 p-1">
               {[
                 ["learn", "Learn"],
@@ -4806,7 +5003,7 @@ export default function PortalPage() {
               <div className="grid grid-cols-1 gap-2.5 p-4 sm:grid-cols-3 lg:grid-cols-1 md:p-5">
                 <div className="rounded-2xl bg-blue-50 p-3">
                   <p className="text-[10px] uppercase font-bold text-blue-500">Learning Hours</p>
-                  <p className="text-lg md:text-xl font-black text-blue-900">{user.watchTimeMinutes || 0} mins</p>
+                  <p className="text-lg md:text-xl font-black text-blue-900">{selectedCourseProgress.watchTimeMinutes} mins</p>
                 </div>
 
                 <div className="rounded-2xl bg-green-50 p-3">
@@ -5367,6 +5564,7 @@ export default function PortalPage() {
                         </button>
                       </div>
                     </div>
+                    {studentPaginationControls}
                     <div className="table-scroll-container">
                       <table className="w-full text-xs min-w-[1440px] text-left border-collapse">
                         <thead>
@@ -5386,9 +5584,11 @@ export default function PortalPage() {
                           </tr>
                         </thead>
                         <tbody>
-                          {filteredStudents.map((s) => {
-                            const lp = s.lectureProgress || {};
+                          {paginatedStudents.map((s) => {
+                            const selectedStudentCourseProgress = getStudentCourseProgress(s);
+                            const lp = selectedStudentCourseProgress.lectureProgress;
                             const studentStats = getStudentLectureStats(s);
+                            const certificateDate = certificateIssueDates[s.uid] || getCertificateDateInputValue(s.certificateIssuedAt);
                             const studentProgressPercent = courseVideos.length ? Math.round((studentStats.completed / courseVideos.length) * 100) : 0;
                             const firstSubmittedWork = courseVideos
                               .map((lecture) => lp[lecture.id])
@@ -5488,7 +5688,11 @@ export default function PortalPage() {
                                     )}
                                     <button
                                       type="button"
-                                      onClick={() => setAdminAssignmentStudent(s)}
+                                      onClick={() => setAdminAssignmentStudent({
+                                        ...s,
+                                        ...getStudentCourseProgress(s, selectedCourseId),
+                                        courseId: selectedCourseId,
+                                      })}
                                       className={`rounded-xl px-3 py-2 text-[10px] font-black transition ${
                                         studentStats.submitted > 0
                                           ? "bg-slate-900 text-white hover:bg-black"
@@ -5503,42 +5707,51 @@ export default function PortalPage() {
                                   )}
                                 </td>
                                 <td className="p-3">
-                                  {studentStats.completed >= courseVideos.length ? (
-                                    <div className="flex flex-col gap-1 w-28 text-center">
+                                  {selectedCourseId !== DEFAULT_COURSE.id ? (
+                                    <span className="block w-36 text-center text-[10px] font-semibold text-slate-500">
+                                      Computer course certificates are managed separately.
+                                    </span>
+                                  ) : studentStats.completed >= courseVideos.length ? (
+                                    <div className="flex flex-col gap-1.5 w-40 text-center">
+                                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded border uppercase tracking-wider ${s.certificateIssued ? "text-green-700 bg-green-50 border-green-200" : "text-slate-600 bg-slate-50 border-slate-200"}`}>
+                                        {s.certificateIssued ? "Issued & Verifiable" : "Course Complete"}
+                                      </span>
                                       {s.certificateIssued ? (
                                         <>
-                                          <span className="text-[10px] font-bold text-green-700 bg-green-50 px-2 py-0.5 rounded border border-green-200 uppercase tracking-wider">
-                                            Issued
+                                          <span className="font-mono text-[9px] text-blue-800 break-all">
+                                            {s.certificateId || `HMT-CERT-${normalizeRollNo(s.rollNo)}`}
                                           </span>
-                                          <button
-                                            type="button"
-                                            onClick={() => setSelectedAdminCertStudent(s)}
-                                            className="bg-amber-600 hover:bg-amber-700 text-white px-2 py-1 rounded text-[10px] font-black"
-                                          >
-                                            🎓 View/Print
-                                          </button>
-                                          <button
-                                            type="button"
-                                            onClick={() => handleRevokeCertificate(s)}
-                                            className="bg-red-50 hover:bg-red-100 text-red-600 px-2 py-0.5 rounded text-[9px] font-bold mt-0.5"
-                                            title="Revoke Certificate"
-                                          >
-                                            Revoke
-                                          </button>
+                                          <span className="text-[9px] text-slate-500">
+                                            Issued {new Date(s.certificateIssuedAt).toLocaleDateString()}
+                                          </span>
                                         </>
                                       ) : (
                                         <>
-                                          <span className="text-[10px] font-bold text-slate-500">
-                                            Completed 😊
-                                          </span>
-                                          <button
-                                            type="button"
-                                            onClick={() => handleIssueCertificate(s)}
-                                            className="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1.5 rounded text-[10px] font-black"
-                                          >
-                                            🏆 Issue Cert
-                                          </button>
+                                          <label className="text-left text-[9px] font-bold text-slate-600" htmlFor={`certificate-date-${s.uid}`}>Issue date</label>
+                                          <input
+                                            id={`certificate-date-${s.uid}`}
+                                            type="date"
+                                            value={certificateDate}
+                                            onChange={(event) => setCertificateIssueDates((previous) => ({ ...previous, [s.uid]: event.target.value }))}
+                                            className="w-full rounded border border-slate-300 px-2 py-1 text-[10px] font-semibold"
+                                          />
+                                        <button
+                                          type="button"
+                                          onClick={() => handleIssueCertificate(s, certificateDate)}
+                                          className="bg-amber-500 hover:bg-amber-600 text-slate-950 px-2 py-1.5 rounded text-[10px] font-black"
+                                        >
+                                          Mark Issued &amp; Verify
+                                        </button>
                                         </>
+                                      )}
+                                      {s.certificateIssued && (
+                                        <button
+                                          type="button"
+                                          onClick={() => handleRevokeCertificate(s)}
+                                          className="bg-red-50 hover:bg-red-100 text-red-600 px-2 py-0.5 rounded text-[9px] font-bold"
+                                        >
+                                          Revoke Verification
+                                        </button>
                                       )}
                                     </div>
                                   ) : (
@@ -5624,6 +5837,7 @@ export default function PortalPage() {
                         </tbody>
                       </table>
                     </div>
+                    {studentPaginationControls}
                   </div>
                 </>
               ) : adminSubTab === "lectures" ? (
@@ -6820,6 +7034,33 @@ export default function PortalPage() {
             <>
               <main className="lg:col-span-2 space-y-4">
                 <div className={`space-y-4 ${studentTab === "learn" ? "block" : "hidden lg:block"}`}>
+                <section className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <label htmlFor="student-course-selector" className="block text-[10px] font-black uppercase tracking-wide text-blue-700">My Course</label>
+                    <p className="mt-1 text-xs font-semibold text-slate-500">Progress is saved separately for each course.</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <select
+                      id="student-course-selector"
+                      value={selectedCourseId}
+                      onChange={(event) => {
+                        const nextCourseId = event.target.value;
+                        setSelectedCourseId(nextCourseId);
+                        setLectureFilter("all");
+                        setSelectedFile(null);
+                        loadCourseVideosForSelection(nextCourseId);
+                      }}
+                      className="input min-w-52 bg-white text-sm font-bold"
+                    >
+                      {courseCatalog.map((course) => (
+                        <option key={course.id} value={course.id}>{course.name}</option>
+                      ))}
+                    </select>
+                    <span className="whitespace-nowrap rounded-full bg-blue-50 px-3 py-1.5 text-[10px] font-black text-blue-800">
+                      {completedCount}/{courseVideos.length} complete
+                    </span>
+                  </div>
+                </section>
                 <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-md shadow-slate-200/60">
                   <div className="border-b border-blue-100 bg-gradient-to-r from-blue-50 via-white to-amber-50 p-4 md:p-6">
                     <span className="inline-flex rounded-full border border-blue-200 bg-white px-3 py-1 text-[10px] font-black uppercase tracking-wide text-blue-700 shadow-sm">
@@ -6865,7 +7106,7 @@ export default function PortalPage() {
                     </button>
 
 
-                    <button type="button" onClick={() => window.open(YOUTUBE_PLAYLIST_URL, "_blank")} className="bg-slate-900 hover:bg-black text-white rounded-2xl py-2.5 text-xs font-black transition">
+                    <button type="button" onClick={() => window.open(activeVideo.playlistUrl || YOUTUBE_PLAYLIST_URL, "_blank")} className="bg-slate-900 hover:bg-black text-white rounded-2xl py-2.5 text-xs font-black transition">
                       Full Playlist
                     </button>
                     <button type="button" onClick={() => setShowQuestionModal(true)} className="bg-blue-600 hover:bg-blue-700 text-white rounded-2xl py-2.5 text-xs font-black transition">
@@ -7347,10 +7588,14 @@ export default function PortalPage() {
 
               <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
                 {courseVideos.map((lecture) => {
-                  const progress = getLectureProgress(adminAssignmentStudent.lectureProgress || {}, lecture);
+                  const assignmentCourseProgress = getStudentCourseProgress(
+                    adminAssignmentStudent,
+                    adminAssignmentStudent.courseId || selectedCourseId
+                  );
+                  const progress = getLectureProgress(assignmentCourseProgress.lectureProgress, lecture);
                   const lectureCompleted = isLectureCompleted(
-                    adminAssignmentStudent.lectureProgress || {},
-                    adminAssignmentStudent.completedVideos || [],
+                    assignmentCourseProgress.lectureProgress,
+                    assignmentCourseProgress.completedVideos,
                     lecture
                   );
                   const hasSubmission = progress.homeworkDone || progress.homeworkFileURL || progress.homeworkNeedsManualReview;
@@ -7767,78 +8012,86 @@ export default function PortalPage() {
               </div>
               
               {/* Outer Border Frame */}
-              <div className="m-3 border-4 border-double border-amber-500 bg-gradient-to-br from-amber-50/20 via-white to-sky-50 p-6 sm:p-12 text-center flex flex-col justify-between min-h-[560px] relative select-none print:m-0 print:border-none">
+              <div className="m-3 overflow-hidden border-4 border-double border-amber-500 bg-[radial-gradient(ellipse_at_center,#ffffff_55%,#f3f7fc_100%)] px-5 py-4 sm:px-10 sm:py-5 text-center flex flex-col justify-between min-h-[560px] relative select-none print:m-0 print:border-none">
                 
                 {/* Vintage Corner Flourishes */}
-                <div className="absolute top-4 left-4 w-12 h-12 border-t-2 border-l-2 border-amber-600/40 rounded-tl-sm pointer-events-none print:hidden" />
-                <div className="absolute top-4 right-4 w-12 h-12 border-t-2 border-r-2 border-amber-600/40 rounded-tr-sm pointer-events-none print:hidden" />
-                <div className="absolute bottom-4 left-4 w-12 h-12 border-b-2 border-l-2 border-amber-600/40 rounded-bl-sm pointer-events-none print:hidden" />
-                <div className="absolute bottom-4 right-4 w-12 h-12 border-b-2 border-r-2 border-amber-600/40 rounded-br-sm pointer-events-none print:hidden" />
+                <div className="absolute inset-2 border border-amber-500/70 pointer-events-none" />
+                <div className="absolute -left-16 -top-10 h-12 w-64 -rotate-45 bg-[#082957] border-y-4 border-amber-400 pointer-events-none" />
+                <div className="absolute -right-16 -bottom-10 h-12 w-64 -rotate-45 bg-[#082957] border-y-4 border-amber-400 pointer-events-none" />
                 
                 {/* HMT Certificate Header */}
-                <div className="space-y-2">
-                  <div className="flex justify-center items-center gap-2">
-                    <img src={HMT_LOGO} alt="HMT Logo" className="w-16 h-16 sm:w-20 sm:h-20 object-contain" />
+                <div className="relative z-10 space-y-0.5">
+                  <div className="flex justify-center items-center">
+                    <img src={HMT_LOGO} alt="HMT Success Academy" className="w-16 h-16 sm:w-[5.5rem] sm:h-[5.5rem] object-contain" />
                   </div>
-                  <h1 className="text-2xl sm:text-4xl font-serif font-black tracking-tight text-amber-950 mt-1 uppercase">Certificate of Completion</h1>
-                  <p className="text-[10px] sm:text-xs font-serif font-black tracking-[0.25em] text-slate-500">HMT SUCCESS ACADEMY</p>
-                  <p className="text-[10px] sm:text-xs text-amber-800 bg-amber-50 border border-amber-200 font-extrabold max-w-sm mx-auto px-4 py-1.5 rounded-full uppercase tracking-wider">Independent Professional Competency Standard</p>
+                  <h1 className="text-3xl sm:text-5xl font-serif font-black text-[#071f49] mt-0.5 uppercase">Certificate of Completion</h1>
+                  <div className="flex items-center justify-center gap-3">
+                    <span className="h-px w-14 sm:w-28 bg-amber-500" />
+                    <p className="text-[10px] sm:text-sm font-serif font-black tracking-[0.22em] text-[#12366b]">HMT SUCCESS ACADEMY</p>
+                    <span className="h-px w-14 sm:w-28 bg-amber-500" />
+                  </div>
+                  <p className="inline-block mt-1 text-[9px] sm:text-xs text-[#092b5a] bg-amber-100 border-x-4 border-amber-500 font-extrabold px-5 py-1.5 uppercase tracking-wider">Independent Professional Competency Standard</p>
                 </div>
 
                 {/* Recipient Details */}
-                <div className="my-5">
-                  <p className="text-xs sm:text-sm text-gray-500 italic">This official credential is proudly presented to</p>
-                  <h2 className="text-3xl sm:text-5xl font-serif font-black text-slate-900 mt-2 underline decoration-amber-600 decoration-wavy decoration-1 underline-offset-8">
+                <div className="relative z-10 my-2">
+                  <p className="text-xs sm:text-base text-[#173b71] italic font-serif">This is to certify that</p>
+                  <h2 className="text-3xl sm:text-5xl font-serif font-black text-[#071f49] mt-0.5">
                     {selectedAdminCertStudent.name}
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-700 mt-6 max-w-2xl mx-auto leading-relaxed font-semibold">
-                    for comprehensively completing all academic requirements, assignments, and practical milestones for the
-                    <span className="font-extrabold text-slate-950 block text-sm sm:text-base mt-2 text-indigo-950 bg-indigo-50 border border-indigo-100 rounded-xl py-1.5 px-4">
-                      💻 Free Professional Computer Application Course 2026 (کی بورڈ و کمپیوٹر کورس)
-                    </span>
-                  </p>
+                  <div className="mx-auto mt-1 h-px max-w-lg bg-gradient-to-r from-transparent via-amber-500 to-transparent" />
+                  <p className="text-xs sm:text-sm text-[#173b71] mt-1 font-serif">has successfully completed the</p>
+                  <div className="mt-2 mx-auto max-w-3xl rounded-full border-[3px] border-amber-500 bg-gradient-to-r from-[#061d43] via-[#0b3974] to-[#061d43] px-4 py-2 text-white shadow-md print:print-color-adjust-exact">
+                    <div className="flex items-center justify-center gap-3 sm:gap-5">
+                      <span className="text-2xl sm:text-3xl text-amber-300" aria-hidden="true">▰</span>
+                      <span className="h-8 w-px bg-amber-300/80" />
+                      <span className="text-sm sm:text-xl font-serif font-black">Free Professional Computer Application Course 2026</span>
+                    </div>
+                    <p className="mt-0.5 text-[9px] sm:text-sm text-blue-100">Word&nbsp; | &nbsp;Excel&nbsp; | &nbsp;PowerPoint&nbsp; | &nbsp;Practical Projects</p>
+                  </div>
+                  <p className="mt-2 text-[10px] sm:text-sm text-[#173b71] font-serif">In recognition of dedication, hard work and successful completion of all course requirements.</p>
                 </div>
 
                 {/* Modules Covered Badge Grid */}
-                <div className="bg-slate-100/60 border border-slate-200/50 rounded-2xl p-4 max-w-xl mx-auto w-full">
-                  <p className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Specialized Competencies Covered:</p>
-                  <div className="grid grid-cols-3 gap-4 mt-2.5">
-                    <div className="bg-white border-l-4 border-l-blue-600 text-[#0c244c] font-black rounded-xl py-2 px-1 text-xs border border-slate-200 shadow-sm flex flex-col justify-center items-center">
-                      <span className="text-base text-blue-600">📝</span>
-                      <span className="text-[10px] sm:text-[11px] font-extrabold mt-0.5 text-blue-900">MS WORD</span>
+                <div className="relative z-10 bg-white/80 max-w-2xl mx-auto w-full">
+                  <p className="text-[9px] sm:text-[11px] font-black uppercase text-[#14366b] tracking-[0.24em]">Specialized Skills Covered</p>
+                  <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-1.5">
+                    <div className="bg-white border border-amber-300 rounded-lg py-1.5 px-1 text-xs shadow-sm flex items-center justify-center gap-2">
+                      <span className="h-8 w-8 rounded bg-blue-700 text-white text-sm font-black flex items-center justify-center">W</span>
+                      <span className="text-left"><span className="block text-[9px] sm:text-[11px] font-extrabold text-[#12366b]">MS WORD</span><span className="hidden sm:block text-[9px] italic text-slate-500">Documents &amp; CV Design</span></span>
                     </div>
-                    <div className="bg-white border-l-4 border-l-emerald-600 text-[#0c244c] font-black rounded-xl py-2 px-1 text-xs border border-slate-200 shadow-sm flex flex-col justify-center items-center">
-                      <span className="text-base text-emerald-600">📊</span>
-                      <span className="text-[10px] sm:text-[11px] font-extrabold mt-0.5 text-emerald-950">MS EXCEL</span>
+                    <div className="bg-white border border-amber-300 rounded-lg py-1.5 px-1 text-xs shadow-sm flex items-center justify-center gap-2">
+                      <span className="h-8 w-8 rounded bg-emerald-700 text-white text-sm font-black flex items-center justify-center">X</span>
+                      <span className="text-left"><span className="block text-[9px] sm:text-[11px] font-extrabold text-[#12366b]">MS EXCEL</span><span className="hidden sm:block text-[9px] italic text-slate-500">Data &amp; Analysis</span></span>
                     </div>
-                    <div className="bg-white border-l-4 border-l-orange-500 text-[#0c244c] font-black rounded-xl py-2 px-1 text-xs border border-slate-200 shadow-sm flex flex-col justify-center items-center">
-                      <span className="text-base text-orange-600">🖥️</span>
-                      <span className="text-[10px] sm:text-[11px] font-extrabold mt-0.5 text-orange-900">POWERPOINT</span>
+                    <div className="bg-white border border-amber-300 rounded-lg py-1.5 px-1 text-xs shadow-sm flex items-center justify-center gap-2">
+                      <span className="h-8 w-8 rounded-full bg-orange-600 text-white text-sm font-black flex items-center justify-center">P</span>
+                      <span className="text-left"><span className="block text-[9px] sm:text-[11px] font-extrabold text-[#12366b]">POWERPOINT</span><span className="hidden sm:block text-[9px] italic text-slate-500">Presentations &amp; Design</span></span>
                     </div>
                   </div>
                 </div>
 
                 {/* Footer Signature and Credentials */}
-                <div className="grid grid-cols-3 items-center gap-4 mt-6 max-w-2xl mx-auto w-full pt-4 border-t border-slate-200/60 text-[10px] sm:text-xs">
+                <div className="relative z-10 grid grid-cols-3 items-end gap-2 sm:gap-4 mt-2 max-w-3xl mx-auto w-full pt-2 border-t border-amber-300 text-[9px] sm:text-xs">
                   
                   {/* Verification ID Block */}
                   <div className="text-left space-y-1">
-                    <span className="block text-slate-400 font-extrabold uppercase tracking-wider text-[9px]">Verification ID</span>
-                    <span className="font-mono font-black text-indigo-950 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1 select-all">
+                    <span className="block text-[8px] sm:text-[9px] text-[#173b71] font-extrabold uppercase tracking-wider">Verification ID</span>
+                    <span className="inline-block font-mono font-black text-[#092b5a] bg-blue-50 border border-blue-300 rounded-lg px-2 py-1 select-all">
                       {selectedAdminCertStudent.certificateId || `HMT-CERT-${selectedAdminCertStudent.rollNo}`}
                     </span>
                   </div>
 
                   {/* Verification Seal / QR */}
                   <div className="flex flex-col items-center justify-center h-full relative cursor-pointer" title="Verify Online">
-                    <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full border-4 border-amber-500 bg-gradient-to-br from-amber-400 to-amber-600 text-white flex items-center justify-center shadow-lg font-black text-[9px] uppercase tracking-tighter text-center leading-tight">
-                      HMT SEAL<br/>★
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-[3px] border-amber-500 bg-[#092b5a] text-amber-200 flex items-center justify-center shadow-lg font-black text-[8px] uppercase text-center leading-tight">
+                      HMT<br/>✓
                     </div>
                   </div>
 
                   {/* Signature Block */}
                   <div className="text-right flex flex-col items-end space-y-1">
-                    <span className="block text-slate-400 font-extrabold uppercase tracking-wider text-[9px] text-right w-full">Authorized Signature</span>
+                    <span className="block text-[8px] sm:text-[9px] text-blue-800 font-extrabold uppercase tracking-wider text-right w-full">Authorized Signature</span>
                     
                     {/* Hand-drawn inline Vector Ink Signature of Muhammad Tufail */}
                     <div className="text-blue-700 bg-transparent flex justify-end py-1 select-none w-32 h-12 relative">
@@ -7875,6 +8128,7 @@ export default function PortalPage() {
                     </span>
                   </div>
                 </div>
+                <p className="relative z-10 mt-1 text-[8px] sm:text-[9px] font-black uppercase tracking-[0.22em] text-[#173b71]">Learn&nbsp;&nbsp; | &nbsp;&nbsp;Practice&nbsp;&nbsp; | &nbsp;&nbsp;Grow</p>
 
               </div>
             </div>

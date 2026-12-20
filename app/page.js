@@ -1093,6 +1093,66 @@ export default function HMTFinancialServices() {
         </div>
       </section>
 
+      {/* Website Projects */}
+      <section className="bg-slate-50 py-16 md:py-20">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-xs font-black uppercase text-amber-700">Selected work</p>
+              <h2 className="mt-1 text-3xl font-black text-[#071739] md:text-4xl">Websites built by HMT</h2>
+            </div>
+            <p className="max-w-lg text-sm font-medium text-slate-600">A few of the websites we’ve designed and developed for our clients.</p>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-2">
+            <a
+              href="https://quranlighthouse.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex min-h-56 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+            >
+              <div className="flex w-[38%] shrink-0 items-center justify-center bg-gradient-to-br from-emerald-950 via-emerald-800 to-teal-700 p-5 text-white">
+                <div className="flex h-20 w-20 items-center justify-center rounded-full border border-emerald-100/50 bg-white/10 font-serif text-5xl font-bold text-amber-200 shadow-lg">
+                  Q
+                </div>
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col justify-center p-5 sm:p-7">
+                <p className="text-[10px] font-black uppercase tracking-wide text-emerald-800">Education Website</p>
+                <h3 className="mt-2 text-xl font-black text-slate-950 sm:text-2xl">Quran Lighthouse</h3>
+                <p className="mt-1 break-all text-xs font-semibold text-slate-500">quranlighthouse.com</p>
+                <span className="mt-5 inline-flex items-center gap-2 text-xs font-black text-emerald-800 group-hover:text-emerald-600">
+                  Visit website <span aria-hidden="true">↗</span>
+                </span>
+              </div>
+            </a>
+
+            <a
+              href="https://oreva.online"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex min-h-56 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+            >
+              <div className="w-[38%] shrink-0 overflow-hidden bg-[#f4efe7]">
+                <img
+                  src="https://oreva.online/images/necklace_set.jpg"
+                  alt="ORÉVA jewelry collection"
+                  className="h-full min-h-56 w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col justify-center p-5 sm:p-7">
+                <img src="https://oreva.online/logo.png" alt="ORÉVA" className="mb-3 h-8 w-auto max-w-28 object-contain object-left" />
+                <p className="text-[10px] font-black uppercase tracking-wide text-amber-700">Luxury Jewelry Boutique</p>
+                <h3 className="mt-2 text-xl font-black text-slate-950 sm:text-2xl">ORÉVA</h3>
+                <p className="mt-1 break-all text-xs font-semibold text-slate-500">oreva.online</p>
+                <span className="mt-5 inline-flex items-center gap-2 text-xs font-black text-amber-800 group-hover:text-amber-600">
+                  Visit website <span aria-hidden="true">↗</span>
+                </span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
       {/* Services */}
       <section
         id="services"

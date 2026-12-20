@@ -70,7 +70,7 @@ export default function VerifyPage() {
                 <input
                   value={rollNo}
                   onChange={(e) => setRollNo(e.target.value)}
-                  placeholder={verifyType === "student" ? "e.g. C-26-HMT001" : "e.g. HMT-CERT-2026-001"}
+                  placeholder={verifyType === "student" ? "e.g. C-26-HMT001" : "e.g. HMT-CERT-C-26-HMT001"}
                   className="w-full rounded-2xl border border-slate-300 px-4 py-3.5 text-center text-base sm:text-lg font-black uppercase outline-none focus:border-amber-500 transition"
                 />
               </div>

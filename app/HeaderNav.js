@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import AiTutorWidget from "./components/AiTutorWidget";
 
 const navLinks = [
@@ -19,77 +20,105 @@ const isActiveRoute = (pathname, href) => pathname === href || pathname.startsWi
 
 export default function HeaderNav() {
   const pathname = usePathname();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const handlePointerDown = (event) => {
+      if (!menuRef.current?.contains(event.target)) setIsMenuOpen(false);
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setIsMenuOpen(false);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
 
   return (
     <>
       <header className="w-full bg-[#0b2c5f] text-white shadow-lg print:hidden">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-3 py-3 sm:px-6">
           <Link
             href="/"
-            className="flex min-w-0 items-center justify-center gap-2 text-base font-black sm:justify-start sm:text-lg"
+            className="flex min-w-0 items-center gap-2 text-base font-black sm:text-lg"
             aria-label="HMT Services home"
           >
             <img src="/logo.webp" alt="HMT Financial and Digital Services logo" className="h-8 w-auto shrink-0" />
             <span className="truncate">HMT Services</span>
           </Link>
 
-          <nav aria-label="Main navigation" className="grid grid-cols-2 gap-2 text-center text-[12px] font-bold sm:flex sm:items-center sm:gap-2 sm:text-sm">
-            {navLinks.map((link) => {
-              const active = !link.isExternal && isActiveRoute(pathname, link.href);
-              const activeClass = link.featured
-                ? "bg-green-500 text-white shadow-lg shadow-green-950/20"
-                : "bg-white text-[#0b2c5f] shadow-sm";
-              const idleClass = link.featured
-                ? "bg-green-600 text-white shadow-lg shadow-green-900/20 hover:bg-green-500"
-                : link.isExternal
-                ? "bg-purple-600/90 text-white hover:bg-purple-500 border border-purple-400/40"
-                : "bg-white/10 text-white hover:bg-white/20 sm:bg-transparent";
+          <nav aria-label="Main navigation" className="flex shrink-0 items-center gap-2">
+            <Link
+              href="/portal"
+              aria-current={isActiveRoute(pathname, "/portal") ? "page" : undefined}
+              className={`rounded-lg px-3 py-2 text-xs font-black transition sm:px-4 sm:text-sm ${
+                isActiveRoute(pathname, "/portal")
+                  ? "bg-emerald-400 text-[#06214a]"
+                  : "bg-emerald-500 text-[#06214a] hover:bg-emerald-400"
+              }`}
+            >
+              Student Portal
+            </Link>
 
-              if (link.isExternal) {
-                return (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`rounded-xl px-2 py-2 leading-tight transition ${idleClass} sm:px-3 font-bold`}
-                  >
-                    {link.label}
-                  </a>
-                );
-              }
-
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`rounded-xl px-2 py-2 leading-tight transition ${active ? activeClass : idleClass} ${link.featured ? "sm:px-4" : "sm:px-3"}`}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-
-            <div className="col-span-2 flex items-center justify-center gap-1.5 pt-1 sm:pt-0 sm:ml-1">
-              <a
-                href="https://youtube.com/@hmtsuccessacademy"
-                target="_blank"
-                rel="noreferrer"
-                title="Subscribe to YouTube Channel"
-                className="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-[11px] flex items-center gap-1 shadow-sm transition"
+            <div className="relative" ref={menuRef}>
+              <button
+                type="button"
+                aria-expanded={isMenuOpen}
+                aria-controls="site-more-menu"
+                onClick={() => setIsMenuOpen((open) => !open)}
+                className="flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs font-bold transition hover:bg-white/20 sm:text-sm"
               >
-                <span>▶ YouTube</span>
-              </a>
-              <a
-                href="https://www.facebook.com/HMTSuccessAcademy"
-                target="_blank"
-                rel="noreferrer"
-                title="Follow Facebook Page"
-                className="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-[11px] flex items-center gap-1 shadow-sm transition"
-              >
-                <span>📘 Facebook</span>
-              </a>
+                <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor">
+                  <circle cx="4" cy="10" r="1.6" />
+                  <circle cx="10" cy="10" r="1.6" />
+                  <circle cx="16" cy="10" r="1.6" />
+                </svg>
+                More
+              </button>
+
+              {isMenuOpen && (
+                <div id="site-more-menu" className="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white p-2 text-slate-900 shadow-xl">
+                  <div className="px-3 py-2 text-[10px] font-black uppercase tracking-wide text-slate-400">Explore HMT</div>
+                  <nav aria-label="More navigation" className="space-y-1">
+                    {navLinks.filter((link) => !link.featured).map((link) => {
+                      const className = "block rounded-lg px-3 py-2.5 text-sm font-semibold transition hover:bg-slate-100";
+                      if (link.isExternal) {
+                        return (
+                          <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className={className} onClick={() => setIsMenuOpen(false)}>
+                            {link.label}
+                          </a>
+                        );
+                      }
+
+                      const active = isActiveRoute(pathname, link.href);
+                      return (
+                        <Link
+                          key={link.href}
+                          href={link.href}
+                          aria-current={active ? "page" : undefined}
+                          onClick={() => setIsMenuOpen(false)}
+                          className={`${className} ${active ? "bg-blue-50 text-blue-800" : "text-slate-700"}`}
+                        >
+                          {link.label}
+                        </Link>
+                      );
+                    })}
+                  </nav>
+                  <div className="mt-2 grid grid-cols-2 gap-2 border-t border-slate-100 pt-2">
+                    <a href="https://youtube.com/@hmtsuccessacademy" target="_blank" rel="noreferrer" className="rounded-lg bg-red-50 px-3 py-2 text-center text-xs font-bold text-red-700 hover:bg-red-100" onClick={() => setIsMenuOpen(false)}>
+                      ▶ YouTube
+                    </a>
+                    <a href="https://www.facebook.com/HMTSuccessAcademy" target="_blank" rel="noreferrer" className="rounded-lg bg-blue-50 px-3 py-2 text-center text-xs font-bold text-blue-700 hover:bg-blue-100" onClick={() => setIsMenuOpen(false)}>
+                      📘 Facebook
+                    </a>
+                  </div>
+                </div>
+              )}
             </div>
           </nav>
         </div>

@@ -23,6 +23,29 @@ export default function VerifyStudentPage() {
       }
 
       try {
+        const isCertificateId = rollNo.startsWith("HMT-CERT-");
+        const certificateId = isCertificateId ? rollNo : `HMT-CERT-${rollNo}`;
+        const certificateSnap = await getDoc(doc(db, "certificateVerifications", certificateId));
+        if (certificateSnap.exists()) {
+          setStudent({ ...certificateSnap.data(), certificateIssued: true });
+          setStatus("verified");
+          return;
+        }
+        if (isCertificateId) {
+          const certificateRollNo = rollNo.slice("HMT-CERT-".length);
+          const legacyStudentSnap = await getDoc(doc(db, "publicStudentVerifications", certificateRollNo));
+          if (legacyStudentSnap.exists()) {
+            const legacyStudent = legacyStudentSnap.data();
+            if (legacyStudent.certificateIssued && normalizeRollNo(legacyStudent.certificateId) === rollNo) {
+              setStudent(legacyStudent);
+              setStatus("verified");
+              return;
+            }
+          }
+          setStatus("missing");
+          return;
+        }
+
         const studentSnap = await getDoc(doc(db, "publicStudentVerifications", rollNo));
 
         if (!studentSnap.exists()) {
@@ -63,8 +86,8 @@ export default function VerifyStudentPage() {
 
           {status === "missing" && (
             <div className="rounded-2xl bg-red-50 p-5 text-center text-red-700">
-              <p className="text-lg font-black">Student Not Found</p>
-              <p className="mt-1 text-sm font-bold">No verified record exists for {rollNo}.</p>
+                <p className="text-lg font-black">Record Not Found</p>
+                <p className="mt-1 text-sm font-bold">No active student or released certificate record exists for {rollNo}.</p>
             </div>
           )}
 
@@ -97,7 +120,7 @@ export default function VerifyStudentPage() {
 
                   <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-5 space-y-4 text-xs sm:text-sm font-bold text-slate-800">
                     <h3 className="text-slate-900 font-extrabold text-sm border-b pb-2 uppercase tracking-wider text-center flex items-center justify-center gap-1.5">
-                      <span>🎖️ Certificate Details (سرٹیفکیٹ کی تفصیل)</span>
+                      <span>🎖️ Certificate Details</span>
                     </h3>
                     <div className="flex justify-between gap-4 border-b pb-2 text-slate-600">
                       <span>Graduate Name</span>

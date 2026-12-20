@@ -14,21 +14,35 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/students/$(request.auth.uid)).data;
     }
 
+    function hasUserRole(expectedRole) {
+      return (getUserData().role is string && getUserData().role.lower() == expectedRole)
+        || (getUserData().accountType is string && getUserData().accountType.lower() == expectedRole);
+    }
+
     function isMasterOwner() {
       return signedIn()
         && (request.auth.uid == "fSJ0jUBCONXGJA7H41ChRq2ERLs1"
-            || request.auth.email.toLowerCase() == "m.tufailkhan12335@gmail.com"
+            || (request.auth.token.email is string
+                && request.auth.token.email.lower() == "m.tufailkhan12335@gmail.com")
             || getUserData().role == "owner");
     }
 
     function isAdmin() {
       return isMasterOwner()
-        || (signedIn() && (getUserData().role == "admin" || request.auth.token.admin == true));
+        || (signedIn() && (
+          hasUserRole("admin")
+          || getUserData().isAdmin == true
+          || request.auth.token.admin == true
+        ));
     }
 
     function isTeacher() {
       return isAdmin()
-        || (signedIn() && (getUserData().role == "teacher" || request.auth.token.teacher == true));
+        || (signedIn() && (
+          hasUserRole("teacher")
+          || getUserData().isTeacher == true
+          || request.auth.token.teacher == true
+        ));
     }
 
     match /students/{userId} {
@@ -44,13 +58,27 @@ service cloud.firestore {
         signedIn()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.rollNo == rollNo
+        && request.resource.data.certificateIssued == false
+        && request.resource.data.certificateId == ""
+        && request.resource.data.certificateIssuedAt == ""
       );
       allow update: if isAdmin() || (
         isUserOwner(resource.data.uid)
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.rollNo == rollNo
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["name", "accountStatus", "course", "courseModules", "updatedAt"])
       );
       allow delete: if isAdmin();
+    }
+
+    match /certificateVerifications/{certificateId} {
+      allow get: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /courses/{courseId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
     }
 
     match /courseLectures/{lectureId} {
