@@ -97,6 +97,16 @@ export default function FreeServicesPage() {
       color: "from-emerald-600 to-green-700",
     },
     {
+      title: "School & Madrasa Manager — WhatsApp Posts",
+      subtitle: "8 Ready Posts • Urdu • Share in WhatsApp Channels & Groups",
+      desc: "Free ready-made Urdu posts showing every feature of HMT School & Madrasa Manager. Open any picture full size, save it and share it with schools and madrasas.",
+      image: "/madrasa-manager/HMT-post-2.png",
+      link: "/madrasa-manager#posts",
+      badge: "📲 WHATSAPP POSTS",
+      btnText: "📲 View & Share the Posts",
+      color: "from-green-600 to-emerald-700",
+    },
+    {
       title: "ETEA & Competitive Exam Mock Tests",
       subtitle: "ETEA KP • KPPSC • PPSC • FPSC • CSS",
       desc: "Free real-time timed mock tests with authentic question banks, skip MCQ feature, live progress tracking, and instant scorecard certificates.",

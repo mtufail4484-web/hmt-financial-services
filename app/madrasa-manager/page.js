@@ -157,7 +157,7 @@ export default function MadrasaManagerPage() {
         </section>
 
         {/* Posts gallery */}
-        <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <section id="posts" className="mx-auto max-w-6xl scroll-mt-4 px-4 py-12 sm:px-6">
           <h2 className="text-3xl font-extrabold">See it in 8 pictures</h2>
           <p className="mt-1 text-slate-600">Tap a picture to open it full size. Share them with other madrasas and schools on WhatsApp.</p>
           <div className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 md:grid md:grid-cols-4 md:overflow-visible">
