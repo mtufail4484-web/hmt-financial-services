@@ -40,6 +40,13 @@ export const metadata = {
   },
 };
 
+// Extra Urdu / Arabic / serif fonts load only on this page, not on the whole site
 export default function DocumentEditorLayout({ children }) {
-  return children;
+  return (
+    <>
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Gulzar&family=Scheherazade+New:wght@400;700&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" precedence="default" />
+      {children}
+    </>
+  );
 }

@@ -70,7 +70,7 @@ export default function FreeServicesPage() {
       title: "Instant ATS Professional CV Builder",
       subtitle: "Free Resume Maker • ATS Templates • PDF Export",
       desc: "Generate clean, modern ATS-friendly resumes online. Ideal for computer course students and job seekers applying for govt & private posts.",
-      image: "/Excel Automation.jpg",
+      image: "/Excel Automation.webp",
       link: "/cv-builder",
       badge: "📄 FREE ATS CV BUILDER",
       btnText: "📝 Create Your CV Now",
@@ -80,7 +80,7 @@ export default function FreeServicesPage() {
       title: "Mobile MS Word Alternative & Rich Document to PDF",
       subtitle: "Headings • Paragraphs • Urdu (Jameel Noori) • English (Times New Roman) • Arabic",
       desc: "Work on MS Word style documents on mobile devices without installing Microsoft Word. Format headings, subheadings, rich paragraphs, lists, and convert to crisp PDF files.",
-      image: "/Excel Automation.jpg",
+      image: "/Excel Automation.webp",
       link: "/document-editor",
       badge: "📝 MOBILE WORD TO PDF",
       btnText: "📄 Open Document Editor",
@@ -90,7 +90,7 @@ export default function FreeServicesPage() {
       title: "Official WhatsApp & Community Study Groups",
       subtitle: "ETEA Group • KPPSC Group • Student Broadcast",
       desc: "Direct join buttons for official WhatsApp and Telegram study groups hosted by Muhammad Tufail for instant material sharing.",
-      image: "/logo.png",
+      image: "/logo.webp",
       link: "/whatsapp-groups",
       badge: "💬 STUDY GROUPS HUB",
       btnText: "💬 Join WhatsApp Groups",
@@ -110,7 +110,7 @@ export default function FreeServicesPage() {
       title: "Free Live Computer Course",
       subtitle: "Batch 02 Live • MS Office • CV Making",
       desc: "Comprehensive computer training including Windows basics, Word, Excel, PowerPoint, CV creation, and office productivity skills with progress tracking.",
-      image: "/computer-course.jpg",
+      image: "/computer-course.webp",
       link: "/computer-course",
       badge: "🎓 FREE LIVE COURSE",
       btnText: "📚 Enter Course Hub",
@@ -120,7 +120,7 @@ export default function FreeServicesPage() {
       title: "Free Student Tools & Office Utilities",
       subtitle: "CV Templates • Office Formulas • Calculators",
       desc: "Free online tools for students and job seekers. Practice MS Office shortcuts and access financial productivity tools.",
-      image: "/Excel Automation.jpg",
+      image: "/Excel Automation.webp",
       link: "/tools",
       badge: "🛠️ FREE TOOLS",
       btnText: "⚙️ Access Free Tools",
@@ -140,7 +140,7 @@ export default function FreeServicesPage() {
       title: "HMT Student Academy Portal",
       subtitle: "Lecture Progress • Assignments • Roll No Login",
       desc: "Dedicated student portal for watching course lectures, submitting assignments, tracking attendance, and communicating with academy instructors.",
-      image: "/logo.png",
+      image: "/logo.webp",
       link: "/portal",
       badge: "💻 ACADEMY PORTAL",
       btnText: "🔑 Student Login Portal",
@@ -193,7 +193,7 @@ export default function FreeServicesPage() {
                       {/* Image Display */}
                       <div className="h-44 w-full rounded-2xl overflow-hidden bg-slate-950 mb-5 flex items-center justify-center p-3">
                         <img
-                          src={item.image}
+                          src={item.image} loading="lazy" decoding="async"
                           alt={item.title}
                           className="h-full w-full object-contain group-hover:scale-105 transition-all duration-500"
                         />
@@ -239,7 +239,7 @@ export default function FreeServicesPage() {
                     {/* Image Display */}
                     <div className="h-44 w-full rounded-2xl overflow-hidden bg-slate-950 mb-5 flex items-center justify-center p-3">
                       <img
-                        src={item.image}
+                        src={item.image} loading="lazy" decoding="async"
                         alt={item.title}
                         className="h-full w-full object-contain group-hover:scale-105 transition-all duration-500"
                       />

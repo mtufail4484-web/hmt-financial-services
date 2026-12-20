@@ -127,63 +127,63 @@ export default function HMTFinancialServices() {
     {
       title: "Bookkeeping Services",
       desc: "Professional bookkeeping and daily transaction recording for accurate financial records, general ledgers, and business tax compliance.",
-      image: "/bookkeeping.jpg",
+      image: "/bookkeeping.webp",
       badge: "💼 Financial Service",
       cta: "📝 Book Bookkeeping Service",
     },
     {
       title: "Financial Reporting",
       desc: "Comprehensive balance sheets, P&L income statements, cash flow statements, and executive financial reports for key decision makers.",
-      image: "/financial Report.jpg",
+      image: "/financial Report.webp",
       badge: "📈 Reporting & Audits",
       cta: "📄 Request Financial Report",
     },
     {
       title: "Excel Automation Systems",
       desc: "Custom automated Excel dashboards, financial macros, inventory management, automated billing, and custom reporting templates.",
-      image: "/Excel Automation.jpg",
+      image: "/Excel Automation.webp",
       badge: "⚡ Business Automation",
       cta: "📊 Request Excel System",
     },
     {
       title: "Bank Reconciliation",
       desc: "Accurate bank statement reconciliation to match accounting ledgers, identify discrepancies, and ensure cash flow integrity.",
-      image: "/Bank Reconciliation.png",
+      image: "/Bank Reconciliation.webp",
       badge: "🔍 Audit & Integrity",
       cta: "🏦 Reconcile Accounts",
     },
     {
       title: "Receivable & Payable Management",
       desc: "Efficient tracking and management of customer receivables and vendor payables to optimize working capital and cash flow.",
-      image: "/Recceivable and payable.png",
+      image: "/Recceivable and payable.webp",
       badge: "💵 Cash Flow Management",
       cta: "💰 Manage Receivables",
     },
     {
       title: "Payroll Management",
       desc: "Reliable staff salary calculations, tax deductions, overtime handling, direct disbursements, and monthly payslip generation.",
-      image: "/Pay Roll Management.png",
+      image: "/Pay Roll Management.webp",
       badge: "👥 HR & Payroll",
       cta: "📜 Setup Payroll System",
     },
     {
       title: "ERP Management & Systems",
       desc: "End-to-end ERP accounting system setup, module configuration, inventory synchronization, and enterprise workflow support.",
-      image: "/ERP Management.jpg",
+      image: "/ERP Management.webp",
       badge: "🏢 Enterprise Systems",
       cta: "⚙️ Setup ERP System",
     },
     {
       title: "Financial Data Entry",
       desc: "Fast, accurate, and secure financial data entry, invoice processing, receipt scanning, and database digitizing.",
-      image: "/Data Entry.jpg",
+      image: "/Data Entry.webp",
       badge: "⌨️ Data Processing",
       cta: "📥 Order Data Entry",
     },
     {
       title: "Digital Business Solutions",
       desc: "Professional website design, mobile apps, e-commerce solutions, UI/UX, SEO optimization, and complete online branding.",
-      image: "/Digital Solution.png",
+      image: "/Digital Solution.webp",
       badge: "🌐 Web & Tech Solutions",
       cta: "💻 Request Web Solution",
     },
@@ -798,7 +798,7 @@ export default function HMTFinancialServices() {
           <div className="bg-white/90 rounded-xl px-2 py-1 shadow-xl backdrop-blur-sm">
 
             <img
-              src="/logo.png"
+              src="/logo.webp"
               alt="HMT Logo"
               className="h-10 w-auto object-contain"
             />
@@ -950,8 +950,10 @@ export default function HMTFinancialServices() {
 
         {/* Background Image */}
         <img
-          src="/hero.png"
+          src="/hero.webp"
           alt="Hero"
+          fetchPriority="high"
+          decoding="async"
           className="absolute inset-0 w-full h-full object-cover"
         />
 
@@ -1131,7 +1133,7 @@ export default function HMTFinancialServices() {
                   className="overflow-hidden relative h-56 w-full bg-slate-950 flex items-center justify-center p-4 cursor-pointer"
                 >
                   <img
-                    src={service.image}
+                    src={service.image} loading="lazy" decoding="async"
                     alt={service.title}
                     className="h-full w-full object-contain transition-all duration-700 ease-out group-hover:scale-110"
                   />
@@ -1271,7 +1273,7 @@ export default function HMTFinancialServices() {
           <div>
 
             <img
-              src="/about.jpg"
+              src="/about.webp" loading="lazy" decoding="async"
               alt="About"
               className="rounded-3xl shadow-2xl"
             />

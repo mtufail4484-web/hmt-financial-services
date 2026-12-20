@@ -1,10 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Gulzar&family=Noto+Nastaliq+Urdu:wght@400;700&family=Scheherazade+New:wght@400;700&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 @import "tailwindcss";
 
 @font-face {
   font-family: 'Jameel Noori Nastaleeq';
-  src: url('https://cdn.jsdelivr.net/gh/m-a-k-s/urdu-fonts/JameelNooriNastaleeq.ttf') format('truetype'),
-       url('https://fonts.gstatic.com/ea/notonastaliqurdu/v4/NotoNastaliqUrdu-Regular.ttf') format('truetype');
+  /* Used when installed on the visitor's device; otherwise pages fall back to Noto Nastaliq Urdu (loaded in app/layout.js) */
+  src: local('Jameel Noori Nastaleeq'), local('JameelNooriNastaleeq'), local('Jameel Noori Nastaleeq Regular');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -26,7 +25,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: Arial, Helvetica, sans-serif;
+  --font-sans: var(--font-jakarta), "Segoe UI", Arial, Helvetica, sans-serif;
   --font-mono: "Courier New", Courier, monospace;
 }
 
@@ -40,7 +39,27 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-jakarta), "Segoe UI", Arial, Helvetica, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background: #f5c542;
+  color: #071739;
+}
+
+:focus-visible {
+  outline: 3px solid #f5c542;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .feature-track { animation: none; }
 }
 
 /* Multi-Lingual Font Classes */

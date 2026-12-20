@@ -47,7 +47,7 @@ export default function ComputerCourse() {
           </div>
 
           <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/5 shadow-2xl">
-            <img src="/computer-course.jpg" alt="HMT free computer course" className="h-full w-full object-cover" />
+            <img src="/computer-course.webp" alt="HMT free computer course" className="h-full w-full object-cover" />
           </div>
         </div>
       </section>

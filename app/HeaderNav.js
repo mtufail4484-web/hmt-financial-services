@@ -29,7 +29,7 @@ export default function HeaderNav() {
             className="flex min-w-0 items-center justify-center gap-2 text-base font-black sm:justify-start sm:text-lg"
             aria-label="HMT Services home"
           >
-            <img src="/logo.png" alt="HMT Financial and Digital Services logo" className="h-8 w-auto shrink-0" />
+            <img src="/logo.webp" alt="HMT Financial and Digital Services logo" className="h-8 w-auto shrink-0" />
             <span className="truncate">HMT Services</span>
           </Link>
 
