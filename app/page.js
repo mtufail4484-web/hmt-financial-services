@@ -983,10 +983,18 @@ export default function HMTFinancialServices() {
 
             </div>
 
-            <a href="#our-work" className="mt-6 inline-flex items-center gap-2 rounded-full bg-black/45 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/20 backdrop-blur transition hover:bg-black/60">
-              <span className="h-2 w-2 rounded-full bg-emerald-400"></span>
-              See our live projects: Quran Lighthouse &amp; ORÉVA →
-            </a>
+            <div className="mt-6 flex flex-wrap items-center gap-2 text-sm font-semibold text-white">
+              <a href="#our-work" className="inline-flex items-center gap-2 rounded-full bg-black/45 px-4 py-2 ring-1 ring-white/20 backdrop-blur transition hover:bg-black/60">
+                <span className="h-2 w-2 rounded-full bg-emerald-400"></span>
+                Our live projects:
+              </a>
+              <a href="https://quranlighthouse.com" target="_blank" rel="noopener noreferrer" className="rounded-full bg-emerald-600/90 px-4 py-2 ring-1 ring-emerald-300/40 transition hover:bg-emerald-500">
+                Quran Lighthouse ↗
+              </a>
+              <a href="https://oreva.online" target="_blank" rel="noopener noreferrer" className="rounded-full bg-amber-500/90 px-4 py-2 text-[#071739] ring-1 ring-amber-200/40 transition hover:bg-amber-400">
+                ORÉVA ↗
+              </a>
+            </div>
 
           </div>
 
