@@ -994,6 +994,9 @@ export default function HMTFinancialServices() {
               <a href="https://oreva.online" target="_blank" rel="noopener noreferrer" className="rounded-full bg-amber-500/90 px-4 py-2 text-[#071739] ring-1 ring-amber-200/40 transition hover:bg-amber-400">
                 ORÉVA ↗
               </a>
+              <a href="https://loyaar.pk" target="_blank" rel="noopener noreferrer" className="rounded-full bg-lime-600/90 px-4 py-2 ring-1 ring-lime-300/40 transition hover:bg-lime-500">
+                LO YAAR .PK ↗
+              </a>
             </div>
 
           </div>
@@ -1083,7 +1086,7 @@ export default function HMTFinancialServices() {
             </p>
           </div>
 
-          <div className="mt-12 grid gap-8 lg:grid-cols-2">
+          <div className="mt-12 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
             {[
               {
                 name: "Quran Lighthouse Academy",
@@ -1105,6 +1108,16 @@ export default function HMTFinancialServices() {
                 chip: "bg-amber-400/15 text-amber-300 ring-amber-400/30",
                 points: ["Elegant boutique with collections and new arrivals", "Product search, wishlist and shopping cart", "WhatsApp concierge for quick orders", "Fast, mobile-first luxury design"],
               },
+              {
+                name: "LO YAAR .PK",
+                url: "https://loyaar.pk",
+                host: "loyaar.pk",
+                shot: "/work/loyaar.webp",
+                type: "Online store, Lahore",
+                accent: "from-lime-500 to-emerald-700",
+                chip: "bg-lime-400/15 text-lime-300 ring-lime-400/30",
+                points: ["Shop by department: home, kitchen, beauty, electronics and more", "Product search, wishlist, shopping bag and rewards", "Under Rs. 500 deals section", "WhatsApp chat for availability and orders"],
+              },
             ].map((p) => (
               <article key={p.host} className="group flex flex-col overflow-hidden rounded-3xl bg-white/[0.04] ring-1 ring-white/10 transition duration-300 hover:-translate-y-1 hover:bg-white/[0.07] hover:ring-amber-300/40">
                 <a href={p.url} target="_blank" rel="noopener noreferrer" className="block p-4 pb-0 sm:p-6 sm:pb-0" aria-label={`Open ${p.name} website`}>
@@ -1121,7 +1134,7 @@ export default function HMTFinancialServices() {
                 <div className="flex flex-1 flex-col p-6 sm:p-8">
                   <span className={`w-fit rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wide ring-1 ${p.chip}`}>{p.type}</span>
                   <h3 className="mt-3 text-2xl font-black">{p.name}</h3>
-                  <ul className="mt-4 grid gap-2.5 text-sm text-slate-300 sm:grid-cols-2">
+                  <ul className="mt-4 grid gap-2.5 text-sm text-slate-300">
                     {p.points.map((pt) => (
                       <li key={pt} className="flex gap-2">
                         <span className={`mt-0.5 grid h-5 w-5 flex-none place-items-center rounded-full bg-gradient-to-br ${p.accent} text-[11px] font-black text-white`}>✓</span>
