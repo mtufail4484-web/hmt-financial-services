@@ -945,7 +945,7 @@ export default function HMTFinancialServices() {
       {/* Hero Section */}
       <section
         id="home"
-        className="relative min-h-[calc(100vh-4rem)] flex items-center"
+        className="relative bg-[#06142e] md:flex md:min-h-[calc(100vh-4rem)] md:items-center"
       >
 
         {/* Background Image */}
@@ -954,16 +954,16 @@ export default function HMTFinancialServices() {
           alt="Hero"
           fetchPriority="high"
           decoding="async"
-          className="absolute inset-0 w-full h-full object-cover"
+          className="block h-auto w-full md:absolute md:inset-0 md:h-full md:object-cover"
         />
 
         {/* Dark Overlay */}
-        <div className="absolute inset-0 bg-black/40"></div>
+        <div className="absolute inset-0 hidden bg-black/40 md:block"></div>
 
         {/* Buttons Only */}
         <div className="relative z-10 max-w-7xl mx-auto px-6 w-full">
 
-          <div className="max-w-xl mt-56">
+          <div className="max-w-xl py-6 md:mt-56 md:py-0">
 
             <div className="flex flex-wrap gap-5">
 
@@ -982,6 +982,11 @@ export default function HMTFinancialServices() {
               </a>
 
             </div>
+
+            <a href="#our-work" className="mt-6 inline-flex items-center gap-2 rounded-full bg-black/45 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/20 backdrop-blur transition hover:bg-black/60">
+              <span className="h-2 w-2 rounded-full bg-emerald-400"></span>
+              See our live projects: Quran Lighthouse &amp; ORÉVA →
+            </a>
 
           </div>
 
@@ -1058,6 +1063,96 @@ export default function HMTFinancialServices() {
 
       </section>
 
+      {/* Our Work — live projects */}
+      <section id="our-work" className="relative overflow-hidden bg-[#071739] py-16 text-white md:py-24">
+        <div aria-hidden="true" className="pointer-events-none absolute -top-32 left-1/2 h-96 w-[48rem] -translate-x-1/2 rounded-full bg-amber-400/10 blur-3xl"></div>
+        <div className="relative mx-auto max-w-7xl px-6">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-xs font-black uppercase tracking-[0.25em] text-amber-300">Our work</p>
+            <h2 className="mt-3 text-3xl font-black leading-tight md:text-5xl">Real projects. Live today. Open them yourself.</h2>
+            <p className="mt-4 text-base text-slate-300 md:text-lg">
+              We don&apos;t just talk about quality. Here are websites and software we built that real businesses and students use every day.
+            </p>
+          </div>
+
+          <div className="mt-12 grid gap-8 lg:grid-cols-2">
+            {[
+              {
+                name: "Quran Lighthouse Academy",
+                url: "https://quranlighthouse.com",
+                host: "quranlighthouse.com",
+                shot: "/work/quran.webp",
+                type: "Online Quran academy",
+                accent: "from-emerald-500 to-teal-600",
+                chip: "bg-emerald-400/15 text-emerald-300 ring-emerald-400/30",
+                points: ["Course pages for Qaida, Nazra, Tajweed and Hifz", "Free-trial booking and WhatsApp contact", "Parent portal, Islamic tools and installable web app", "Language selector for students worldwide"],
+              },
+              {
+                name: "ORÉVA Jewelry Boutique",
+                url: "https://oreva.online",
+                host: "oreva.online",
+                shot: "/work/oreva.webp",
+                type: "Luxury e-commerce store",
+                accent: "from-amber-400 to-yellow-600",
+                chip: "bg-amber-400/15 text-amber-300 ring-amber-400/30",
+                points: ["Elegant boutique with collections and new arrivals", "Product search, wishlist and shopping cart", "WhatsApp concierge for quick orders", "Fast, mobile-first luxury design"],
+              },
+            ].map((p) => (
+              <article key={p.host} className="group flex flex-col overflow-hidden rounded-3xl bg-white/[0.04] ring-1 ring-white/10 transition duration-300 hover:-translate-y-1 hover:bg-white/[0.07] hover:ring-amber-300/40">
+                <a href={p.url} target="_blank" rel="noopener noreferrer" className="block p-4 pb-0 sm:p-6 sm:pb-0" aria-label={`Open ${p.name} website`}>
+                  <div className="overflow-hidden rounded-t-2xl bg-slate-900 shadow-2xl ring-1 ring-white/10">
+                    <div className="flex items-center gap-2 border-b border-white/10 bg-slate-800/90 px-4 py-2.5">
+                      <span className="h-2.5 w-2.5 rounded-full bg-red-400"></span>
+                      <span className="h-2.5 w-2.5 rounded-full bg-amber-300"></span>
+                      <span className="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+                      <span className="ml-3 flex-1 truncate rounded-md bg-slate-900/80 px-3 py-1 text-[11px] font-semibold text-slate-400">🔒 {p.host}</span>
+                    </div>
+                    <img src={p.shot} alt={`${p.name} home page`} width={1200} height={750} loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover object-top transition duration-700 group-hover:scale-[1.03]" />
+                  </div>
+                </a>
+                <div className="flex flex-1 flex-col p-6 sm:p-8">
+                  <span className={`w-fit rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wide ring-1 ${p.chip}`}>{p.type}</span>
+                  <h3 className="mt-3 text-2xl font-black">{p.name}</h3>
+                  <ul className="mt-4 grid gap-2.5 text-sm text-slate-300 sm:grid-cols-2">
+                    {p.points.map((pt) => (
+                      <li key={pt} className="flex gap-2">
+                        <span className={`mt-0.5 grid h-5 w-5 flex-none place-items-center rounded-full bg-gradient-to-br ${p.accent} text-[11px] font-black text-white`}>✓</span>
+                        {pt}
+                      </li>
+                    ))}
+                  </ul>
+                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex w-fit items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-black text-[#071739] transition hover:bg-amber-300">
+                    Visit live website <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { icon: "🏫", title: "HMT School & Madrasa Manager", text: "Complete management software for schools and madrasas", href: "/madrasa-manager", cta: "See the software" },
+              { icon: "🎓", title: "HMT Student Portal", text: "Online courses, mock tests and student ID cards", href: "/portal", cta: "Open portal" },
+              { icon: "✅", title: "Verified certificates", text: "Every certificate we issue can be checked online", href: "/verify", cta: "Verify a certificate" },
+              { icon: "💬", title: "Talk to the founder", text: "Muhammad Tufail answers on WhatsApp: 0342-2981356", href: "https://wa.me/923422981356", cta: "Chat on WhatsApp", external: true },
+            ].map((c) => (
+              <a key={c.title} href={c.href} {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="group rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10 transition hover:bg-white/[0.08] hover:ring-amber-300/40">
+                <span className="text-2xl" aria-hidden="true">{c.icon}</span>
+                <h3 className="mt-2 font-black">{c.title}</h3>
+                <p className="mt-1 text-sm text-slate-400">{c.text}</p>
+                <span className="mt-3 inline-block text-sm font-bold text-amber-300 group-hover:text-amber-200">{c.cta} →</span>
+              </a>
+            ))}
+          </div>
+
+          <div className="mt-10 text-center">
+            <a href="#consultancy" className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-amber-300 to-yellow-500 px-8 py-4 font-black text-[#071739] shadow-xl shadow-amber-500/20 transition hover:scale-105">
+              Want a website or software like this? Let&apos;s talk
+            </a>
+          </div>
+        </div>
+      </section>
+
       {/* HMT School & Madrasa Manager */}
       <section id="madrasa-manager" className="bg-[#073d27] py-16 text-white md:py-20">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 md:grid-cols-[1.2fr_0.8fr]">
@@ -1090,66 +1185,6 @@ export default function HMTFinancialServices() {
           <Link href="/madrasa-manager" className="mx-auto block w-full max-w-xs">
             <img src="/madrasa-manager/HMT-post-2.png" alt="HMT School & Madrasa Manager — one app for the whole institution" width={1080} height={1350} loading="lazy" className="h-auto w-full rounded-3xl shadow-2xl ring-1 ring-white/10 transition hover:-translate-y-1" />
           </Link>
-        </div>
-      </section>
-
-      {/* Website Projects */}
-      <section className="bg-slate-50 py-16 md:py-20">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-black uppercase text-amber-700">Selected work</p>
-              <h2 className="mt-1 text-3xl font-black text-[#071739] md:text-4xl">Websites built by HMT</h2>
-            </div>
-            <p className="max-w-lg text-sm font-medium text-slate-600">A few of the websites we’ve designed and developed for our clients.</p>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-2">
-            <a
-              href="https://quranlighthouse.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex min-h-56 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-            >
-              <div className="flex w-[38%] shrink-0 items-center justify-center bg-gradient-to-br from-emerald-950 via-emerald-800 to-teal-700 p-5 text-white">
-                <div className="flex h-20 w-20 items-center justify-center rounded-full border border-emerald-100/50 bg-white/10 font-serif text-5xl font-bold text-amber-200 shadow-lg">
-                  Q
-                </div>
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col justify-center p-5 sm:p-7">
-                <p className="text-[10px] font-black uppercase tracking-wide text-emerald-800">Education Website</p>
-                <h3 className="mt-2 text-xl font-black text-slate-950 sm:text-2xl">Quran Lighthouse</h3>
-                <p className="mt-1 break-all text-xs font-semibold text-slate-500">quranlighthouse.com</p>
-                <span className="mt-5 inline-flex items-center gap-2 text-xs font-black text-emerald-800 group-hover:text-emerald-600">
-                  Visit website <span aria-hidden="true">↗</span>
-                </span>
-              </div>
-            </a>
-
-            <a
-              href="https://oreva.online"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex min-h-56 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-            >
-              <div className="w-[38%] shrink-0 overflow-hidden bg-[#f4efe7]">
-                <img
-                  src="https://oreva.online/images/necklace_set.jpg"
-                  alt="ORÉVA jewelry collection"
-                  className="h-full min-h-56 w-full object-cover transition duration-500 group-hover:scale-105"
-                />
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col justify-center p-5 sm:p-7">
-                <img src="https://oreva.online/logo.png" alt="ORÉVA" className="mb-3 h-8 w-auto max-w-28 object-contain object-left" />
-                <p className="text-[10px] font-black uppercase tracking-wide text-amber-700">Luxury Jewelry Boutique</p>
-                <h3 className="mt-2 text-xl font-black text-slate-950 sm:text-2xl">ORÉVA</h3>
-                <p className="mt-1 break-all text-xs font-semibold text-slate-500">oreva.online</p>
-                <span className="mt-5 inline-flex items-center gap-2 text-xs font-black text-amber-800 group-hover:text-amber-600">
-                  Visit website <span aria-hidden="true">↗</span>
-                </span>
-              </div>
-            </a>
-          </div>
         </div>
       </section>
 
