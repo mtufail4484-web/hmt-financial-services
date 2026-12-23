@@ -28,7 +28,7 @@ const schema = {
   name: "HMT Urdu Writer",
   operatingSystem: "Android 7.0+",
   applicationCategory: "BusinessApplication",
-  softwareVersion: "2.1",
+  softwareVersion: "2.2",
   downloadUrl: `${SITE_URL}/urdu-writer/HMT-Urdu-Writer.apk`,
   offers: { "@type": "Offer", price: "0", priceCurrency: "PKR" },
   publisher: { "@id": `${SITE_URL}/#organization` },

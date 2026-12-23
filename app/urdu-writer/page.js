@@ -88,7 +88,7 @@ export default function UrduWriterPage() {
               <DownloadButton />
               <a href="#install" className="px-2 text-lg leading-[2.2] text-[#0f6b4f] underline underline-offset-8" style={ur}>انسٹال کا طریقہ</a>
             </div>
-            <p dir="ltr" className="mt-4 text-right text-sm text-[#4c5f55]">Version 2.1 · 11 MB · Android 7 or newer</p>
+            <p dir="ltr" className="mt-4 text-right text-sm text-[#4c5f55]">Version 2.2 · 11 MB · Android 7 or newer</p>
           </div>
           <Phone name="write" alt="HMT Urdu Writer میں اردو تحریر" eager />
         </div>
