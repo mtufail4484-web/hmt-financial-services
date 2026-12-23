@@ -228,7 +228,6 @@ export default function RollNoSlipsPage() {
             <Link href="/" className="hover:underline">Home</Link>
             <Link href="/free-services" className="hover:underline">Free Hub</Link>
             <Link href="/merit-calculator" className="hover:underline">Merit Calculator</Link>
-            <Link href="/job-alerts" className="hover:underline">Job Alerts</Link>
           </div>
         </div>
       </footer>

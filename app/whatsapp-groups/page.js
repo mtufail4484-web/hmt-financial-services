@@ -177,8 +177,6 @@ export default function WhatsappGroupsPage() {
           <div className="flex items-center gap-4 text-amber-400 font-bold">
             <Link href="/" className="hover:underline">Home (Paid Services)</Link>
             <Link href="/free-services" className="hover:underline">Free Hub</Link>
-            <Link href="/job-alerts" className="hover:underline">Job Alerts</Link>
-            <Link href="/past-papers" className="hover:underline">Past Papers</Link>
           </div>
         </div>
       </footer>

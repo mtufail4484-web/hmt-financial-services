@@ -680,7 +680,6 @@ export default function MeritCalculatorPage() {
             <Link href="/" className="hover:underline">Home</Link>
             <Link href="/free-services" className="hover:underline">Free Hub</Link>
             <Link href="/daily-quiz" className="hover:underline">Daily Quiz</Link>
-            <Link href="/past-papers" className="hover:underline">Past Papers</Link>
             <Link href="/portal" className="hover:underline">Portal Login</Link>
           </div>
         </div>

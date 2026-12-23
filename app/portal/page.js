@@ -5285,24 +5285,10 @@ export default function PortalPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setAdminSubTab("past_papers")}
-                    className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition ${adminSubTab === "past_papers" ? "bg-amber-500 text-slate-950 border-amber-500 font-black shadow-xs" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}`}
-                  >
-                    📚 Past Papers ({allPastPapers.length})
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => setAdminSubTab("daily_quiz")}
                     className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition ${adminSubTab === "daily_quiz" ? "bg-orange-500 text-white border-orange-500 font-black shadow-xs" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}`}
                   >
                     ⚡ Daily Quiz ({allDailyQuizzes.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAdminSubTab("job_alerts")}
-                    className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition ${adminSubTab === "job_alerts" ? "bg-blue-600 text-white border-blue-600 font-black shadow-xs" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}`}
-                  >
-                    📢 Job Alerts ({allJobAlerts.length})
                   </button>
                   <button
                     type="button"

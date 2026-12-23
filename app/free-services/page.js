@@ -36,16 +36,6 @@ export default function FreeServicesPage() {
       isExternal: true,
     },
     {
-      title: "ETEA & Competitive Exam Past Papers",
-      subtitle: "ETEA KP • KPPSC • FPSC • Solved Notes PDF",
-      desc: "Free downloadable authentic solved past papers, PST/CT/SST revision notes, FPSC General Knowledge, and MS Office textbook guides.",
-      image: "/hmt-logo-new.png",
-      link: "/past-papers",
-      badge: "📚 PAST PAPERS REPOSITORY",
-      btnText: "📥 Browse & Download PDFs",
-      color: "from-amber-500 to-yellow-600",
-    },
-    {
       title: "Daily MCQ Quiz of the Day",
       subtitle: "5 Fresh Daily MCQs • 🔥 Streak Tracker",
       desc: "Practice 5 fresh competitive exam MCQs daily, build your daily preparation streak, view detailed explanations, and earn score badges.",
@@ -54,16 +44,6 @@ export default function FreeServicesPage() {
       badge: "⚡ DAILY PRACTICE QUIZ",
       btnText: "🔥 Start Today's Quiz",
       color: "from-orange-500 to-red-600",
-    },
-    {
-      title: "Govt & ETEA Job Announcements Portal",
-      subtitle: "ETEA Jobs • KPPSC • FPSC • PDF Advertisements",
-      desc: "Real-time updates for active job advertisements in KPK and Pakistan with official PDF downloads, application deadlines, and apply guides.",
-      image: "/hmt-logo-new.png",
-      link: "/job-alerts",
-      badge: "📢 JOB ALERTS PORTAL",
-      btnText: "🔔 View Active Job Alerts",
-      color: "from-blue-500 to-indigo-600",
     },
     {
       title: "ETEA & KPPSC Merit Aggregate Calculator",

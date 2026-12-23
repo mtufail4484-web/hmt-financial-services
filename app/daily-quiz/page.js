@@ -405,10 +405,10 @@ export default function DailyQuizPage() {
                 </button>
 
                 <Link
-                  href="/past-papers"
+                  href="/mock-test"
                   className="block w-full py-3 rounded-2xl bg-slate-950 border border-slate-800 hover:border-amber-400 text-amber-300 font-bold text-xs transition"
                 >
-                  📚 Practice Solved Past Papers
+                  📝 Take a Full Mock Test
                 </Link>
               </div>
             </div>
@@ -423,7 +423,6 @@ export default function DailyQuizPage() {
           <div className="flex items-center gap-4 text-amber-400 font-bold">
             <Link href="/" className="hover:underline">Home (Paid Services)</Link>
             <Link href="/free-services" className="hover:underline">Free Hub</Link>
-            <Link href="/past-papers" className="hover:underline">Past Papers</Link>
             <Link href="/mock-test" className="hover:underline">Mock Tests</Link>
           </div>
         </div>
