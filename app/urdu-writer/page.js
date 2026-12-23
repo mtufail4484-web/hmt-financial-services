@@ -1,4 +1,5 @@
 const APK = "/urdu-writer/HMT-Urdu-Writer.apk";
+const VIDEO = "BmWl2ttXwtY";
 const CHANNEL = "https://whatsapp.com/channel/0029Vb8QglDIHphB2UZcLW3H";
 const SHARE = "https://wa.me/?text=" + encodeURIComponent("HMT Urdu Writer: اردو لکھنے، PDF، ایکسل اور روز کے کاموں کی مفت ایپ\nhttps://www.hmtfinancialservices.com/urdu-writer");
 const HELP = "https://wa.me/923422981356?text=" + encodeURIComponent("السلام علیکم! مجھے HMT Urdu Writer کے بارے میں مدد چاہیے۔");
@@ -107,6 +108,14 @@ export default function UrduWriterPage() {
           </div>
           <Phone name="write" alt="HMT Urdu Writer میں اردو تحریر" eager />
         </div>
+      </section>
+
+      <section id="video" className="mx-auto max-w-4xl scroll-mt-4 px-5 pt-14">
+        <h2 className="text-3xl font-bold leading-[2.2]" style={ur}>تین منٹ میں پوری ایپ دیکھیں</h2>
+        <div className="mt-6 aspect-video overflow-hidden rounded-3xl bg-[#0a1f4d] shadow-2xl">
+          <iframe src={`https://www.youtube-nocookie.com/embed/${VIDEO}?rel=0`} title="HMT Urdu Writer کا تعارف" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="h-full w-full border-0" />
+        </div>
+        <a href={`https://youtu.be/${VIDEO}`} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-lg leading-[2.2] text-[#0f6b4f] underline underline-offset-8" style={ur}>یوٹیوب پر دیکھیں</a>
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-14">
