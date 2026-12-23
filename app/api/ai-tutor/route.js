@@ -3,7 +3,8 @@ import { SYSTEM_PROMPT, builtInReply } from "../../../lib/assistant";
 
 // The key is read only from the server's environment (Vercel > Settings > Environment Variables).
 // Never write it in this file: the repository is public.
-const MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"];
+// The light model answers in about a second; the larger one is the reserve.
+const MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest"];
 const MAX_CHARS = 1500;
 const MAX_TURNS = 12;
 

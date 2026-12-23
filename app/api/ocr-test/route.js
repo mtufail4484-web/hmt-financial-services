@@ -1,12 +1,15 @@
 // Temporary: measures Urdu OCR on six fixed sample pictures. It accepts no uploads. To be removed after the test.
 import { NextResponse } from "next/server";
+import { readPicture } from "../../../lib/ocr";
 export const maxDuration = 60;
 const TRUTH = [
  "تعلیم ہر انسان کا بنیادی حق ہے اور کوئی بھی قوم علم کے بغیر ترقی نہیں کر سکتی۔ ہمارے گاؤں میں ایک چھوٹا سا سکول ہے جہاں صبح سویرے بچے خوشی خوشی پڑھنے آتے ہیں۔ استاد محترم انہیں محنت، سچائی اور وقت کی پابندی کا درس دیتے ہیں۔",
  "گزارش ہے کہ میں آپ کے ادارے میں جماعت ہشتم کا طالب علم ہوں۔ کل رات سے مجھے شدید بخار ہے جس کی وجہ سے میں سکول حاضر نہیں ہو سکتا۔ مہربانی فرما کر مجھے دو دن کی رخصت عنایت فرمائی جائے۔ آپ کی عین نوازش ہو گی۔",
- "لاہور پاکستان کا ایک قدیم اور تاریخی شہر ہے۔ یہاں کی بادشاہی مسجد، شالامار باغ اور شاہی قلعہ دیکھنے کے لیے دور دور سے لوگ آتے ہیں۔ سردیوں کی شام میں پرانے بازاروں کی رونق دیکھنے والی ہوتی ہے۔"
+ "لاہور پاکستان کا ایک قدیم اور تاریخی شہر ہے۔ یہاں کی بادشاہی مسجد، شالامار باغ اور شاہی قلعہ دیکھنے کے لیے دور دور سے لوگ آتے ہیں۔ سردیوں کی شام میں پرانے بازاروں کی رونق دیکھنے والی ہوتی ہے۔",
+ "سوال نمبر 1: درست جواب کا انتخاب کریں۔ (10 نمبر)\nپاکستان کا قومی کھیل کون سا ہے؟\nپانی کا کیمیائی فارمولا H2O ہے۔\nComputer کے چار اہم حصوں کے نام لکھیں۔\nسوال نمبر 2: مندرجہ ذیل الفاظ کو جملوں میں استعمال کریں۔ (15 نمبر)\nمحنت، دیانت، ہمسایہ، صداقت",
+ "بارش کی پہلی بوند گری تو مٹی کی خوشبو چاروں طرف پھیل گئی۔ دادی اماں نے برآمدے میں چارپائی بچھائی اور بچوں کو پرانے زمانے کی کہانی سنانے لگیں۔ باہر درختوں کے پتے دھل کر چمک رہے تھے اور دور کہیں سے کوئل کی آواز آ رہی تھی۔",
+ "محترم والدین! آپ کو اطلاع دی جاتی ہے کہ سکول کا سالانہ جلسہ 15 مارچ بروز پیر صبح 9 بجے منعقد ہو گا۔ براہ کرم اپنے بچوں کے ساتھ وقت پر تشریف لائیں۔ داخلہ صرف دعوتی کارڈ پر ہو گا۔"
 ];
-const PROMPT = "Transcribe all text in this image exactly as written, in its original script. The text is Urdu, usually in Nastaleeq. Keep line order. Do not translate, correct, explain or add anything. Output only the text.";
 const done = new Map();
 const norm = (s) => s.replace(/[\u200b-\u200f\u064b-\u0652\u0670]/g, "").replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/ه/g, "ہ").replace(/\s+/g, " ").trim();
 function dist(a, b) {
@@ -21,27 +24,13 @@ function dist(a, b) {
 export async function GET(req) {
   const url = new URL(req.url);
   const id = url.searchParams.get("i") || "";
-  if (!/^[cp][0-2]$/.test(id)) return NextResponse.json({ error: "no" }, { status: 404 });
+  if (!/^[p][1-5]$/.test(id)) return NextResponse.json({ error: "no" }, { status: 404 });
   if (done.has(id)) return NextResponse.json(done.get(id));
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) return NextResponse.json({ error: "no key" });
   const data = Buffer.from(await (await fetch(`${url.origin}/ocr-test/${id}.jpg`)).arrayBuffer()).toString("base64");
-  const errors = [];
-  for (const model of ["gemini-flash-latest", "gemini-flash-lite-latest"]) {
-    const t0 = Date.now();
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({ contents: [{ role: "user", parts: [{ inlineData: { mimeType: "image/jpeg", data } }, { text: PROMPT }] }], generationConfig: { temperature: 0, maxOutputTokens: 8192 } }),
-      signal: AbortSignal.timeout(28000),
-    }).catch((e) => ({ ok: false, status: e.name, json: async () => ({}) }));
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) { errors.push(`${model} ${res.status} ${j?.error?.status || ""}`); continue; }
-    const text = (j.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("");
-    const a = norm(TRUTH[+id[1]]), b = norm(text);
-    const out = { id, model: j.modelVersion || model, ms: Date.now() - t0, charErr: +(dist(a, b) / a.length).toFixed(3), wordErr: +(dist(a.split(" "), b.split(" ")) / a.split(" ").length).toFixed(3), text, errors };
-    done.set(id, out);
-    return NextResponse.json(out);
-  }
-  return NextResponse.json({ id, errors });
+  const t0 = Date.now();
+  const r = await readPicture(data);
+  const a = norm(TRUTH[+id[1]]), b = norm(r.text || "");
+  const out = { id, model: r.model, error: r.error, ms: Date.now() - t0, charErr: +(dist(a, b) / a.length).toFixed(3), wordErr: +(dist(a.split(" "), b.split(" ")) / a.split(" ").length).toFixed(3), text: r.text };
+  if (r.text) done.set(id, out);
+  return NextResponse.json(out);
 }
