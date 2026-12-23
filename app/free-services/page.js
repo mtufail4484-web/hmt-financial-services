@@ -15,6 +15,16 @@ export default function FreeServicesPage() {
       color: "from-emerald-600 to-green-700",
     },
     {
+      title: "HMT Calculator — Free Shop Calculator",
+      subtitle: "Urdu & English • Bills on WhatsApp • Cash Count • Profit",
+      desc: "Every number you enter stays on screen. Make a bill and send it on WhatsApp, count your cash, and work out profit, discount, sales tax, weight price and instalments.",
+      image: "/calculator/share.png",
+      link: "/calculator",
+      badge: "🧮 SHOP CALCULATOR",
+      btnText: "🧮 Open the Calculator",
+      color: "from-amber-500 to-yellow-600",
+    },
+    {
       title: "HMT Digital Library Portal",
       subtitle: "e-Books • Course Textbooks • Solved PDF Notes",
       desc: "Explore the official HMT Digital Library for downloadable IT e-books, computer course textbooks, ETEA/KPPSC guidebooks, and study references.",

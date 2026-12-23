@@ -49,7 +49,8 @@ function Rich({ text }) {
 }
 
 export default function AiTutorWidget() {
-  const isHome = usePathname() === "/";
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
     {
@@ -130,6 +131,9 @@ export default function AiTutorWidget() {
       },
     ]);
   };
+
+  // The button would cover the = key there.
+  if (pathname === "/calculator") return null;
 
   return (
     <div className={`fixed right-5 font-sans print:hidden ${isOpen ? "bottom-5 z-[60]" : isHome ? "bottom-28 z-50" : "bottom-5 z-50"}`}>

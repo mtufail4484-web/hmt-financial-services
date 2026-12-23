@@ -1,0 +1,136 @@
+/* HMT Calculator. Every class starts with hc so nothing here touches other pages. */
+.hc {
+  --ink: #10203a; --muted: #52627b; --line: #cdd8e8; --navy: #0b2c5f; --gold: #f7dc94; --gold-ink: #573c00; --soft: #dbe5f3; --danger: #b3301f;
+  --top: 60px;
+  max-width: 480px; margin: 0 auto; padding: 8px 14px 14px; color: var(--ink); display: flex; flex-direction: column; gap: 8px;
+}
+.hc.one-screen { height: calc(100vh - var(--top)); height: calc(100dvh - var(--top)); min-height: 500px; }
+.hc [hidden] { display: none !important; }
+.hc button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.hc button:disabled { opacity: .45; cursor: default; }
+.hc :is(button, input):focus-visible { outline: 3px solid #2f7de1; outline-offset: 1px; }
+.hc[lang="ur"] { font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif; line-height: 2; }
+.hc-num, .hc [dir="ltr"] { font-family: var(--font-jakarta), "Segoe UI", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+
+.hc-top { display: flex; align-items: center; gap: 8px; }
+.hc-top .hc-tabs { flex: 1; min-width: 0; }
+.hc-lang { min-height: 42px; border: 1px solid var(--navy); border-radius: 9px; padding: 0 10px; font: 700 14px/1.2 var(--font-jakarta), sans-serif; color: var(--navy); background: #fff; }
+.hc-lang[lang="ur"] { font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif; line-height: 2; }
+
+.hc-tabs, .hc-choice { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--soft); border-radius: 11px; padding: 3px; }
+.hc-tabs { grid-auto-columns: auto; }
+.hc-tabs button, .hc-choice button { min-height: 36px; border-radius: 9px; padding: 2px 6px; font-weight: 700; font-size: 13.5px; color: var(--navy); }
+.hc-tabs [aria-pressed="true"], .hc-choice [aria-pressed="true"] { background: var(--navy); color: #fff; }
+
+/* calculator */
+.hc-calc { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.hc-bar { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--muted); }
+.hc-bar > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hc-bar button { min-height: 30px; font-weight: 700; color: var(--navy); text-decoration: underline; text-underline-offset: 4px; }
+.hc-tape { flex: 1 1 0; min-height: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; overflow: hidden auto; }
+.hc-empty { height: 100%; display: grid; place-items: center; text-align: center; max-width: 30ch; margin: auto; font-size: 15px; color: var(--muted); }
+.hc-rows { height: 100%; column-gap: 16px; column-fill: auto; overflow: hidden; }
+.hc-rows.scroll { height: auto; overflow: visible; }
+.hc-row { width: 100%; display: grid; grid-template-columns: 1.1em minmax(0, 1fr) auto; gap: .3em; align-items: baseline; break-inside: avoid; padding: .14em 0; line-height: 1.35; border-bottom: 1px dashed var(--line); }
+.hc-row .op { text-align: center; font-weight: 700; color: var(--navy); }
+.hc-row .hint { text-align: start; font-size: .75em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hc-row .val { text-align: right; white-space: nowrap; font-weight: 600; }
+.hc-row.live { background: #fdf3d6; border-radius: 4px; border-bottom-color: transparent; }
+.hc-row.result { border-top: 2px solid var(--ink); border-bottom: 0; }
+.hc-row.result .val { font-weight: 800; }
+.hc-row.error .val { color: var(--danger); }
+.hc .caret { display: inline-block; width: 2px; height: .95em; margin-left: 2px; vertical-align: -.12em; background: var(--navy); animation: hc-blink 1s steps(1) infinite; }
+@keyframes hc-blink { 50% { opacity: 0; } }
+
+.hc-total { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--navy); color: #fff; border-radius: 12px; padding: 4px 14px; }
+.hc-total > span { flex: none; text-align: start; font-size: 14px; line-height: 1.4; }
+.hc-total small { display: block; font-size: 12px; color: #d5e2f6; }
+.hc[lang="ur"] .hc-total > span { line-height: 1.7; }
+.hc-total strong { flex: 1; min-width: 0; text-align: right; font-size: 44px; line-height: 52px; height: 52px; font-weight: 800; white-space: nowrap; overflow: hidden; }
+
+.hc-mem { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.hc-mem button { min-height: 32px; border-radius: 9px; background: var(--soft); color: var(--navy); font-weight: 700; font-size: 14px; }
+.hc-pad { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(5, 1fr); gap: 7px; height: clamp(224px, 44%, 340px); flex: none; }
+.hc-pad button { background: #fff; border: 1px solid var(--line); border-radius: 11px; box-shadow: 0 2px 0 #b9c7dc; font-weight: 700; font-size: 24px; line-height: 1; user-select: none; -webkit-user-select: none; }
+.hc-pad button:active { transform: translateY(1px); box-shadow: 0 1px 0 #b9c7dc; }
+.hc-pad .fn { background: var(--soft); color: var(--navy); }
+.hc-pad .clear { color: var(--danger); }
+.hc-pad .op { background: var(--gold); color: var(--gold-ink); font-size: 28px; }
+.hc-pad .eq { background: var(--navy); color: #fff; font-size: 28px; }
+
+/* bill, cash and tools */
+.hc-pane { display: flex; flex-direction: column; gap: 14px; padding-top: 6px; }
+.hc-note { font-size: 14px; color: var(--muted); }
+.hc-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.hc-field { display: block; min-width: 0; }
+.hc-field > span { display: block; margin-bottom: 4px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.hc input { width: 100%; min-width: 0; height: 46px; border: 1px solid #a9b8cf; border-radius: 10px; background: #fff; color: var(--ink); padding: 0 11px; font-size: 17px; font-weight: 600; }
+.hc input::placeholder { color: #8593a8; font-weight: 500; }
+.hc-joined { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: end; }
+.hc-joined .hc-choice { height: 46px; }
+.hc-joined .hc-choice button { min-width: 34px; }
+
+.hc-items { display: flex; flex-direction: column; gap: 6px; }
+.hc-item { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, .65fr) minmax(0, .95fr) minmax(56px, .95fr) 30px; gap: 5px; align-items: center; }
+.hc-item input { padding: 0 8px; font-size: 16px; }
+.hc-item .hc-num { text-align: right; font-weight: 700; font-size: 14px; overflow-wrap: anywhere; line-height: 1.2; }
+.hc-item button { height: 44px; font-size: 22px; color: var(--danger); }
+.hc-item.head { font-size: 13px; font-weight: 600; color: var(--muted); }
+.hc-item.head span:nth-child(4) { text-align: end; }
+
+.hc-btn { min-height: 44px; padding: 4px 14px; border-radius: 10px; border: 1px solid var(--navy); background: #fff; color: var(--navy); font-weight: 700; font-size: 15px; }
+.hc-btn.main { background: var(--navy); color: #fff; }
+.hc-btn.danger { border-color: #dba79f; color: var(--danger); }
+.hc-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.hc-actions .hc-btn { flex: 1 1 auto; }
+
+.hc-answer { background: var(--navy); color: #fff; border-radius: 12px; padding: 10px 16px 12px; }
+.hc-answer p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+.hc-answer strong { font-size: 32px; line-height: 1.3; font-weight: 800; overflow-wrap: anywhere; }
+.hc-answer dl { margin-top: 6px; border-top: 1px solid #ffffff40; padding-top: 6px; }
+.hc-answer dl div { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; line-height: 1.8; }
+.hc-answer dt { color: #d5e2f6; }
+.hc-answer dd { font-weight: 700; }
+
+.hc-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+.hc-notes label { display: grid; grid-template-columns: 2.7em auto minmax(0, 1fr); gap: 6px; align-items: center; font-size: 15px; }
+.hc-notes b { text-align: right; }
+.hc-notes input { height: 40px; }
+.hc-notes output { grid-column: 3; font-size: 13px; line-height: 1.1; text-align: right; color: var(--muted); }
+
+.hc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.hc-chips button { min-height: 38px; padding: 2px 13px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-weight: 700; font-size: 14px; color: var(--navy); }
+.hc-chips [aria-pressed="true"] { background: var(--gold); border-color: #d9b34a; color: var(--gold-ink); }
+.hc-hand { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.hc-hand span { width: 100%; font-size: 14px; color: var(--muted); }
+.hc-hand b { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; }
+
+.hc-sheet { margin: auto auto 0; width: 100%; max-width: 480px; max-height: 85dvh; border-radius: 18px 18px 0 0; background: #eef3fa; color: var(--ink); overflow-y: auto; }
+.hc-sheet::backdrop { background: #05132b99; }
+.hc-sheet-in { padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; }
+.hc-sheet form { display: flex; flex-direction: column; gap: 12px; }
+.hc-sheet-top { display: flex; align-items: center; justify-content: space-between; }
+.hc-sheet-top h2 { font-size: 18px; font-weight: 800; }
+.hc-sheet-top button { min-height: 40px; font-weight: 700; color: var(--navy); }
+.hc-history button { width: 100%; text-align: left; padding: 10px 2px; border-bottom: 1px solid var(--line); display: block; line-height: 1.5; }
+.hc-history :is(small, span, b) { display: block; overflow-wrap: anywhere; }
+.hc-history small { font-size: 13px; color: var(--muted); }
+.hc-history b { font-size: 18px; }
+@media (min-width: 640px) { .hc-sheet { margin: auto; border-radius: 18px; } }
+@media (prefers-reduced-motion: reduce) { .hc .caret { animation: none; } }
+
+/* Installed on a phone, the calculator gets the whole screen. */
+@media (display-mode: standalone) { body:has(.hc) > header { display: none; } }
+
+/* printed bill */
+.hc-print { display: none; }
+@media print {
+  .hc { max-width: none; padding: 0; }
+  .hc-pane > :not(.hc-print), .hc-top, .hc-calc, .hc-install { display: none !important; }
+  .hc-print { display: block; color: #000; font-size: 13pt; }
+  .hc-print h2 { font-size: 22pt; font-weight: 800; }
+  .hc-print table { width: 100%; margin: 14pt 0; border-collapse: collapse; }
+  .hc-print :is(th, td) { padding: 6pt 4pt; border-bottom: 1px solid #999; text-align: end; }
+  .hc-print :is(th, td):first-child { text-align: start; }
+  .hc-print .sum td { font-size: 16pt; font-weight: 800; border-top: 2px solid #000; }
+}
