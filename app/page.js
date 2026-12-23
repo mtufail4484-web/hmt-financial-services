@@ -717,52 +717,62 @@ export default function HMTFinancialServices() {
     {
       label: "You Can Trust",
       subtitle: "Accuracy",
-      icon: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.5 14.5l-4-4 1.06-1.06 2.94 2.94 5.44-5.44 1.06 1.06-6.5 6.5z",
+      color: "from-rose-400 to-red-600",
+      icon: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
     },
     {
       label: "We Ensure",
       subtitle: "Confidentiality",
-      icon: "M12 1C8.13 1 5 4.13 5 8v4c0 1.1.9 2 2 2h1v4c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-4h1c1.1 0 2-.9 2-2V8c0-3.87-3.13-7-7-7zm5 10H7V8c0-2.76 2.24-5 5-5s5 2.24 5 5v3z",
+      color: "from-sky-400 to-blue-600",
+      icon: '<circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/>',
     },
     {
       label: "We Support",
       subtitle: "Growth",
-      icon: "M4 17h3v-4h2v4h3V9h2v8h3v-6h2v6h3V5h-2v8h-3V7h-2v8h-3V9H9v8H6v-4H4v8z",
+      color: "from-emerald-400 to-green-600",
+      icon: '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
     },
     {
       label: "We Deliver",
       subtitle: "Success",
-      icon: "M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.27 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z",
+      color: "from-amber-300 to-orange-500",
+      icon: '<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>',
     },
     {
       label: "100+ Happy Clients",
       subtitle: "Trusted by",
-      icon: "M12 1.75L4.5 4.75v6.75c0 5.83 3.98 11.12 7.5 12.74 3.52-1.62 7.5-6.91 7.5-12.74V4.75L12 1.75zM10.5 13.25l-2.5-2.5 1.06-1.06 1.44 1.44 3.94-3.94 1.06 1.06-5 5z",
+      color: "from-fuchsia-400 to-purple-600",
+      icon: '<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/>',
     },
     {
       label: "250+ Projects Delivered",
       subtitle: "Completed",
-      icon: "M6 17h3v-7H6v7zm5 0h3V7h-3v10zm5 0h3V11h-3v6z",
+      color: "from-orange-400 to-rose-600",
+      icon: '<path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/>',
     },
     {
       label: "500+ Financial Reports",
       subtitle: "Reports",
-      icon: "M6 2h9l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm9 2v4h4M8 12l2 2 4-4M8 16h8",
+      color: "from-cyan-400 to-teal-600",
+      icon: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 18v-1"/><path d="M12 18v-6"/><path d="M16 18v-3"/>',
     },
     {
       label: "Accurate Reports, Smart Decisions",
       subtitle: "Accuracy",
-      icon: "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1 14.5l-4.5-4.5 1.4-1.4L11 13.7l5.1-5.1 1.4 1.4L11 16.5z",
+      color: "from-yellow-300 to-amber-500",
+      icon: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
     },
     {
       label: "On Time. Every Report.",
       subtitle: "Timing",
-      icon: "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm.5 5.5h-1v6l5.25 3.15.5-.86-4.75-2.79V7.5z",
+      color: "from-indigo-400 to-violet-600",
+      icon: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M6.38 18.7 4 21"/><path d="M17.64 18.67 20 21"/>',
     },
     {
       label: "Professional Team. Proven Results.",
       subtitle: "Expertise",
-      icon: "M12 2.5l2.9 5.88 6.5.95-4.7 4.58 1.11 6.47L12 17.8l-5.81 3.05 1.1-6.47-4.7-4.58 6.5-.95L12 2.5z",
+      color: "from-pink-400 to-rose-600",
+      icon: '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>',
     },
   ];
 
@@ -924,12 +934,10 @@ export default function HMTFinancialServices() {
               {[...featureItems, ...featureItems].map((item, index) => (
                 <div
                   key={`${item.label}-${index}`}
-                  className="flex min-w-[290px] items-center gap-3.5 rounded-full border border-amber-400/30 bg-slate-900/80 px-5 py-2.5 shadow-lg shadow-black/40 backdrop-blur-md hover:border-amber-400 hover:bg-slate-900 transition-all duration-300 transform hover:scale-105 shrink-0 cursor-pointer"
+                  className="flex min-w-[270px] items-center gap-3.5 rounded-3xl border border-amber-400/30 bg-slate-900/80 py-2 pl-2 pr-6 shadow-lg shadow-black/40 backdrop-blur-md hover:border-amber-400 hover:bg-slate-900 transition-all duration-300 transform hover:scale-105 shrink-0 cursor-pointer"
                 >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-600 text-slate-950 shadow-md shadow-amber-500/30">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
-                      <path d={item.icon} />
-                    </svg>
+                  <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${item.color} text-white shadow-lg shadow-black/40 ring-1 ring-inset ring-white/40`}>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-7 w-7" dangerouslySetInnerHTML={{ __html: item.icon }} />
                   </span>
                   <div className="min-w-0">
                     <p className="text-[10px] font-black uppercase tracking-[0.22em] text-amber-300 truncate">{item.subtitle}</p>

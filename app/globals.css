@@ -98,7 +98,8 @@ html {
     transform: translateX(0);
   }
   100% {
-    transform: translateX(-50%);
+    /* half of the 1.25rem gap keeps the loop from jumping */
+    transform: translateX(calc(-50% - 0.625rem));
   }
 }
 
