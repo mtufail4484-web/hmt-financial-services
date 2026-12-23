@@ -6,6 +6,16 @@ import HeaderNav from "../HeaderNav";
 export default function FreeServicesPage() {
   const freePortals = [
     {
+      title: "HMT Urdu Writer — Free Android App",
+      subtitle: "Urdu Nastaleeq • PDF & Word • CV & Paper Formats • PDF Reader",
+      desc: "Write Urdu on your phone with a built-in keyboard, use ready CV, application and question paper formats, save as PDF or Word, and read all your PDFs. Works offline.",
+      image: "/urdu-writer/share.png",
+      link: "/urdu-writer",
+      badge: "✍️ URDU WRITER APP",
+      btnText: "📲 Download the App",
+      color: "from-emerald-600 to-green-700",
+    },
+    {
       title: "HMT Digital Library Portal",
       subtitle: "e-Books • Course Textbooks • Solved PDF Notes",
       desc: "Explore the official HMT Digital Library for downloadable IT e-books, computer course textbooks, ETEA/KPPSC guidebooks, and study references.",

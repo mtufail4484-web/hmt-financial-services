@@ -19,6 +19,7 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  if (event.request.url.endsWith(".apk")) return; // large app downloads are not cached
 
   event.respondWith(
     fetch(event.request)
