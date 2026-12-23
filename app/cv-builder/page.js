@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import HeaderNav from "../HeaderNav";
 
 const SAMPLE_CV_DATA = {
   fullName: "Muhammad Hamza",
@@ -167,7 +166,6 @@ export default function CvBuilderPage() {
     <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-between">
       {/* HEADER / NAV (Hidden during print) */}
       <div className="print:hidden">
-        <HeaderNav />
 
         {/* HERO BANNER */}
         <section className="relative overflow-hidden bg-gradient-to-b from-[#031530] via-slate-900 to-slate-950 py-12 px-4 text-center border-b border-slate-800">

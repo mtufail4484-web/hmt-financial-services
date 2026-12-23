@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import HeaderNav from "../HeaderNav";
 
 const HMT_LOGO = "/hmt-logo-new.png?v=30";
 
@@ -22,7 +21,6 @@ export default function VerifyPage() {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-between">
       <div>
-        <HeaderNav />
 
         <main className="max-w-xl mx-auto px-4 py-16 text-slate-950">
           <div className="rounded-3xl border border-amber-400/60 bg-white p-8 shadow-2xl space-y-6">

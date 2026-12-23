@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import HeaderNav from "../HeaderNav";
 
 // TEMPLATE CATEGORIES AND SUB-TEMPLATES
 const TEMPLATE_CATEGORIES = [
@@ -1015,7 +1014,6 @@ export default function DocumentEditorPage() {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-between">
       <div>
-        <HeaderNav />
 
         {/* TOP HERO */}
         <section className="no-print relative overflow-hidden bg-gradient-to-b from-[#031530] via-slate-900 to-slate-950 py-10 px-4 border-b border-slate-800 text-center">

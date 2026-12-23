@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import HeaderNav from "../HeaderNav";
 
 export default function FreeServicesPage() {
   const freePortals = [
@@ -171,7 +170,6 @@ export default function FreeServicesPage() {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-between">
       <div>
-        <HeaderNav />
 
         {/* HERO BANNER */}
         <section className="relative overflow-hidden bg-gradient-to-b from-[#031530] via-slate-900 to-slate-950 py-16 px-4 text-center border-b border-slate-800">

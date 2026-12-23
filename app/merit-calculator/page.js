@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import HeaderNav from "../HeaderNav";
 
 export default function MeritCalculatorPage() {
   const [postType, setPostType] = useState("teaching"); // teaching | computer | custom
@@ -118,7 +117,6 @@ export default function MeritCalculatorPage() {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-between">
       <div>
-        <HeaderNav />
 
         {/* HERO BANNER */}
         <section className="relative overflow-hidden bg-gradient-to-b from-[#031530] via-slate-900 to-slate-950 py-12 px-4 text-center border-b border-slate-800">
