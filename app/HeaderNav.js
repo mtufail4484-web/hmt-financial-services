@@ -9,6 +9,7 @@ const navLinks = [
   { href: "/free-services", label: "🎁 Free Hub" },
   { href: "/madrasa-manager", label: "🏫 School & Madrasa Software" },
   { href: "/urdu-writer", label: "✍️ Urdu Writer App" },
+  { href: "/gas-khata", label: "🛢️ LPG Shop App" },
   { href: "/computer-course", label: "Computer Course" },
   { href: "/mock-test", label: "Mock Tests" },
   { href: "https://library.hmtfinancialservices.com", label: "📚 Digital Library", isExternal: true },
