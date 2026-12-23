@@ -1,6 +1,6 @@
 const APK = "/urdu-writer/HMT-Urdu-Writer.apk";
 const CHANNEL = "https://whatsapp.com/channel/0029Vb8QglDIHphB2UZcLW3H";
-const SHARE = "https://wa.me/?text=" + encodeURIComponent("HMT Urdu Writer: اردو لکھنے اور PDF پڑھنے کی مفت ایپ\nhttps://www.hmtfinancialservices.com/urdu-writer");
+const SHARE = "https://wa.me/?text=" + encodeURIComponent("HMT Urdu Writer: اردو لکھنے، PDF، ایکسل اور روز کے کاموں کی مفت ایپ\nhttps://www.hmtfinancialservices.com/urdu-writer");
 const HELP = "https://wa.me/923422981356?text=" + encodeURIComponent("السلام علیکم! مجھے HMT Urdu Writer کے بارے میں مدد چاہیے۔");
 const ur = { fontFamily: "'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', serif" };
 
@@ -27,13 +27,25 @@ const features = [
     img: "rack",
     alt: "موبائل کی پی ڈی ایف کتابیں الماری میں",
     title: "موبائل کی ساری PDF ایک الماری میں",
-    text: "ایک بار اجازت دیں، پھر آپ کے فون کی PDF اور Word فائلیں سرورق کے ساتھ ایک جگہ نظر آئیں گی۔",
+    text: "ایک بار اجازت دیں، پھر آپ کے فون کی PDF، Word اور Excel فائلیں سرورق کے ساتھ ایک جگہ نظر آئیں گی۔",
   },
   {
     img: "reader",
     alt: "پی ڈی ایف ریڈر میں کھلی ہوئی کتاب",
     title: "آرام سے پڑھیں",
     text: "ایپ یاد رکھتی ہے کہ آپ کس صفحے پر تھے۔ بک مارک، زوم، نائٹ موڈ، اور کئی PDF کو جوڑ کر ایک بنانے کی سہولت۔",
+  },
+  {
+    img: "sheet",
+    alt: "ایپ کی اردو ایکسل شیٹ میں خرچ کا حساب اور کل رقم",
+    title: "نیا: ایکسل شیٹ، اردو میں بھی",
+    text: "Excel فائلیں کھولیں یا نئی شیٹ بنائیں، جمع خود ہو جائے گی۔ رزلٹ شیٹ، حاضری، ٹائم ٹیبل، فیس رجسٹر، کھاتہ، بل، ادھار اور گھریلو بجٹ کے نمونے تیار ہیں۔",
+  },
+  {
+    img: "todo",
+    alt: "کرنے کے کاموں کی فہرست جس میں ایک کام پر الارم لگا ہے",
+    title: "نیا: کام کی فہرست اور الارم",
+    text: "روز کے کام لکھیں اور وقت لگا دیں، فون الارم یا ہلکی آواز سے یاد دلائے گا۔ فہرست واٹس ایپ پر بھیجیں یا پرنٹ کر لیں۔",
   },
 ];
 
@@ -47,7 +59,9 @@ const faqs = [
   ["فون خبردار کیوں کرتا ہے؟", "اینڈرائیڈ ہر اُس ایپ پر یہ پیغام دکھاتا ہے جو Play Store کے بجائے کسی ویب سائٹ سے لی جائے۔ ایپ ہمیشہ اسی صفحے سے ڈاؤن لوڈ کریں، کسی اور جگہ سے نہیں۔"],
   ["کیا انٹرنیٹ ضروری ہے؟", "ڈاؤن لوڈ کے علاوہ صرف “Text from photo” کے لیے۔ لکھنا، پڑھنا اور PDF بنانا انٹرنیٹ کے بغیر چلتا ہے، اور آپ کی تحریریں آپ کے فون ہی میں رہتی ہیں۔"],
   ["تصویر سے متن (OCR) کیسے نکالوں؟", "PDF rack میں اوپر اوزار کے نشان پر دبائیں اور “Text from photo” چنیں، پھر صفحے کی صاف تصویر دیں۔ تصویر پڑھنے کے لیے گوگل کو بھیجی جاتی ہے، اس لیے شناختی کارڈ یا نجی کاغذات کی تصویر نہ دیں۔ متن ایک بار خود بھی پڑھ لیں۔"],
-  ["فائلوں کی اجازت کیوں مانگتی ہے؟", "تاکہ آپ کے فون کی PDF اور Word فائلیں الماری میں دکھا سکے۔ اجازت نہ دیں تو بھی لکھنے کا کام چلتا رہے گا۔"],
+  ["فائلوں کی اجازت کیوں مانگتی ہے؟", "تاکہ آپ کے فون کی PDF، Word اور Excel فائلیں الماری میں دکھا سکے۔ اجازت نہ دیں تو بھی لکھنے کا کام چلتا رہے گا۔"],
+  ["Excel کی کون سی چیزیں نہیں کھلتیں؟", "عام شیٹیں، فارمولے، رنگ اور بارڈر کھل جاتے ہیں۔ چارٹ، تصویریں، میکرو اور پاس ورڈ والی فائلیں نہیں۔ آپ کی اصل فائل تبدیل نہیں ہوتی، ایپ اس کی کاپی پر کام کرتی ہے۔"],
+  ["الارم نہیں بجا، کیا کروں؟", "ایپ کو نوٹیفکیشن کی اجازت دیں اور فون کی الارم والی آواز دیکھیں۔ Xiaomi، Infinix، Tecno، Oppo اور Vivo جیسے فون میں ایپ کی بیٹری سیٹنگ کو No restrictions کر دیں۔"],
   ["نیا ورژن کیسے لگاؤں؟", "پرانی ایپ ڈیلیٹ نہ کریں۔ نئی فائل کھول کر Update یا Install دبا دیں، تحریریں محفوظ رہیں گی۔"],
   ["کیا یہ آئی فون پر چلتی ہے؟", "نہیں، یہ ایپ صرف اینڈرائیڈ 7 یا اس سے نئے فون کے لیے ہے۔"],
 ];
@@ -83,13 +97,13 @@ export default function UrduWriterPage() {
             </div>
             <h1 className="mt-6 text-4xl font-bold leading-[2] sm:text-5xl sm:leading-[2]" style={ur}>موبائل پر خوبصورت اردو لکھیں، پڑھیں اور بھیجیں</h1>
             <p className="mt-3 max-w-xl text-lg leading-[2.4]" style={ur}>
-              درخواست ہو، CV ہو یا سوالیہ پرچہ، نستعلیق میں لکھیں اور PDF یا Word میں محفوظ کر لیں۔ تصویر سے اردو متن بھی نکالیں۔ ایپ مفت ہے اور لکھنے پڑھنے کا کام انٹرنیٹ کے بغیر چلتا ہے۔
+              درخواست ہو، CV ہو یا سوالیہ پرچہ، نستعلیق میں لکھیں اور PDF یا Word میں محفوظ کر لیں۔ ایکسل شیٹ بنائیں، تصویر سے اردو متن نکالیں، اور اپنے کاموں پر الارم لگائیں۔ ایپ مفت ہے اور لکھنے پڑھنے کا کام انٹرنیٹ کے بغیر چلتا ہے۔
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <DownloadButton />
               <a href="#install" className="px-2 text-lg leading-[2.2] text-[#0f6b4f] underline underline-offset-8" style={ur}>انسٹال کا طریقہ</a>
             </div>
-            <p dir="ltr" className="mt-4 text-right text-sm text-[#4c5f55]">Version 2.3 · 11 MB · Android 7 or newer</p>
+            <p dir="ltr" className="mt-4 text-right text-sm text-[#4c5f55]">Version 2.7 · 12 MB · Android 7 or newer</p>
           </div>
           <Phone name="write" alt="HMT Urdu Writer میں اردو تحریر" eager />
         </div>
@@ -97,7 +111,7 @@ export default function UrduWriterPage() {
 
       <section className="mx-auto max-w-6xl px-5 py-14">
         <h2 className="text-3xl font-bold leading-[2.2]" style={ur}>اس میں کیا کچھ ہے</h2>
-        <div className="mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
           {features.filter((f) => f.img !== "write").map((f) => (
             <div key={f.img}>
               <Phone name={f.img} alt={f.alt} />
@@ -106,14 +120,18 @@ export default function UrduWriterPage() {
             </div>
           ))}
         </div>
-        <div className="mt-12 grid gap-8 border-t border-[#d3ddd7] pt-8 md:grid-cols-2">
+        <div className="mt-12 grid gap-8 border-t border-[#d3ddd7] pt-8 md:grid-cols-3">
           <div>
             <h3 className="text-xl font-bold leading-[2.2]" style={ur}>{features[0].title}</h3>
             <p className="mt-1 leading-[2.4] text-[#3c4e45]" style={ur}>{features[0].text}</p>
           </div>
           <div>
-            <h3 className="text-xl font-bold leading-[2.2]" style={ur}>نیا: تصویر سے اردو متن</h3>
+            <h3 className="text-xl font-bold leading-[2.2]" style={ur}>تصویر سے اردو متن</h3>
             <p className="mt-1 leading-[2.4] text-[#3c4e45]" style={ur}>کتاب یا پرچے کے صفحے کی تصویر دیں، ایپ اس کا متن لکھ دے گی جسے آپ بدل سکتے ہیں۔ نستعلیق بھی پڑھتی ہے۔ اس کے لیے انٹرنیٹ چاہیے۔</p>
+          </div>
+          <div>
+            <h3 className="text-xl font-bold leading-[2.2]" style={ur}>نیا: بیک اپ</h3>
+            <p className="mt-1 leading-[2.4] text-[#3c4e45]" style={ur}>اپنی تحریریں، شیٹیں اور فہرستیں ایک فائل میں محفوظ کریں، اور نیا فون لینے پر سب کچھ واپس لے آئیں۔</p>
           </div>
         </div>
       </section>

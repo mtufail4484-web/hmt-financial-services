@@ -1152,7 +1152,7 @@ export default function HMTFinancialServices() {
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {[
-              { icon: "✍️", title: "HMT Urdu Writer", text: "Free Android app: write Urdu, make PDFs and read them", href: "/urdu-writer", cta: "Download the app" },
+              { icon: "✍️", title: "HMT Urdu Writer", text: "Free Android app: write Urdu, PDFs, Excel sheets and to-do alarms", href: "/urdu-writer", cta: "Download the app" },
               { icon: "🏫", title: "HMT School & Madrasa Manager", text: "Complete management software for schools and madrasas", href: "/madrasa-manager", cta: "See the software" },
               { icon: "🎓", title: "HMT Student Portal", text: "Online courses, mock tests and student ID cards", href: "/portal", cta: "Open portal" },
               { icon: "✅", title: "Verified certificates", text: "Every certificate we issue can be checked online", href: "/verify", cta: "Verify a certificate" },
