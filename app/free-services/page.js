@@ -86,16 +86,6 @@ export default function FreeServicesPage() {
       color: "from-blue-600 to-indigo-700",
     },
     {
-      title: "Official WhatsApp & Community Study Groups",
-      subtitle: "ETEA Group • KPPSC Group • Student Broadcast",
-      desc: "Direct join buttons for official WhatsApp and Telegram study groups hosted by Muhammad Tufail for instant material sharing.",
-      image: "/logo.webp",
-      link: "/whatsapp-groups",
-      badge: "💬 STUDY GROUPS HUB",
-      btnText: "💬 Join WhatsApp Groups",
-      color: "from-emerald-600 to-green-700",
-    },
-    {
       title: "School & Madrasa Manager — WhatsApp Posts",
       subtitle: "8 Ready Posts • Urdu • Share in WhatsApp Channels & Groups",
       desc: "Free ready-made Urdu posts showing every feature of HMT School & Madrasa Manager. Open any picture full size, save it and share it with schools and madrasas.",

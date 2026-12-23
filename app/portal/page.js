@@ -5292,13 +5292,6 @@ export default function PortalPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setAdminSubTab("whatsapp_groups")}
-                    className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition ${adminSubTab === "whatsapp_groups" ? "bg-emerald-600 text-white border-emerald-600 font-black shadow-xs" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}`}
-                  >
-                    💬 WhatsApp Groups ({allWhatsappGroups.length})
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => setAdminSubTab("rollno_slips")}
                     className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition ${adminSubTab === "rollno_slips" ? "bg-indigo-600 text-white border-indigo-600 font-black shadow-xs" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}`}
                   >

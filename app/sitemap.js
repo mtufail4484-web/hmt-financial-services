@@ -106,11 +106,5 @@ export default function sitemap() {
       changeFrequency: "monthly",
       priority: 0.70,
     },
-    {
-      url: `${SITE_URL}/computer-course/microsoft-office`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.70,
-    },
   ];
 }

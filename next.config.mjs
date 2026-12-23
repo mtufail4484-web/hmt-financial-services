@@ -5,7 +5,7 @@ const nextConfig = {
   },
   // pages that were taken down; old links go to the free services page
   async redirects() {
-    return ["/past-papers", "/job-alerts"].map((source) => ({ source, destination: "/free-services", permanent: false }));
+    return ["/past-papers", "/job-alerts", "/whatsapp-groups"].map((source) => ({ source, destination: "/free-services", permanent: false }));
   },
   async headers() {
     return [
