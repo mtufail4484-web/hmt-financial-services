@@ -45,7 +45,8 @@ const steps = [
 
 const faqs = [
   ["فون خبردار کیوں کرتا ہے؟", "اینڈرائیڈ ہر اُس ایپ پر یہ پیغام دکھاتا ہے جو Play Store کے بجائے کسی ویب سائٹ سے لی جائے۔ ایپ ہمیشہ اسی صفحے سے ڈاؤن لوڈ کریں، کسی اور جگہ سے نہیں۔"],
-  ["کیا انٹرنیٹ ضروری ہے؟", "صرف ڈاؤن لوڈ کے لیے۔ اس کے بعد ایپ انٹرنیٹ کے بغیر چلتی ہے اور آپ کی تحریریں آپ کے فون ہی میں رہتی ہیں۔"],
+  ["کیا انٹرنیٹ ضروری ہے؟", "ڈاؤن لوڈ کے علاوہ صرف “Text from photo” کے لیے۔ لکھنا، پڑھنا اور PDF بنانا انٹرنیٹ کے بغیر چلتا ہے، اور آپ کی تحریریں آپ کے فون ہی میں رہتی ہیں۔"],
+  ["تصویر سے متن (OCR) کیسے نکالوں؟", "PDF rack میں اوپر اوزار کے نشان پر دبائیں اور “Text from photo” چنیں، پھر صفحے کی صاف تصویر دیں۔ تصویر پڑھنے کے لیے گوگل کو بھیجی جاتی ہے، اس لیے شناختی کارڈ یا نجی کاغذات کی تصویر نہ دیں۔ متن ایک بار خود بھی پڑھ لیں۔"],
   ["فائلوں کی اجازت کیوں مانگتی ہے؟", "تاکہ آپ کے فون کی PDF اور Word فائلیں الماری میں دکھا سکے۔ اجازت نہ دیں تو بھی لکھنے کا کام چلتا رہے گا۔"],
   ["نیا ورژن کیسے لگاؤں؟", "پرانی ایپ ڈیلیٹ نہ کریں۔ نئی فائل کھول کر Update یا Install دبا دیں، تحریریں محفوظ رہیں گی۔"],
   ["کیا یہ آئی فون پر چلتی ہے؟", "نہیں، یہ ایپ صرف اینڈرائیڈ 7 یا اس سے نئے فون کے لیے ہے۔"],
@@ -82,13 +83,13 @@ export default function UrduWriterPage() {
             </div>
             <h1 className="mt-6 text-4xl font-bold leading-[2] sm:text-5xl sm:leading-[2]" style={ur}>موبائل پر خوبصورت اردو لکھیں، پڑھیں اور بھیجیں</h1>
             <p className="mt-3 max-w-xl text-lg leading-[2.4]" style={ur}>
-              درخواست ہو، CV ہو یا سوالیہ پرچہ، نستعلیق میں لکھیں اور PDF یا Word میں محفوظ کر لیں۔ ایپ مفت ہے اور انٹرنیٹ کے بغیر چلتی ہے۔
+              درخواست ہو، CV ہو یا سوالیہ پرچہ، نستعلیق میں لکھیں اور PDF یا Word میں محفوظ کر لیں۔ تصویر سے اردو متن بھی نکالیں۔ ایپ مفت ہے اور لکھنے پڑھنے کا کام انٹرنیٹ کے بغیر چلتا ہے۔
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <DownloadButton />
               <a href="#install" className="px-2 text-lg leading-[2.2] text-[#0f6b4f] underline underline-offset-8" style={ur}>انسٹال کا طریقہ</a>
             </div>
-            <p dir="ltr" className="mt-4 text-right text-sm text-[#4c5f55]">Version 2.2 · 11 MB · Android 7 or newer</p>
+            <p dir="ltr" className="mt-4 text-right text-sm text-[#4c5f55]">Version 2.3 · 11 MB · Android 7 or newer</p>
           </div>
           <Phone name="write" alt="HMT Urdu Writer میں اردو تحریر" eager />
         </div>
@@ -105,9 +106,15 @@ export default function UrduWriterPage() {
             </div>
           ))}
         </div>
-        <div className="mt-12 border-t border-[#d3ddd7] pt-8">
-          <h3 className="text-xl font-bold leading-[2.2]" style={ur}>{features[0].title}</h3>
-          <p className="mt-1 max-w-3xl leading-[2.4] text-[#3c4e45]" style={ur}>{features[0].text}</p>
+        <div className="mt-12 grid gap-8 border-t border-[#d3ddd7] pt-8 md:grid-cols-2">
+          <div>
+            <h3 className="text-xl font-bold leading-[2.2]" style={ur}>{features[0].title}</h3>
+            <p className="mt-1 leading-[2.4] text-[#3c4e45]" style={ur}>{features[0].text}</p>
+          </div>
+          <div>
+            <h3 className="text-xl font-bold leading-[2.2]" style={ur}>نیا: تصویر سے اردو متن</h3>
+            <p className="mt-1 leading-[2.4] text-[#3c4e45]" style={ur}>کتاب یا پرچے کے صفحے کی تصویر دیں، ایپ اس کا متن لکھ دے گی جسے آپ بدل سکتے ہیں۔ نستعلیق بھی پڑھتی ہے۔ اس کے لیے انٹرنیٹ چاہیے۔</p>
+          </div>
         </div>
       </section>
 
