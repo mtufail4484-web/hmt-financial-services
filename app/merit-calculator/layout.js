@@ -1,4 +1,5 @@
 export const metadata = {
+  alternates: { canonical: "/merit-calculator" },
   title: "ETEA & KPPSC Merit Aggregate Calculator | HMT Success Academy",
   description:
     "Calculate your academic and test merit percentage for ETEA PST, CT, SST, and KPPSC Computer Operator & Junior Clerk recruitment in KPK, Pakistan.",

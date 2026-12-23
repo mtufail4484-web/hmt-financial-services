@@ -1,5 +1,6 @@
 export const metadata = {
-  title: "Roll No Slips & Exam Center Finder | ETEA, KPPSC, FPSC, NTS",
+  alternates: { canonical: "/rollno-slips" },
+  title: "Roll No Slips & Exam Center Finder | ETEA, KPPSC, FPSC, NTS | HMT Success Academy",
   description:
     "Direct download portal for ETEA KP Roll No Slips, KPPSC Screening Test Slips, FPSC Admission Certificates, and exam center locators in KPK & Pakistan.",
   keywords: [

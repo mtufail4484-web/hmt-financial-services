@@ -1,4 +1,5 @@
 export const metadata = {
+  alternates: { canonical: "/cv-builder" },
   title: "Free Professional ATS CV & Resume Builder Online | HMT Success Academy",
   description:
     "Create modern, ATS-friendly professional resumes online for free. Designed for computer course students and job seekers in Pakistan by Muhammad Tufail.",

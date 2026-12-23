@@ -1,6 +1,7 @@
 import "./globals.css";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import HeaderNav from "./HeaderNav";
+import SiteFooter from "./components/SiteFooter";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], display: "swap", variable: "--font-jakarta" });
 
@@ -10,12 +11,15 @@ export const metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: "HMT Success Academy & Financial Services",
   title: {
-    default: "HMT Financial Services & HMT Success Academy | Founded by Muhammad Tufail",
-    template: "%s | HMT Financial Services & Success Academy",
+    default: "HMT Financial & Digital Services | HMT Success Academy by Muhammad Tufail",
+    // every page writes its own full title, so nothing is added to it
+    template: "%s",
   },
   description:
-    "HMT Financial Services & HMT Success Academy by Muhammad Tufail. Expert bookkeeping, financial reporting, Excel automation, ERP systems, digital services, ETEA KPPSC FPSC PPSC mock tests & free computer courses.",
+    "HMT Financial & Digital Services by Muhammad Tufail: bookkeeping, financial reports, Excel automation, ERP, websites and apps. Free computer course and mock tests by HMT Success Academy.",
   keywords: [
+    "HMT Financial and Digital Services",
+    "HMT Financial and Digital Solutions",
     "HMT Financial Services",
     "HMT Success Academy",
     "Muhammad Tufail",
@@ -44,7 +48,7 @@ export const metadata = {
     type: "website",
     url: SITE_URL,
     siteName: "HMT Financial Services & Success Academy",
-    title: "HMT Financial Services & HMT Success Academy | Founded by Muhammad Tufail",
+    title: "HMT Financial & Digital Services | HMT Success Academy by Muhammad Tufail",
     description:
       "Official portal for HMT Financial Services & HMT Success Academy by Muhammad Tufail. Premium bookkeeping, Excel automation, ERP solutions, ETEA KPPSC mock tests & free student courses.",
     images: [
@@ -101,7 +105,8 @@ export default function RootLayout({ children }) {
       {
         "@type": "Organization",
         "@id": `${SITE_URL}/#organization`,
-        "name": "HMT Financial Services",
+        "name": "HMT Financial & Digital Services",
+        "alternateName": ["HMT Financial Services", "HMT Financial and Digital Services", "HMT Financial and Digital Solutions", "HMT Services"],
         "url": SITE_URL,
         "logo": `${SITE_URL}/hmt-logo-new.png`,
         "founder": {
@@ -141,7 +146,8 @@ export default function RootLayout({ children }) {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
         "url": SITE_URL,
-        "name": "HMT Financial Services & Success Academy",
+        "name": "HMT Financial & Digital Services",
+        "alternateName": ["HMT Financial Services", "HMT Success Academy", "hmtfinancialservices.com"],
         "publisher": {
           "@id": `${SITE_URL}/#organization`
         }
@@ -163,6 +169,7 @@ export default function RootLayout({ children }) {
       <body className="min-h-full flex flex-col bg-white text-black m-0 p-0">
         <HeaderNav />
         <main className="flex-grow">{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );

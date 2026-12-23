@@ -1,4 +1,5 @@
 export const metadata = {
+  alternates: { canonical: "/daily-quiz" },
   title: "Daily ETEA & KPPSC MCQ Quiz of the Day (Streak) | HMT Success Academy",
   description:
     "Practice 5 fresh competitive exam MCQs every day. Track your daily streak, earn badges, and prepare for ETEA KP, KPPSC, FPSC, PPSC, and NTS exams with Muhammad Tufail.",

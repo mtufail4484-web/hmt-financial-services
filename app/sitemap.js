@@ -83,6 +83,24 @@ export default function sitemap() {
       priority: 0.90,
     },
     {
+      url: `${SITE_URL}/cv-builder`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${SITE_URL}/merit-calculator`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${SITE_URL}/rollno-slips`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.70,
+    },
+    {
       url: `${SITE_URL}/verify`,
       lastModified: now,
       changeFrequency: "weekly",

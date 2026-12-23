@@ -2,6 +2,7 @@ import React from 'react';
 
 // 🚀 GOOGLE SEO METADATA
 export const metadata = {
+  alternates: { canonical: "/computer-course/cv-template" },
   title: "Free Professional CV Template Download (Word Format) | HMT Academy",
   description: "Download 100% free professional CV templates in Microsoft Word (.docx) format. Ready-to-use resume formats for freshers and experienced professionals in Pakistan.",
   keywords: ["free cv template", "cv format word", "resume download pakistan", "hmt computer course", "professional cv format"],

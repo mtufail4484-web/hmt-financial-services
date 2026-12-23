@@ -1008,6 +1008,13 @@ export default function HMTFinancialServices() {
       {/* Stats */}
       <section className="py-20 bg-white">
 
+        <div className="mx-auto mb-12 max-w-4xl px-6 text-center">
+          <h1 className="text-3xl font-black leading-tight text-[#071739] md:text-5xl">HMT Financial &amp; Digital Services</h1>
+          <p className="mt-4 text-lg leading-relaxed text-slate-600">
+            Bookkeeping, financial reports, Excel automation, ERP, and digital solutions such as websites and apps, by Muhammad Tufail. Students learn free with HMT Success Academy.
+          </p>
+        </div>
+
         <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-8">
 
           <div className="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 p-8 text-white shadow-2xl transition hover:-translate-y-1 hover:shadow-slate-400/20">
@@ -1699,13 +1706,6 @@ export default function HMTFinancialServices() {
       >
         WhatsApp
       </a>
-
-      {/* Footer */}
-      <footer className="bg-[#071739] text-slate-400 text-center py-6 text-sm">
-
-        © 2026 HMT Financial Services. All Rights Reserved.
-
-      </footer>
 
     </div>
 
