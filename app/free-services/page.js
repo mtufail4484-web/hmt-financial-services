@@ -25,6 +25,16 @@ export default function FreeServicesPage() {
       color: "from-emerald-700 to-green-900",
     },
     {
+      title: "HMT Committee — Free Committee (BC) App",
+      subtitle: "Members • Instalments • Draw • Payouts • WhatsApp Receipts",
+      desc: "Run your committee from your phone in Urdu. Mark who has paid, draw a name each month, record the money you hand over and send receipts on WhatsApp. Works offline.",
+      image: "/committee/share.png",
+      link: "/committee",
+      badge: "🤝 COMMITTEE APP",
+      btnText: "📲 Download the App",
+      color: "from-rose-900 to-pink-950",
+    },
+    {
       title: "HMT Unzipper — Free ZIP Opener",
       subtitle: "Urdu & English • Password ZIPs • No Ads • Works Offline",
       desc: "Open a ZIP file on your phone, see what is inside, and take out everything or only the files you need. Your files never leave your phone.",

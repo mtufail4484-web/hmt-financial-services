@@ -26,6 +26,14 @@ const nextConfig = {
         ],
       },
       {
+        source: "/committee/HMT-Committee.apk",
+        headers: [
+          { key: "Content-Type", value: "application/vnd.android.package-archive" },
+          { key: "Content-Disposition", value: 'attachment; filename="HMT-Committee.apk"' },
+          { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
+        ],
+      },
+      {
         source: "/unzipper/HMT-Unzipper.apk",
         headers: [
           { key: "Content-Type", value: "application/vnd.android.package-archive" },
