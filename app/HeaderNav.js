@@ -9,6 +9,7 @@ const navLinks = [
   { href: "/free-services", label: "🎁 Free Hub" },
   { href: "/madrasa-manager", label: "🏫 School & Madrasa Software" },
   { href: "/urdu-writer", label: "✍️ Urdu Writer App" },
+  { href: "/pos", label: "🧾 Shop POS App" },
   { href: "/unzipper", label: "🗂️ ZIP Opener App" },
   { href: "/gas-khata", label: "🛢️ LPG Shop App" },
   { href: "/calculator", label: "🧮 HMT Calculator" },

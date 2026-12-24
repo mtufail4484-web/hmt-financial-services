@@ -18,6 +18,14 @@ const nextConfig = {
         ],
       },
       {
+        source: "/pos/HMT-POS.apk",
+        headers: [
+          { key: "Content-Type", value: "application/vnd.android.package-archive" },
+          { key: "Content-Disposition", value: 'attachment; filename="HMT-POS.apk"' },
+          { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
+        ],
+      },
+      {
         source: "/unzipper/HMT-Unzipper.apk",
         headers: [
           { key: "Content-Type", value: "application/vnd.android.package-archive" },

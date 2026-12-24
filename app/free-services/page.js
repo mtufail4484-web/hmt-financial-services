@@ -15,6 +15,16 @@ export default function FreeServicesPage() {
       color: "from-emerald-600 to-green-700",
     },
     {
+      title: "HMT POS — Free Shop App",
+      subtitle: "Bills • Barcode • Stock • Udhaar • Profit",
+      desc: "Run your shop from your phone in Urdu or English. For kiryana, clothes, mobile and medical shops. Prints on Bluetooth receipt printers and works offline.",
+      image: "/pos/share.png",
+      link: "/pos",
+      badge: "🧾 SHOP POS APP",
+      btnText: "📲 Download the App",
+      color: "from-emerald-700 to-green-900",
+    },
+    {
       title: "HMT Unzipper — Free ZIP Opener",
       subtitle: "Urdu & English • Password ZIPs • No Ads • Works Offline",
       desc: "Open a ZIP file on your phone, see what is inside, and take out everything or only the files you need. Your files never leave your phone.",
