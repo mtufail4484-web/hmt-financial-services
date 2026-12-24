@@ -1,9 +1,10 @@
-const VERSION = "1.0";
+const VERSION = "1.1";
 const SIZE = "500 KB";
 const APK = "/pos/HMT-POS.apk";
 const CHANNEL = "https://whatsapp.com/channel/0029Vb8QglDIHphB2UZcLW3H";
 const SHARE = "https://wa.me/?text=" + encodeURIComponent("HMT POS: دکان کا بل، سٹاک، اُدھار اور منافع، مفت موبائل ایپ\nhttps://www.hmtfinancialservices.com/pos");
 const HELP = "https://wa.me/923422981356?text=" + encodeURIComponent("السلام علیکم! مجھے HMT POS کے بارے میں مدد چاہیے۔");
+const SETUP = "https://wa.me/923422981356?text=" + encodeURIComponent("السلام علیکم! مجھے اپنی دکان میں HMT POS سیٹ کروانا ہے۔ دکان کی قسم اور شہر: ");
 const ur = { fontFamily: "'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', serif" };
 
 const features = [
@@ -121,6 +122,16 @@ export default function PosPage() {
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 pt-14">
+        <div className="rounded-3xl bg-[#ffc21a] px-6 py-8 text-[#2b1d00] sm:flex sm:items-center sm:justify-between sm:gap-8">
+          <div>
+            <h2 className="text-3xl font-bold leading-[2.2]" style={ur}>وقت نہیں؟ دکان ہم سیٹ کر دیں</h2>
+            <p className="max-w-xl leading-[2.4]" style={ur}>آپ کی چیزیں درج کرنا، پرنٹر جوڑنا اور عملے کو سکھانا۔ ایپ مفت ہی رہے گی، صرف اس سروس کی فیس ہے جو کام دیکھ کر پہلے بتا دی جاتی ہے۔</p>
+          </div>
+          <a href={SETUP} target="_blank" rel="noopener noreferrer" className="mt-5 inline-block shrink-0 rounded-2xl bg-[#0b5c3f] px-7 py-3 text-lg font-bold leading-[2.2] text-white transition hover:bg-[#084630] sm:mt-0" style={ur}>میری دکان سیٹ کر دیں</a>
         </div>
       </section>
 

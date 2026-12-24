@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+const SUPPORT = "https://wa.me/923422981356?text=" + encodeURIComponent("Assalam o Alaikum! I use your free apps and want to support HMT.");
+
 const groups = [
   { title: "Apps and software", links: [
     ["/urdu-writer", "HMT Urdu Writer"],
@@ -56,7 +58,11 @@ export default function SiteFooter() {
             </div>
           ))}
         </nav>
-        <p className="mt-10 border-t border-white/10 pt-6 text-sm text-slate-400">
+        <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/10 pt-6 text-sm">
+          <p>Most of our apps are free. If one of them helps you, you can support the work with any amount you like.</p>
+          <a href={SUPPORT} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-yellow-300/70 px-5 py-2.5 font-bold text-yellow-300 transition hover:bg-yellow-300 hover:text-[#071739]">Support us on WhatsApp</a>
+        </div>
+        <p className="mt-6 text-sm text-slate-400">
           © 2026 <Link href="/" className="hover:text-white">HMT Financial &amp; Digital Services</Link>. All rights reserved.
         </p>
       </div>
