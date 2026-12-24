@@ -1,8 +1,8 @@
 const SITE_URL = "https://www.hmtfinancialservices.com";
 
-const title = "HMT Tuition | Academy and Tuition Centre App in Urdu, Fees and Attendance (APK, 5-Day Free Trial)";
+const title = "HMT Tuition | Free Academy and Tuition Centre App in Urdu, Fees and Attendance (APK Download)";
 const description =
-  "HMT Tuition runs your tuition centre or academy from your Android phone in Urdu: monthly fees and arrears, attendance, test marks, and WhatsApp receipts and reports to parents. Offline, 5 days free.";
+  "HMT Tuition runs your tuition centre or academy from your Android phone in Urdu: monthly fees and arrears, attendance, test marks, and WhatsApp receipts and reports to parents. Offline and free.";
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),

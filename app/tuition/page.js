@@ -1,4 +1,4 @@
-const VERSION = "1.0";
+const VERSION = "1.1";
 const SIZE = "10 MB";
 const APK = "/tuition/HMT-Tuition.apk";
 const CHANNEL = "https://whatsapp.com/channel/0029Vb8QglDIHphB2UZcLW3H";
@@ -20,14 +20,14 @@ const steps = [
 ];
 
 const faqs = [
-  ["کیا یہ مفت ہے؟", "پہلے 5 دن مفت ہیں اور سب کچھ کھلا ہے۔ اس کے بعد نیا اندراج کرنے کے لیے لائسنس چاہیے جو ہم سے واٹس ایپ پر ملتا ہے۔ قیمت بھی وہیں پوچھ لیں۔"],
-  ["لائسنس کیسے لگتا ہے؟", "ایپ میں لائسنس کا بٹن دبائیں، آپ کا فون کوڈ خود ہمارے واٹس ایپ پیغام میں لکھا آ جائے گا۔ جو جواب ملے اسے کاپی کر کے ایپ میں چسپاں کر دیں۔"],
-  ["5 دن بعد میرا ریکارڈ ختم ہو جائے گا؟", "نہیں۔ ریکارڈ محفوظ رہتا ہے، آپ اسے دیکھ سکتے ہیں اور بیک اپ لے سکتے ہیں۔ لائسنس لگتے ہی وہیں سے کام شروع ہو جاتا ہے۔"],
-  ["میرا حساب کہاں رہتا ہے؟", "آپ کے اپنے فون میں۔ طلبہ کے نام اور نمبر ہمارے پاس نہیں آتے، اس لیے ہر ہفتے ایپ سے بیک اپ لے کر گوگل ڈرائیو یا واٹس ایپ پر رکھ لیں۔"],
-  ["فون بدل لوں تو؟", "نئے فون میں ایپ لگا کر بیک اپ کی فائل چنیں، سارا ریکارڈ واپس آ جائے گا۔ لائسنس فون کے ساتھ جڑا ہوتا ہے، اس لیے نئے فون کا کوڈ ہمیں بھیج دیں۔"],
-  ["کیا دو استاد الگ فون سے چلا سکتے ہیں؟", "نہیں، ہر فون کا ریکارڈ الگ ہے۔ زیادہ لوگوں یا کمپیوٹر پر چلانا ہو تو ہمارا School & Madrasa Manager دیکھیں۔"],
+  ["کیا یہ واقعی مفت ہے؟", "جی ہاں۔ نہ لائسنس، نہ ماہانہ فیس، نہ اشتہار۔"],
   ["فیس بڑھا دوں تو پرانے مہینوں کا حساب خراب ہوگا؟", "نہیں۔ نئی فیس اسی مہینے سے لگتی ہے جو آپ چنیں۔"],
+  ["میں نے پہلے والا ورژن لگایا ہوا ہے، کیا کروں؟", "بیک اپ لیں، پھر یہاں سے نئی فائل اتار کر اوپر ہی انسٹال کر دیں۔ لائسنس کی ضرورت ختم ہو جائے گی اور ریکارڈ وہیں رہے گا۔"],
+  ["زیادہ استاد یا کمپیوٹر پر چلانا ہو تو؟", "اس کے لیے ہمارا School & Madrasa Manager دیکھیں۔"],
+  ["میرا حساب کہاں رہتا ہے؟", "آپ کے اپنے فون میں۔ طلبہ کے نام اور نمبر ہمارے پاس نہیں آتے، اس لیے ایپ سے باقاعدہ بیک اپ لے کر گوگل ڈرائیو پر رکھ لیں۔ نئے فون میں وہی فائل چنیں، سارا حساب واپس آ جائے گا۔"],
+  ["کیا دو فون ایک ساتھ چلیں گے؟", "نہیں، ہر فون کا حساب الگ ہے۔"],
   ["فون خبردار کیوں کرتا ہے؟", "اینڈرائیڈ ہر اُس ایپ پر یہ پیغام دکھاتا ہے جو Play Store کے بجائے کسی ویب سائٹ سے لی جائے۔ ایپ ہمیشہ اسی صفحے سے لیں۔"],
+  ["نیا ورژن کیسے لگاؤں؟", "پہلے بیک اپ لیں۔ پرانی ایپ ڈیلیٹ نہ کریں، نئی فائل کھول کر Update دبا دیں، حساب محفوظ رہے گا۔"],
   ["کیا یہ آئی فون پر چلتی ہے؟", "نہیں، یہ صرف اینڈرائیڈ 7 یا اس سے نئے فون کے لیے ہے۔"],
 ];
 
@@ -37,7 +37,7 @@ function DownloadButton() {
       <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6 flex-none" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16" />
       </svg>
-      <span className="text-xl leading-[2]" style={ur}>5 دن مفت آزمائیں</span>
+      <span className="text-xl leading-[2]" style={ur}>مفت ڈاؤن لوڈ کریں</span>
     </a>
   );
 }
@@ -68,7 +68,7 @@ export default function TuitionPage() {
               <DownloadButton />
               <a href="#install" className="px-2 text-lg leading-[2.2] underline underline-offset-8" style={ur}>انسٹال کا طریقہ</a>
             </div>
-            <p className="mt-4 text-lg leading-[2.2]" style={ur}>5 دن مفت آزمائیں، پھر لائسنس</p>
+            <p className="mt-4 text-lg leading-[2.2]" style={ur}>بالکل مفت، نہ لائسنس نہ ماہانہ فیس</p>
             <p dir="ltr" className="text-right text-sm text-indigo-100">Version {VERSION} · {SIZE} · Android 7 or newer</p>
           </div>
           <Phone name="home" alt="HMT Tuition کا پہلا صفحہ، ماہانہ فیس کا خلاصہ" eager />
@@ -117,10 +117,10 @@ export default function TuitionPage() {
 
       <section className="bg-[#2d2a6e] text-white">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-5 px-5 py-14 text-center">
-          <h2 className="text-3xl font-bold leading-[2.2]" style={ur}>اپنے سنٹر پر 5 دن چلا کر دیکھیں</h2>
+          <h2 className="text-3xl font-bold leading-[2.2]" style={ur}>آج ہی اپنے سنٹر کا رجسٹر موبائل پر لائیں</h2>
           <DownloadButton />
           <div className="flex flex-wrap justify-center gap-3">
-            <a href={HELP} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-white/60 px-5 py-2 leading-[2.2] transition hover:bg-white/10" style={ur}>لائسنس یا مدد کے لیے واٹس ایپ کریں</a>
+            <a href={HELP} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-white/60 px-5 py-2 leading-[2.2] transition hover:bg-white/10" style={ur}>مدد کے لیے واٹس ایپ کریں</a>
             <a href={CHANNEL} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-white/60 px-5 py-2 leading-[2.2] transition hover:bg-white/10" style={ur}>ہمارا واٹس ایپ چینل فالو کریں</a>
             <a href={SHARE} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-white/60 px-5 py-2 leading-[2.2] transition hover:bg-white/10" style={ur}>کسی استاد کو بھیجیں</a>
           </div>
