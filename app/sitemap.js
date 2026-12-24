@@ -35,6 +35,12 @@ export default function sitemap() {
       priority: 0.95,
     },
     {
+      url: `${SITE_URL}/tuition`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.95,
+    },
+    {
       url: `${SITE_URL}/committee`,
       lastModified: now,
       changeFrequency: "weekly",

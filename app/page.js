@@ -1170,6 +1170,7 @@ export default function HMTFinancialServices() {
               { icon: "✍️", title: "HMT Urdu Writer", text: "Free Android app: write Urdu, PDFs, Excel sheets and to-do alarms", href: "/urdu-writer", cta: "Download the app" },
               { icon: "🏫", title: "HMT School & Madrasa Manager", text: "Complete management software for schools and madrasas", href: "/madrasa-manager", cta: "See the software" },
               { icon: "🧾", title: "HMT POS", text: "Free shop app: bills, barcode, stock, udhaar and daily profit", href: "/pos", cta: "Download the app" },
+              { icon: "📒", title: "HMT Tuition", text: "Urdu app for tuition centres: fees, attendance, tests and parent reports", href: "/tuition", cta: "Try it for 5 days" },
               { icon: "🤝", title: "HMT Committee", text: "Free Urdu app for committee (BC) holders: instalments, draw and payouts", href: "/committee", cta: "Download the app" },
               { icon: "🗂️", title: "HMT Unzipper", text: "Free Android app: open ZIP files and take out only what you need", href: "/unzipper", cta: "Download the app" },
               { icon: "🛢️", title: "Gas Khata", text: "Urdu app for LPG shops: sales, cylinders, ledgers and profit", href: "/gas-khata", cta: "Try it for 5 days" },

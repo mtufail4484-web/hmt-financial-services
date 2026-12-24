@@ -10,6 +10,7 @@ const navLinks = [
   { href: "/madrasa-manager", label: "🏫 School & Madrasa Software" },
   { href: "/urdu-writer", label: "✍️ Urdu Writer App" },
   { href: "/pos", label: "🧾 Shop POS App" },
+  { href: "/tuition", label: "📒 Tuition & Academy App" },
   { href: "/committee", label: "🤝 Committee App" },
   { href: "/unzipper", label: "🗂️ ZIP Opener App" },
   { href: "/gas-khata", label: "🛢️ LPG Shop App" },

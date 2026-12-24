@@ -10,6 +10,7 @@ const groups = [
     ["/urdu-writer", "HMT Urdu Writer"],
     ["/madrasa-manager", "School & Madrasa Manager"],
     ["/pos", "HMT POS for shops"],
+    ["/tuition", "HMT Tuition for academies"],
     ["/committee", "HMT Committee"],
     ["/unzipper", "HMT Unzipper"],
     ["/gas-khata", "Gas Khata for LPG shops"],

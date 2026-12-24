@@ -25,6 +25,16 @@ export default function FreeServicesPage() {
       color: "from-emerald-700 to-green-900",
     },
     {
+      title: "HMT Tuition — 5-Day Free Trial",
+      subtitle: "Fees • Attendance • Tests • Reports to Parents on WhatsApp",
+      desc: "Run your tuition centre or academy from your phone in Urdu. Collect fees, mark attendance, enter test marks and send parents receipts and reports. Works offline.",
+      image: "/tuition/share.png",
+      link: "/tuition",
+      badge: "📒 TUITION APP",
+      btnText: "📲 Try It Free",
+      color: "from-indigo-800 to-indigo-950",
+    },
+    {
       title: "HMT Committee — Free Committee (BC) App",
       subtitle: "Members • Instalments • Draw • Payouts • WhatsApp Receipts",
       desc: "Run your committee from your phone in Urdu. Mark who has paid, draw a name each month, record the money you hand over and send receipts on WhatsApp. Works offline.",
