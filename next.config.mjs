@@ -18,6 +18,14 @@ const nextConfig = {
         ],
       },
       {
+        source: "/unzipper/HMT-Unzipper.apk",
+        headers: [
+          { key: "Content-Type", value: "application/vnd.android.package-archive" },
+          { key: "Content-Disposition", value: 'attachment; filename="HMT-Unzipper.apk"' },
+          { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
+        ],
+      },
+      {
         source: "/gas-khata/Gas-Khata.apk",
         headers: [
           { key: "Content-Type", value: "application/vnd.android.package-archive" },

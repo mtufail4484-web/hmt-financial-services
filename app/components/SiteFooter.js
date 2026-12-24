@@ -7,6 +7,7 @@ const groups = [
   { title: "Apps and software", links: [
     ["/urdu-writer", "HMT Urdu Writer"],
     ["/madrasa-manager", "School & Madrasa Manager"],
+    ["/unzipper", "HMT Unzipper"],
     ["/gas-khata", "Gas Khata for LPG shops"],
     ["/calculator", "HMT Calculator"],
   ] },

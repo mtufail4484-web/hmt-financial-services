@@ -15,6 +15,16 @@ export default function FreeServicesPage() {
       color: "from-emerald-600 to-green-700",
     },
     {
+      title: "HMT Unzipper — Free ZIP Opener",
+      subtitle: "Urdu & English • Password ZIPs • No Ads • Works Offline",
+      desc: "Open a ZIP file on your phone, see what is inside, and take out everything or only the files you need. Your files never leave your phone.",
+      image: "/unzipper/share.png",
+      link: "/unzipper",
+      badge: "🗂️ ZIP OPENER APP",
+      btnText: "📲 Download the App",
+      color: "from-blue-700 to-indigo-800",
+    },
+    {
       title: "HMT Calculator — Free Shop Calculator",
       subtitle: "Urdu & English • Bills on WhatsApp • Cash Count • Profit",
       desc: "Every number you enter stays on screen. Make a bill and send it on WhatsApp, count your cash, and work out profit, discount, sales tax, weight price and instalments.",
