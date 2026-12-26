@@ -1,3 +1,5 @@
+import { APPS } from "./lib/appDownloads.js";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   typescript: {
@@ -6,6 +8,12 @@ const nextConfig = {
   // pages that were taken down; old links go to the free services page
   async redirects() {
     return ["/past-papers", "/job-alerts", "/whatsapp-groups"].map((source) => ({ source, destination: "/free-services", permanent: false }));
+  },
+  // app downloads are counted first, then the file is sent (?dl=1)
+  async rewrites() {
+    return {
+      beforeFiles: APPS.map((app) => ({ source: app.file, missing: [{ type: "query", key: "dl" }], destination: `/api/download/${app.key}` })),
+    };
   },
   async headers() {
     return [

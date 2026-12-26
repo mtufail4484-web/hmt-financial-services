@@ -45,10 +45,79 @@ service cloud.firestore {
         ));
     }
 
+    // Only the owner may give or take staff powers.
+    function staffFieldsUnchanged() {
+      return !request.resource.data.diff(resource.data).affectedKeys()
+        .hasAny(["role", "accountType", "isAdmin", "isTeacher", "roleUpdatedAt", "roleUpdatedBy"]);
+    }
+
+    // A roll number is free when no other student has it on the public verification page.
+    function rollNoIsFree(rollNo) {
+      return rollNo.matches("^[A-Z0-9-]{3,40}$")
+        && (!exists(/databases/$(database)/documents/publicStudentVerifications/$(rollNo))
+            || get(/databases/$(database)/documents/publicStudentVerifications/$(rollNo)).data.uid == request.auth.uid);
+    }
+
+    function isOwnEmail(email) {
+      return email is string && email.lower() == request.auth.token.email.lower();
+    }
+
+    // New account: always a plain student, with no certificate and no status set.
+    function isSafeNewStudent(userId) {
+      let d = request.resource.data;
+      return d.uid == userId
+        && isOwnEmail(d.email)
+        && rollNoIsFree(d.rollNo)
+        && d.get("role", "student") == "student"
+        && d.get("accountType", "student") == "student"
+        && d.get("isAdmin", false) == false
+        && d.get("isTeacher", false) == false
+        && !d.keys().hasAny(["accountStatus", "statusUpdatedAt", "certificateIssued", "certificateIssuedAt", "certificateId", "roleUpdatedAt", "roleUpdatedBy"]);
+    }
+
+    // A student changing their own record.
+    function isSafeOwnUpdate(userId) {
+      let d = request.resource.data;
+      let old = resource.data;
+      let changed = d.diff(old).affectedKeys();
+      return !changed.hasAny(["accountStatus", "statusUpdatedAt", "certificateIssued", "certificateIssuedAt", "certificateId", "roleUpdatedAt", "roleUpdatedBy"])
+        && (!changed.hasAny(["role"]) || d.role == "student")
+        && (!changed.hasAny(["accountType"]) || d.accountType == "student")
+        && (!changed.hasAny(["isAdmin"]) || d.isAdmin == false)
+        && (!changed.hasAny(["isTeacher"]) || d.isTeacher == false)
+        && (!changed.hasAny(["uid"]) || d.uid == userId)
+        && (!changed.hasAny(["email"]) || isOwnEmail(d.email))
+        && (!changed.hasAny(["rollNo"]) || canSetRollNo(old.get("rollNo", ""), d.rollNo));
+    }
+
+    // Signup first saves a temporary roll number, then the real one.
+    // Once the student is on the public verification page, it is locked.
+    function canSetRollNo(oldRollNo, newRollNo) {
+      return rollNoIsFree(newRollNo)
+        && (oldRollNo == ""
+            || !exists(/databases/$(database)/documents/publicStudentVerifications/$(oldRollNo)));
+    }
+
+    function ownStudentRecord() {
+      return get(/databases/$(database)/documents/students/$(request.auth.uid)).data;
+    }
+
+    // app download counts: anyone can read, and can only add 1 at a time
+    match /appDownloads/{app} {
+      allow read: if true;
+      allow create, update: if app in ["gas-khata", "committee", "doodh", "darzi", "repair", "qist", "ghar", "tuition", "pos", "urdu-writer", "unzipper", "qaza"]
+        && request.resource.data.keys().hasOnly(["count"])
+        && request.resource.data.count == (resource == null ? 0 : resource.data.count) + 1;
+    }
+
     match /students/{userId} {
       allow read: if isUserOwner(userId) || isTeacher();
-      allow create: if signedIn();
-      allow update: if isUserOwner(userId) || isTeacher();
+      allow create: if (isUserOwner(userId) && isSafeNewStudent(userId)) || isMasterOwner();
+      allow update: if (isUserOwner(userId) && isSafeOwnUpdate(userId))
+        || isMasterOwner()
+        || (isAdmin() && staffFieldsUnchanged())
+        || (isTeacher() && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(["lectureProgress", "completedVideos", "watchTimeMinutes", "courseProgress"]));
       allow delete: if isAdmin();
     }
 
@@ -58,6 +127,8 @@ service cloud.firestore {
         signedIn()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.rollNo == rollNo
+        && ownStudentRecord().rollNo.upper() == rollNo
+        && request.resource.data.accountStatus == ownStudentRecord().get("accountStatus", "active")
         && request.resource.data.certificateIssued == false
         && request.resource.data.certificateId == ""
         && request.resource.data.certificateIssuedAt == ""
@@ -67,6 +138,7 @@ service cloud.firestore {
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.rollNo == rollNo
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["name", "accountStatus", "course", "courseModules", "updatedAt"])
+        && request.resource.data.accountStatus == ownStudentRecord().get("accountStatus", "active")
       );
       allow delete: if isAdmin();
     }
