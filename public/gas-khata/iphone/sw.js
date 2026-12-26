@@ -1,5 +1,5 @@
 /* Keeps Gas Khata for iPhone working without internet. Looks after this folder only. */
-const VERSION = 'd2b8810b3e';
+const VERSION = '05e145f14b';
 const CACHE = 'gas-khata-iphone-' + VERSION;
 const FILES = ['index.html','ios.js','app.js','fonts/NotoNastaliqUrdu.ttf','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
 const at = f => new URL(f, self.registration.scope).href;
