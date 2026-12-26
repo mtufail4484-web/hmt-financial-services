@@ -7,7 +7,7 @@ const UA = navigator.userAgent;
 const IS_IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
 const STANDALONE = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const PREVIEW = !IS_IOS && /[?&]app=1/.test(location.search); // look at the app on a computer or Android phone
-const COLS = ['customers','suppliers','cyl','txns','config'];
+const COLS = ['customers','suppliers','cyl','txns','config','parking'];
 const app = () => document.getElementById('app');
 
 /* ---------- Database ---------- */

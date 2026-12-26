@@ -1,6 +1,6 @@
 const APK = "/gas-khata/Gas-Khata.apk";
-const VERSION = "2.8";
-const SIZE = "450 KB";
+const VERSION = "2.9";
+const SIZE = "467 KB";
 const BUY = "https://wa.me/923422981356?text=" + encodeURIComponent("السلام علیکم! مجھے گیس کھاتہ ایپ کے بارے میں معلومات چاہییں۔");
 const SHARE = "https://wa.me/?text=" + encodeURIComponent("گیس کھاتہ: ایل پی جی دکان کا پورا حساب موبائل میں\nhttps://www.hmtfinancialservices.com/gas-khata");
 const ur = { fontFamily: "'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', serif" };
