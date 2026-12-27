@@ -1,4 +1,5 @@
 const APK = "/gas-khata/Gas-Khata.apk";
+const VIDEO = "MfFBHV4MSLI";
 const VERSION = "3.0";
 const SIZE = "7.4 MB";
 const BUY = "https://wa.me/923422981356?text=" + encodeURIComponent("السلام علیکم! مجھے گیس کھاتہ ایپ کے بارے میں معلومات چاہییں۔");
@@ -29,6 +30,34 @@ const features = [
     alt: "منافع اور مارجن کی سکرین",
     title: "روز کا منافع مالک کے فون پر",
     text: "خرچ اور لیکیج نکال کر اصل منافع۔ مینیجر پن لگا دیں تو دکان کا عملہ یہ صفحہ نہیں کھول سکتا۔",
+  },
+];
+
+const lessons = [
+  "ایپ انسٹال کرنا اور دکان کا نام لکھنا",
+  "دکان کا موجودہ مال اور پرانا اُدھار لکھنا",
+  "گیس اور پورے سلنڈر کی فروخت، نقد یا اُدھار",
+  "سیکیورٹی، خالی سلنڈر اور وصولی",
+  "شام کا حساب اور روز کا منافع",
+  "دکان اور مالک کا فون ملانا، اور بیک اپ",
+];
+
+const papers = [
+  {
+    img: "khata",
+    w: 1500,
+    h: 1042,
+    alt: "گاہک کے کھاتے کا نمونہ جس میں تاریخ، ریٹ، رقم، وصولی اور بقایا کے خانے ہیں",
+    title: "گاہک کا کھاتہ",
+    text: "ہر خریداری کی تاریخ، تعداد اور ریٹ، ہر وصولی، اور ہر لائن کے ساتھ بقایا رقم اور بقایا سلنڈر۔ حساب گاہک کے سامنے صاف رہتا ہے۔",
+  },
+  {
+    img: "bill",
+    w: 1100,
+    h: 1134,
+    alt: "بل کا نمونہ جس میں سلنڈر، ریٹ، سابقہ رقم، وصول رقم اور بقایا لکھا ہے",
+    title: "ہر فروخت کا بل",
+    text: "سابقہ رقم، اس بل کی رقم، وصولی اور بقایا الگ الگ۔ سلنڈروں کا حساب بھی اسی بل پر۔ اوپر آپ کی دکان کا نام، پتہ اور فون نمبر۔",
   },
 ];
 
@@ -83,11 +112,28 @@ export default function GasKhataPage() {
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <DownloadButton />
               <a href="#install" className="px-2 text-lg leading-[2.2] underline underline-offset-8" style={ur}>انسٹال کا طریقہ</a>
+              <a href="#video" className="px-2 text-lg leading-[2.2] underline underline-offset-8" style={ur}>ٹریننگ ویڈیو</a>
             </div>
             <p className="mt-4 text-lg leading-[2.2]" style={ur}>5 دن مفت آزمائیں</p>
             <p dir="ltr" className="text-right text-sm text-blue-100">Version {VERSION} · {SIZE} · Android 7 or newer</p>
           </div>
           <Phone name="home" alt="گیس کھاتہ کی ہوم سکرین" eager />
+        </div>
+      </section>
+
+      <section id="video" className="scroll-mt-4 bg-[#e3edf6]">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-14 md:grid-cols-[1.2fr_0.8fr]">
+          <div>
+            <h2 className="text-3xl font-bold leading-[2.2]" style={ur}>ویڈیو دیکھ کر پوری ایپ سیکھیں</h2>
+            <p className="mt-2 max-w-xl text-lg leading-[2.4] text-[#41505f]" style={ur}>سولہ منٹ کی اردو ویڈیو، شروع سے آخر تک۔ دکان کا عملہ بھی اسے دیکھ کر کام شروع کر سکتا ہے۔</p>
+            <ul className="mt-4 list-disc space-y-1 pr-6 text-lg leading-[2.3] marker:text-[#1d8a4c]" style={ur}>
+              {lessons.map((l) => <li key={l}>{l}</li>)}
+            </ul>
+            <a href={`https://youtu.be/${VIDEO}`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-lg leading-[2.2] text-[#0f4c81] underline underline-offset-8" style={ur}>یوٹیوب پر دیکھیں</a>
+          </div>
+          <div className="mx-auto aspect-[9/16] w-full max-w-[320px] overflow-hidden rounded-3xl bg-[#0a2f52] shadow-2xl">
+            <iframe src={`https://www.youtube-nocookie.com/embed/${VIDEO}?rel=0`} title="گیس کھاتہ کی مکمل ٹریننگ ویڈیو" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="h-full w-full border-0" />
+          </div>
         </div>
       </section>
 
@@ -101,6 +147,27 @@ export default function GasKhataPage() {
               <p className="mt-1 leading-[2.4] text-[#41505f]" style={ur}>{f.text}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section id="bill" className="scroll-mt-4 bg-white">
+        <div className="mx-auto max-w-6xl px-5 py-14">
+          <h2 className="text-3xl font-bold leading-[2.2]" style={ur}>بل اور کھاتہ آپ کی دکان کے نام سے</h2>
+          <p className="mt-2 max-w-2xl text-lg leading-[2.4] text-[#41505f]" style={ur}>صاف اردو میں، ایپ خود بناتی ہے۔ ایک بٹن دبائیں اور گاہک کو واٹس ایپ پر بھیج دیں۔</p>
+          <div className="mt-8 grid items-start gap-x-10 gap-y-12 lg:grid-cols-[1.45fr_1fr]">
+            {papers.map((p) => (
+              <figure key={p.img}>
+                <a href={`/gas-khata/${p.img}.webp`} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl shadow-lg ring-1 ring-[#d2dce6]">
+                  <img src={`/gas-khata/${p.img}.webp`} alt={p.alt} width={p.w} height={p.h} loading="lazy" decoding="async" className="block h-auto w-full" />
+                </a>
+                <figcaption>
+                  <h3 className="mt-5 text-xl font-bold leading-[2.2]" style={ur}>{p.title}</h3>
+                  <p className="mt-1 leading-[2.4] text-[#41505f]" style={ur}>{p.text}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <p className="mt-6 leading-[2.4] text-[#41505f]" style={ur}>یہ نمونے ہیں، نام اور رقمیں فرضی ہیں۔ بڑا دیکھنے کے لیے تصویر دبائیں۔</p>
         </div>
       </section>
 

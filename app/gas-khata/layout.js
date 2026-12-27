@@ -2,7 +2,7 @@ const SITE_URL = "https://www.hmtfinancialservices.com";
 
 const title = "Gas Khata | LPG Shop and Agency App in Urdu for Android (APK Download)";
 const description =
-  "Download Gas Khata, the Urdu app for LPG shops and agencies: gas sales by kg, full cylinders and security deposits, customer ledgers, daily cash, profit and WhatsApp reminders. Free trial.";
+  "Download Gas Khata, the Urdu app for LPG shops and agencies: gas sales by kg, full cylinders and security deposits, customer ledgers, Urdu bills, daily cash, profit and WhatsApp reminders. Training video and free trial.";
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -16,9 +16,9 @@ export const metadata = {
     siteName: "HMT Financial Services & Success Academy",
     title,
     description,
-    images: [{ url: "/gas-khata/icon.png", width: 192, height: 192, alt: "Gas Khata" }],
+    images: [{ url: "/gas-khata/share.jpg", width: 1200, height: 675, alt: "گیس کھاتہ" }],
   },
-  twitter: { card: "summary", title, description, images: ["/gas-khata/icon.png"] },
+  twitter: { card: "summary_large_image", title, description, images: ["/gas-khata/share.jpg"] },
   robots: { index: true, follow: true },
 };
 
