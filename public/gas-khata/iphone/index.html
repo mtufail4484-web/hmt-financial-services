@@ -16,6 +16,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <style>
+@font-face{font-family:'Jameel';src:url('fonts/JameelNoori.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF;}
+@font-face{font-family:'JameelUI';src:url('fonts/JameelUI.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF;}
 @font-face{font-family:'UrduNastaliq';src:url('fonts/NotoNastaliqUrdu.ttf') format('truetype');font-weight:400 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F;}
 :root{
   --bg:#f3f5f8; --card:#fff; --ink:#1b2430; --muted:#6b7684; --line:#e3e7ec;
@@ -24,7 +26,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Naskh Arabic",sans-serif}
-html[lang=ur] body{font-family:'UrduNastaliq',system-ui,-apple-system,Roboto,sans-serif;font-size:15px;line-height:2.1}
+html[lang=ur] body{font-family:'Jameel','JameelUI','UrduNastaliq',system-ui,-apple-system,Roboto,sans-serif;font-size:15px;line-height:2.1}
 html[lang=ur] .row .t,html[lang=ur] .s,html[lang=ur] label{line-height:2.1}
 html[lang=ur] .row .t{overflow:visible;white-space:normal}
 html[lang=ur] nav.tabs button{line-height:1.9;font-size:11px}
@@ -168,6 +170,21 @@ header .pill{flex:none}
 .cloud{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}.cloud .t{font-weight:700}
 .warnbox{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}
 .big{font-size:26px;font-weight:800;color:var(--brand)}
+.kcard{padding:8px}
+.sheet{border:1.5px solid #1d3a2b;border-radius:10px;overflow:hidden;color:#10231a;background:#fff}
+.lh{display:flex;align-items:center;gap:10px;background:#00492c;color:#fff;border-bottom:4px solid #f7a51e;padding:8px 10px}
+.lh svg{width:50px;height:56px;padding:4px;background:#fff;border-radius:11px;flex:none}
+.lh>div{flex:1;min-width:0}.lh h3{margin:0;font-size:19px;line-height:1.9;padding-top:3px;overflow-wrap:anywhere}.lh p{margin:0;font-size:13px;line-height:1.5;color:#d8ecdf}.lh .ph{color:#ffe08a}.lh .ti{font-size:22px;flex:none}
+.pty{display:flex;background:#f3f9f2;border-bottom:1.5px solid #1d3a2b}.pty>div{flex:1;min-width:0;padding:4px 12px;border-inline-start:1px solid #c9d8cf;overflow-wrap:anywhere}.pty>div:first-child{border:0;background:#fde3d3}
+.pty span{display:block;font-size:12px;color:#4c6156;line-height:1.5}.pty b{font-size:16px}
+.sheet .tw{margin:0}
+.kt{font-size:14px}.kt th,.kt td{border:1px solid #8fab9b;padding:6px 8px;text-align:center;color:#10231a}.kt td{font-variant-numeric:tabular-nums;font-weight:600}
+.kt tr>*:first-child{border-inline-start:0}.kt tr>*:last-child{border-inline-end:0}.kt thead th{border-top:0;background:#dff0dc;font-weight:700}.kt thead th.paid{background:#fde3d3}
+.kt td.detail{text-align:start}.kt td.info{font-weight:400;color:#4c6156}.kt td.pos{color:#1e8e4f}
+.kt tbody tr:nth-child(even) td{background:#f3f9f2}.kt tbody tr:last-child td{border-bottom:0}
+.kt tfoot td{border-top:4px double #1d3a2b;border-bottom:0;background:#dff0dc;font-weight:700}.kt tfoot td.bal{background:#ffe08a}
+.kt .date{position:sticky;inset-inline-start:0;z-index:1;background:#fff}.kt thead .date,.kt tfoot .date{background:#dff0dc}
+.bprev{margin-top:14px}.bprev canvas{display:block;width:100%;height:auto;border:1px solid #c9d8cf;border-radius:10px}
 html{-webkit-text-size-adjust:100%}
 button,.tap,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 input,select,textarea{font-size:16px!important}

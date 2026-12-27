@@ -1,0 +1,3 @@
+Jameel Noori Nastaleeq, version 4.00. Copyright (c) 2016 by Jameel Nastaleeq Team. All rights reserved.
+The font's own license text: "This Font Is Free Of Charge For Urdu Lovers". http://www.urduweb.org/mehfil/
+JameelNoori.woff2 and JameelUI.woff2 hold only the Urdu letters, scaled for this app.
