@@ -89,6 +89,12 @@ export default function sitemap() {
       priority: 0.95,
     },
     {
+      url: `${SITE_URL}/test-prep`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.95,
+    },
+    {
       url: `${SITE_URL}/calculator`,
       lastModified: now,
       changeFrequency: "weekly",

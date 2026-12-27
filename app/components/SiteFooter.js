@@ -19,6 +19,7 @@ const groups = [
     ["/committee", "HMT Committee"],
     ["/unzipper", "HMT Unzipper"],
     ["/gas-khata", "Gas Khata for LPG shops"],
+    ["/test-prep", "HMT Test Preparation"],
     ["/calculator", "HMT Calculator"],
   ] },
   { title: "Free tools", links: [
