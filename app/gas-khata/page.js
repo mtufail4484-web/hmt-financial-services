@@ -1,3 +1,5 @@
+import TrainingVideo from "./TrainingVideo";
+
 const APK = "/gas-khata/Gas-Khata.apk";
 const VIDEO = "MfFBHV4MSLI";
 const VERSION = "3.0";
@@ -131,9 +133,7 @@ export default function GasKhataPage() {
             </ul>
             <a href={`https://youtu.be/${VIDEO}`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-lg leading-[2.2] text-[#0f4c81] underline underline-offset-8" style={ur}>یوٹیوب پر دیکھیں</a>
           </div>
-          <div className="mx-auto aspect-[9/16] w-full max-w-[320px] overflow-hidden rounded-3xl bg-[#0a2f52] shadow-2xl">
-            <iframe src={`https://www.youtube-nocookie.com/embed/${VIDEO}?rel=0`} title="گیس کھاتہ کی مکمل ٹریننگ ویڈیو" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="h-full w-full border-0" />
-          </div>
+          <TrainingVideo id={VIDEO} />
         </div>
       </section>
 
