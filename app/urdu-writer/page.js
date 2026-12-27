@@ -1,5 +1,6 @@
 const APK = "/urdu-writer/HMT-Urdu-Writer.apk";
 const VIDEO = "BmWl2ttXwtY";
+const TRAINING = "GIE3LuhT9kA";
 const CHANNEL = "https://whatsapp.com/channel/0029Vb8QglDIHphB2UZcLW3H";
 const SHARE = "https://wa.me/?text=" + encodeURIComponent("HMT Urdu Writer: اردو لکھنے، PDF، ایکسل اور روز کے کاموں کی مفت ایپ\nhttps://www.hmtfinancialservices.com/urdu-writer");
 const HELP = "https://wa.me/923422981356?text=" + encodeURIComponent("السلام علیکم! مجھے HMT Urdu Writer کے بارے میں مدد چاہیے۔");
@@ -48,6 +49,14 @@ const features = [
     title: "نیا: کام کی فہرست اور الارم",
     text: "روز کے کام لکھیں اور وقت لگا دیں، فون الارم یا ہلکی آواز سے یاد دلائے گا۔ فہرست واٹس ایپ پر بھیجیں یا پرنٹ کر لیں۔",
   },
+];
+
+const lessons = [
+  "ایپ انسٹال کرنا اور اردو کی بورڈ",
+  "درخواست اور CV تیار کرنا",
+  "PDF بنا کر واٹس ایپ پر بھیجنا",
+  "ایکسل شیٹ اور کاموں کے الارم",
+  "تصویر سے اردو متن اور بیک اپ",
 ];
 
 const otherApps = [
@@ -112,6 +121,7 @@ export default function UrduWriterPage() {
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <DownloadButton />
               <a href="#install" className="px-2 text-lg leading-[2.2] text-[#0f6b4f] underline underline-offset-8" style={ur}>انسٹال کا طریقہ</a>
+              <a href="#training" className="px-2 text-lg leading-[2.2] text-[#0f6b4f] underline underline-offset-8" style={ur}>ٹریننگ ویڈیو</a>
             </div>
             <p dir="ltr" className="mt-4 text-right text-sm text-[#4c5f55]">Version 2.7 · 12 MB · Android 7 or newer</p>
           </div>
@@ -150,6 +160,22 @@ export default function UrduWriterPage() {
           <div>
             <h3 className="text-xl font-bold leading-[2.2]" style={ur}>نیا: بیک اپ</h3>
             <p className="mt-1 leading-[2.4] text-[#3c4e45]" style={ur}>اپنی تحریریں، شیٹیں اور فہرستیں ایک فائل میں محفوظ کریں، اور نیا فون لینے پر سب کچھ واپس لے آئیں۔</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="training" className="scroll-mt-4 bg-[#e2efe9]">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-14 lg:grid-cols-[0.8fr_1.2fr]">
+          <div>
+            <h2 className="text-3xl font-bold leading-[2.2]" style={ur}>ویڈیو دیکھ کر پوری ایپ سیکھیں</h2>
+            <p className="mt-2 text-lg leading-[2.4] text-[#3c4e45]" style={ur}>تیرہ منٹ کی اردو ٹریننگ، شروع سے آخر تک، ایک ایک بٹن کے ساتھ۔</p>
+            <ul className="mt-4 list-disc space-y-1 pr-6 text-lg leading-[2.3] marker:text-[#0f6b4f]" style={ur}>
+              {lessons.map((l) => <li key={l}>{l}</li>)}
+            </ul>
+            <a href={`https://youtu.be/${TRAINING}`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-lg leading-[2.2] text-[#0f6b4f] underline underline-offset-8" style={ur}>یوٹیوب پر دیکھیں</a>
+          </div>
+          <div className="aspect-video overflow-hidden rounded-3xl bg-[#04382a] shadow-2xl">
+            <iframe src={`https://www.youtube-nocookie.com/embed/${TRAINING}?rel=0`} title="HMT Urdu Writer کی مکمل ٹریننگ ویڈیو" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="h-full w-full border-0" />
           </div>
         </div>
       </section>
