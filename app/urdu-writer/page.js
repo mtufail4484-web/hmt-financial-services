@@ -50,6 +50,15 @@ const features = [
   },
 ];
 
+const otherApps = [
+  ["pos", "دکان کا حساب", "بل، سٹاک، اُدھار اور روز کا منافع"],
+  ["committee", "کمیٹی", "قسطیں، قرعہ اندازی اور ادائیگی"],
+  ["doodh", "دودھ کی دکان", "روز کی ترسیل اور ماہانہ بل"],
+  ["tuition", "ٹیوشن سینٹر", "فیس، حاضری اور والدین کی رپورٹ"],
+  ["ghar", "گھر کا حساب", "دودھ، ماسی، بجلی اور روز کا خرچ"],
+  ["darzi", "درزی", "ناپ، آرڈر اور سلائی کی تاریخ"],
+];
+
 const steps = [
   ["ڈاؤن لوڈ کریں", "اوپر والا سبز بٹن دبائیں۔ اگر فون پوچھے کہ یہ فائل رکھنی ہے یا نہیں تو Download anyway دبا دیں۔"],
   ["فائل کھولیں", "ڈاؤن لوڈ مکمل ہونے پر فائل کھولیں۔ فون پہلی بار “Install unknown apps” کی اجازت مانگے گا، اسے آن کر دیں۔"],
@@ -158,6 +167,35 @@ export default function UrduWriterPage() {
             ))}
           </ol>
         </div>
+      </section>
+
+      <section id="apps" className="mx-auto max-w-6xl scroll-mt-4 px-5 pt-14">
+        <h2 className="text-3xl font-bold leading-[2.2]" style={ur}>ہماری دوسری ایپس بھی دیکھیں</h2>
+        <a href="/gas-khata" className="mt-6 grid items-center gap-8 rounded-3xl bg-[#0f4c81] p-6 text-white shadow-lg transition hover:bg-[#0c406d] md:grid-cols-[1.1fr_0.9fr] md:p-8">
+          <div>
+            <div className="flex items-center gap-4">
+              <img src="/gas-khata/icon.png" alt="" width={56} height={56} loading="lazy" className="h-14 w-14 rounded-2xl ring-1 ring-white/30" />
+              <h3 className="text-2xl font-bold leading-[2.2]" style={ur}>گیس کھاتہ</h3>
+            </div>
+            <p className="mt-3 text-lg leading-[2.4] text-blue-50" style={ur}>ایل پی جی کی دکان یا ایجنسی کا پورا حساب: گیس کی فروخت، سلنڈر، اُدھار اور منافع۔ آپ کی یا کسی جاننے والے کی گیس کی دکان ہے تو یہ ضرور دیکھیں۔</p>
+            <span className="mt-4 inline-block rounded-xl bg-[#1d8a4c] px-6 py-2 text-lg leading-[2.2]" style={ur}>5 دن مفت آزمائیں</span>
+          </div>
+          <img src="/gas-khata/khata.webp" alt="گیس کھاتہ میں گاہک کے کھاتے کا نمونہ" width={1500} height={1042} loading="lazy" decoding="async" className="h-auto w-full rounded-xl" />
+        </a>
+        <h3 className="mt-10 text-xl font-bold leading-[2.2]" style={ur}>یہ سب مفت ہیں</h3>
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {otherApps.map(([slug, name, text]) => (
+            <li key={slug}>
+              <a href={`/${slug}`} className="flex h-full items-center gap-4 rounded-2xl border border-[#d3ddd7] bg-white p-4 transition hover:border-[#0f6b4f]">
+                <img src={`/${slug}/icon.png`} alt="" width={52} height={52} loading="lazy" className="h-[52px] w-[52px] flex-none rounded-xl" />
+                <span>
+                  <span className="block text-lg font-bold leading-[2.1]" style={ur}>{name}</span>
+                  <span className="block leading-[2.1] text-[#3c4e45]" style={ur}>{text}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="mx-auto max-w-3xl px-5 py-14">
