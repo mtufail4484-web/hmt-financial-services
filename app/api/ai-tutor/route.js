@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { SYSTEM_PROMPT, builtInReply, languageOf } from "../../../lib/assistant";
-import { guidePrompt } from "../../../lib/appGuides";
+import { answerNote, guidePrompt, wrongScript } from "../../../lib/appGuides";
 
 // The key is read only from the server's environment (Vercel > Settings > Environment Variables).
 // Never write it in this file: the repository is public.
@@ -77,7 +77,14 @@ export async function POST(req) {
   const ip = (req.headers.get("x-forwarded-for") || "local").split(",")[0].trim();
   const key = process.env.GEMINI_API_KEY;
   if (key && !overLimit(ip)) {
-    const reply = await askGemini(key, SYSTEM_PROMPT + guidePrompt([...asked].reverse(), page, lang), history.map((m) => ({ role: m.role, parts: [{ text: m.text }] })));
+    const system = SYSTEM_PROMPT + guidePrompt([...asked].reverse(), page);
+    const contents = history.map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
+    contents.at(-1).parts[0].text += answerNote(lang);
+    let reply = await askGemini(key, system, contents);
+    if (reply && wrongScript(reply, lang)) {
+      const again = [...contents, { role: "model", parts: [{ text: reply }] }, { role: "user", parts: [{ text: `Write that same answer again.${answerNote(lang)}` }] }];
+      reply = (await askGemini(key, system, again)) || reply;
+    }
     if (reply) return NextResponse.json({ reply, source: "ai" });
   }
   return NextResponse.json({ reply: builtInReply(question, asked.slice(0, -1), page), source: "guide" });
