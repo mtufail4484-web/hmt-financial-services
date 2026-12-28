@@ -1,6 +1,8 @@
+import AppInfo from "../components/AppInfo";
+
 const SITE_URL = "https://www.hmtfinancialservices.com";
 
-const title = "HMT Qist | Free Instalment Shop App in Urdu, Dues and Receipts (APK Download)";
+const title = "Instalment Shop App in Urdu, Qist ka Hisab, Free | HMT Qist";
 const description =
   "Download HMT Qist free: keep the accounts of an instalment shop in Urdu on your Android phone. Instalment schedules, late dues, guarantors, WhatsApp receipts and profit, offline.";
 
@@ -23,5 +25,10 @@ export const metadata = {
 };
 
 export default function QistLayout({ children }) {
-  return children;
+  return (
+    <>
+      {children}
+      <AppInfo slug="qist" />
+    </>
+  );
 }

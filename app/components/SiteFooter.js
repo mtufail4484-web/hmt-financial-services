@@ -7,6 +7,7 @@ const SUPPORT = "https://wa.me/923422981356?text=" + encodeURIComponent("Assalam
 
 const groups = [
   { title: "Apps and software", links: [
+    ["/apps", "All HMT apps"],
     ["/urdu-writer", "HMT Urdu Writer"],
     ["/madrasa-manager", "School & Madrasa Manager"],
     ["/pos", "HMT POS for shops"],

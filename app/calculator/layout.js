@@ -1,6 +1,8 @@
+import AppInfo from "../components/AppInfo";
+
 const SITE_URL = "https://www.hmtfinancialservices.com";
 
-const title = "HMT Calculator | Free Online Shop Calculator in Urdu and English";
+const title = "Online Shop Calculator in Urdu and English, Free | HMT Calculator";
 const description =
   "Free calculator for shopkeepers that keeps every number on screen. Make a bill and send it on WhatsApp, count cash, and work out profit, discount, sales tax, weight price and instalments.";
 
@@ -26,5 +28,10 @@ export const metadata = {
 };
 
 export default function CalculatorLayout({ children }) {
-  return children;
+  return (
+    <>
+      {children}
+      <AppInfo slug="calculator" />
+    </>
+  );
 }

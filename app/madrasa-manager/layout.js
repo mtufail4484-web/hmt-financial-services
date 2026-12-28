@@ -1,6 +1,8 @@
+import AppInfo from "../components/AppInfo";
+
 const SITE_URL = "https://www.hmtfinancialservices.com";
 
-const title = "HMT School & Madrasa Manager | Madrasa & School Management Software (Urdu + English)";
+const title = "School and Madrasa Management Software in Urdu | HMT Manager";
 const description =
   "Complete offline software for madrasas and schools in Pakistan: admissions, attendance, Hifz record, exams and result cards, Paper Maker for Wifaq and board exam papers, fees and old dues, salaries, campuses, transport, hostel and library. Urdu and English. 5-day free trial.";
 
@@ -42,5 +44,10 @@ export const metadata = {
 };
 
 export default function MadrasaManagerLayout({ children }) {
-  return children;
+  return (
+    <>
+      {children}
+      <AppInfo slug="madrasa-manager" />
+    </>
+  );
 }

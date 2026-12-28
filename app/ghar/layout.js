@@ -1,6 +1,8 @@
+import AppInfo from "../components/AppInfo";
+
 const SITE_URL = "https://www.hmtfinancialservices.com";
 
-const title = "HMT Ghar | Free Home Expense App in Urdu, Milk, Maid and Bills (APK Download)";
+const title = "Home Expense App in Urdu, Ghar ka Hisab, Free | HMT Ghar";
 const description =
   "Download HMT Ghar free: a daily home register in Urdu for your Android phone. Milk and newspaper missed days, maid attendance, expenses, electricity units and udhaar, offline.";
 
@@ -23,5 +25,10 @@ export const metadata = {
 };
 
 export default function GharLayout({ children }) {
-  return children;
+  return (
+    <>
+      {children}
+      <AppInfo slug="ghar" />
+    </>
+  );
 }

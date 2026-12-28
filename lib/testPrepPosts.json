@@ -1,0 +1,4304 @@
+{
+ "pst": {
+  "code": "PST",
+  "name": "Primary School Teacher",
+  "subjects": [
+   {
+    "name": "English",
+    "marks": 25,
+    "topics": [
+     "Parts of speech",
+     "Nouns in detail",
+     "Pronouns",
+     "Adjectives and adverbs",
+     "Articles and prepositions",
+     "Verbs in detail",
+     "Tenses",
+     "Joining sentences",
+     "Sentences, voice and narration",
+     "Word power",
+     "Synonyms and antonyms",
+     "Spelling and punctuation",
+     "Word pairs and idioms",
+     "Reading a passage"
+    ]
+   },
+   {
+    "name": "Mathematics",
+    "marks": 25,
+    "topics": [
+     "Kinds of numbers and powers",
+     "Fractions, percent and profit",
+     "Algebra and numbers",
+     "Sets",
+     "Data and graphs",
+     "Angles, shapes and boxes"
+    ]
+   },
+   {
+    "name": "General Science",
+    "marks": 20,
+    "topics": [
+     "Human body and health",
+     "Cells, plants and animals",
+     "Microbes, flowers and seeds",
+     "Brain, blood and heredity",
+     "Living things and environment",
+     "Matter and chemistry",
+     "Air, acids and mixtures",
+     "Force, energy and space",
+     "The solar system and space",
+     "Heat, light and sound",
+     "Electricity"
+    ]
+   },
+   {
+    "name": "Social Studies",
+    "marks": 10,
+    "topics": [
+     "Geography of Pakistan",
+     "World and maps",
+     "The Earth and its rocks",
+     "Weather, earthquakes and trade",
+     "Weather and calendars",
+     "Mountains, rivers and maps",
+     "Our environment",
+     "Government and citizens",
+     "History",
+     "Indus Valley to Mahmud",
+     "Delhi Sultans",
+     "Mughals and Sir Syed",
+     "The British in India",
+     "The freedom movement"
+    ]
+   },
+   {
+    "name": "Pedagogy",
+    "marks": 10,
+    "topics": [
+     "Teaching methods",
+     "Child development",
+     "How children learn",
+     "Schools of psychology",
+     "Philosophy of education",
+     "Curriculum and objectives",
+     "Assessment",
+     "School management and history"
+    ]
+   },
+   {
+    "name": "General Knowledge",
+    "marks": 10,
+    "topics": [
+     "Pakistan Studies",
+     "The road to Pakistan",
+     "Pakistan after 1947",
+     "Islamiat: the basics",
+     "Life of the Holy Prophet ﷺ",
+     "The Holy Quran",
+     "Prayer, fasting, Zakat and Hajj",
+     "Battles and Muslim heroes",
+     "Faith and good character"
+    ]
+   }
+  ],
+  "papers": [
+   {
+    "name": "PST test 2025, Bannu",
+    "questions": 83,
+    "ourOptions": false
+   },
+   {
+    "name": "PST test 2025, South",
+    "questions": 90,
+    "ourOptions": false
+   },
+   {
+    "name": "PST test 2025, Hazara",
+    "questions": 99,
+    "ourOptions": false
+   },
+   {
+    "name": "PST test 2025, Mardan",
+    "questions": 97,
+    "ourOptions": false
+   },
+   {
+    "name": "PST test 2025, Peshawar",
+    "questions": 96,
+    "ourOptions": false
+   },
+   {
+    "name": "PST test 2025, Malakand 1",
+    "questions": 93,
+    "ourOptions": false
+   },
+   {
+    "name": "PST test 2025, Malakand 2",
+    "questions": 94,
+    "ourOptions": false
+   },
+   {
+    "name": "PST test 2025, computer, June",
+    "questions": 42,
+    "ourOptions": true
+   },
+   {
+    "name": "PST test 2025, computer, December",
+    "questions": 65,
+    "ourOptions": true
+   },
+   {
+    "name": "PST test 2022, Peshawar",
+    "questions": 96,
+    "ourOptions": false
+   },
+   {
+    "name": "PST test 2022, D.I.Khan",
+    "questions": 96,
+    "ourOptions": false
+   },
+   {
+    "name": "PST test 2022, Mardan",
+    "questions": 93,
+    "ourOptions": false
+   },
+   {
+    "name": "PST test 2022, Malakand",
+    "questions": 96,
+    "ourOptions": false
+   },
+   {
+    "name": "PST test 2022, Hazara",
+    "questions": 95,
+    "ourOptions": false
+   },
+   {
+    "name": "PST test 2022, Dir, Swat and Chitral",
+    "questions": 94,
+    "ourOptions": false
+   },
+   {
+    "name": "PST test 2022, Bannu and Kohat",
+    "questions": 90,
+    "ourOptions": false
+   },
+   {
+    "name": "PST test 2021, merged districts",
+    "questions": 62,
+    "ourOptions": false
+   },
+   {
+    "name": "PST test 2019, merged districts",
+    "questions": 88,
+    "ourOptions": false
+   }
+  ],
+  "questions": [
+   {
+    "q": "You don't have to do this exercise. (Choose the correct modal form of the sentence.)",
+    "options": [
+     "You need not do this exercise.",
+     "You must not do this exercise.",
+     "You should not do this exercise.",
+     "You cannot do this exercise."
+    ],
+    "answer": 0,
+    "note": [
+     "ضروری نہیں، منع بھی نہیں۔ منع کرنا ہو تو دوسرا لفظ آتا ہے۔",
+     "must not = forbidden"
+    ],
+    "from": [
+     "PST test 2025, Peshawar",
+     "TT test 2025, Malakand"
+    ]
+   },
+   {
+    "q": "A ___ is a problem in a fable that makes the characters work and resolve it.",
+    "options": [
+     "setting",
+     "plot",
+     "resolution",
+     "conflict"
+    ],
+    "answer": 3,
+    "note": [
+     "مسئلہ پہلے، حل بعد میں۔ جگہ اور وقت سیٹنگ ہے۔"
+    ],
+    "from": [
+     "PST test 2025, Peshawar",
+     "CT test 2025, Malakand 2"
+    ]
+   },
+   {
+    "q": "The frog hurt ___ while playing. (Find the appropriate reflexive pronoun.)",
+    "options": [
+     "itself",
+     "herself",
+     "himself",
+     "themselves"
+    ],
+    "answer": 0,
+    "note": [
+     "جانور کے لیے۔"
+    ],
+    "from": [
+     "PST test 2025, Peshawar",
+     "CT test 2022, Malakand and Upper Dir"
+    ]
+   },
+   {
+    "q": "In the line \"Life is a broken-winged bird\", the poet uses the technique of:",
+    "options": [
+     "metaphor",
+     "personification",
+     "simile",
+     "repetition"
+    ],
+    "answer": 0,
+    "note": [
+     "زندگی کو ٹوٹے پر والا پرندہ کہہ دیا۔ نظم خوابوں کے بارے میں ہے۔",
+     "\"Dreams\" by Langston Hughes"
+    ],
+    "from": [
+     "PST test 2025, Malakand 1",
+     "PST test 2022, Malakand"
+    ]
+   },
+   {
+    "q": "A/an ___ sentence issues commands, requests or instructions.",
+    "options": [
+     "imperative",
+     "declarative",
+     "interrogative",
+     "exclamatory"
+    ],
+    "answer": 0,
+    "note": [
+     "حکم، درخواست، ہدایت۔"
+    ],
+    "from": [
+     "PST test 2022, Dir, Swat and Chitral",
+     "PST test 2019, merged districts"
+    ]
+   },
+   {
+    "q": "If the fare for 34 km is Rs. 1,190, what will be the fare for 48 km?",
+    "options": [
+     "Rs. 1602",
+     "Rs. 1610",
+     "Rs. 1632",
+     "Rs. 1680"
+    ],
+    "answer": 3,
+    "note": [
+     "پہلے ایک کلومیٹر کا کرایہ۔",
+     "1190 ÷ 34 = 35",
+     "35 × 48"
+    ],
+    "from": [
+     "PST test 2025, South",
+     "PST test 2022, Bannu and Kohat"
+    ]
+   },
+   {
+    "q": "A shopkeeper bought a book for Rs 560 and sold it for Rs 600. Find his profit percent.",
+    "options": [
+     "7.14%",
+     "7.18%",
+     "7.21%",
+     "7.25%"
+    ],
+    "answer": 0,
+    "note": [
+     "چالیس بٹا پانچ سو ساٹھ، یعنی ایک بٹا چودہ۔",
+     "100 ÷ 14"
+    ],
+    "from": [
+     "PST test 2025, South",
+     "PST test 2025, Malakand 1"
+    ]
+   },
+   {
+    "q": "If the length of a square shaped crop field is 31 meters, what will be its perimeter?",
+    "options": [
+     "961 meters",
+     "631 meters",
+     "124 meters",
+     "248 meters"
+    ],
+    "answer": 2,
+    "note": [
+     "چار ضرب طرف۔ نو سو اکسٹھ تو رقبہ ہے۔"
+    ],
+    "from": [
+     "PST test 2025, Hazara",
+     "PST test 2025, Mardan"
+    ]
+   },
+   {
+    "q": "tan θ + cot θ = ?",
+    "options": [
+     "sin θ cos θ",
+     "sec θ cosec θ",
+     "sec θ cos θ",
+     "sin θ cosec θ"
+    ],
+    "answer": 1,
+    "note": [
+     "نیچے ایک کریں، اوپر ایک بنتا ہے۔",
+     "(sin² θ + cos² θ)/(sin θ cos θ)"
+    ],
+    "from": [
+     "PST test 2025, Mardan",
+     "PST test 2022, Mardan"
+    ]
+   },
+   {
+    "q": "Which of the following is a proper fraction?",
+    "options": [
+     "7/4",
+     "3/2",
+     "5/5",
+     "7/8"
+    ],
+    "answer": 3,
+    "note": [
+     "اوپر والا چھوٹا ہو۔"
+    ],
+    "from": [
+     "PST test 2025, Mardan"
+    ]
+   },
+   {
+    "q": "Geostationary satellites appear to be stationary when viewed from the Earth. They are located directly above the:",
+    "options": [
+     "Prime Meridian",
+     "Arctic Circle",
+     "Tropic of Cancer",
+     "Equator"
+    ],
+    "answer": 3,
+    "note": [
+     "زمین کے ساتھ ساتھ گھومتے ہیں۔ ٹی وی کی ڈش اسی لیے ہلانی نہیں پڑتی۔",
+     "about 36,000 km"
+    ],
+    "from": [
+     "PST test 2025, Bannu"
+    ]
+   },
+   {
+    "q": "In the preparation of soap, steam is passed through the mixture of vegetable oils or fats and caustic soda. The role of steam in the soap-making process is:",
+    "options": [
+     "to evaporate water from the mixture",
+     "to melt the fats in the mixture",
+     "to reduce the pH of the mixture",
+     "to produce glucose as a by-product"
+    ],
+    "answer": 1,
+    "note": [
+     "چکنائی پگھلے گی تو سوڈے سے اچھی طرح ملے گی۔"
+    ],
+    "from": [
+     "PST test 2025, Bannu"
+    ]
+   },
+   {
+    "q": "Kwashiorkor and marasmus are diseases caused by the deficiency of which one of the following in the diet?",
+    "options": [
+     "Carbohydrate only",
+     "Protein",
+     "Magnesium",
+     "Hormone"
+    ],
+    "answer": 1,
+    "note": [
+     "غریب علاقوں کے بچوں میں۔ پیٹ پھول جاتا ہے یا ہڈیاں نکل آتی ہیں۔"
+    ],
+    "from": [
+     "PST test 2025, South"
+    ]
+   },
+   {
+    "q": "Almost half of the body weight is due to muscles. The number of muscles present in the human body is about:",
+    "options": [
+     "206",
+     "360",
+     "600",
+     "1230"
+    ],
+    "answer": 2,
+    "note": [
+     "دو سو چھ ہڈیاں ہیں، پٹھے نہیں۔"
+    ],
+    "from": [
+     "PST test 2025, South",
+     "PET test 2022"
+    ]
+   },
+   {
+    "q": "Which empire ruled Gandhara from 522 to 486 BCE?",
+    "options": [
+     "Greeks",
+     "Maurya",
+     "Iranians (Persians)",
+     "Mongols"
+    ],
+    "answer": 2,
+    "note": [
+     "دارا اول کا دور۔ یونانی سکندر دو سو سال بعد آیا۔"
+    ],
+    "from": [
+     "PST test 2025, Bannu"
+    ]
+   },
+   {
+    "q": "Who was the founder of the first centralized government over the Indian subcontinent that included Gandhara?",
+    "options": [
+     "Ashoka",
+     "Chandragupta Maurya",
+     "Seleucus",
+     "Darius I"
+    ],
+    "answer": 1,
+    "note": [
+     "اشوک ان کا پوتا تھا۔",
+     "321 BC"
+    ],
+    "from": [
+     "PST test 2025, South"
+    ]
+   },
+   {
+    "q": "Which branch of philosophy focuses on the essence and significance of value?",
+    "options": [
+     "Axiology",
+     "Epistemology",
+     "Logic",
+     "Ontology"
+    ],
+    "answer": 0,
+    "note": [
+     "قدریں: اچھا برا، خوبصورت بدصورت۔",
+     "epistemology = knowledge, ontology = existence"
+    ],
+    "from": [
+     "PST test 2025, Peshawar",
+     "TT test 2025, Buner"
+    ]
+   },
+   {
+    "q": "Who is credited with introducing the fundamental laws of learning?",
+    "options": [
+     "B.F. Skinner",
+     "Edward Thorndike",
+     "Jean Piaget",
+     "Lev Vygotsky"
+    ],
+    "answer": 1,
+    "note": [
+     "تیاری، مشق اور اثر۔ بلی کو ڈبے میں بند کر کے دیکھا۔"
+    ],
+    "from": [
+     "PST test 2025, Peshawar",
+     "DM test 2025, Bannu"
+    ]
+   },
+   {
+    "q": "How many articles did the first constitution of Pakistan have?",
+    "options": [
+     "234",
+     "210",
+     "223",
+     "248"
+    ],
+    "answer": 0,
+    "note": [
+     "انیس سو چھپن کا آئین۔ باسٹھ کے دو سو پچاس، تہتر کے دو سو اسی۔",
+     "1956: 234, 1962: 250, 1973: 280"
+    ],
+    "from": [
+     "PST test 2025, Bannu",
+     "TT test 2025, Malakand"
+    ]
+   },
+   {
+    "q": "After the official visit of Prime Minister Liaquat Ali Khan to Iran, when did the Shah of Iran visit Pakistan?",
+    "options": [
+     "1948",
+     "1952",
+     "1955",
+     "1950"
+    ],
+    "answer": 3,
+    "note": [
+     "پاکستان آنے والے پہلے سربراہِ مملکت۔ پاکستان کو سب سے پہلے ایران نے ہی مانا۔"
+    ],
+    "from": [
+     "PST test 2025, Hazara",
+     "CT test 2022, Lower Dir, Swat and Chitral"
+    ]
+   }
+  ]
+ },
+ "ct": {
+  "code": "CT",
+  "name": "Certified Teacher",
+  "subjects": [
+   {
+    "name": "English",
+    "marks": 25,
+    "topics": [
+     "Parts of speech",
+     "Nouns in detail",
+     "Pronouns",
+     "Adjectives and adverbs",
+     "Articles and prepositions",
+     "Verbs in detail",
+     "Tenses",
+     "Joining sentences",
+     "Sentences, voice and narration",
+     "Word power",
+     "Synonyms and antonyms",
+     "Spelling and punctuation",
+     "Word pairs and idioms",
+     "Reading a passage"
+    ]
+   },
+   {
+    "name": "Mathematics",
+    "marks": 25,
+    "topics": [
+     "Kinds of numbers and powers",
+     "Fractions, percent and profit",
+     "Algebra and numbers",
+     "Sets",
+     "Data and graphs",
+     "Angles, shapes and boxes"
+    ]
+   },
+   {
+    "name": "General Science",
+    "marks": 20,
+    "topics": [
+     "Human body and health",
+     "Cells, plants and animals",
+     "Microbes, flowers and seeds",
+     "Brain, blood and heredity",
+     "Living things and environment",
+     "Matter and chemistry",
+     "Air, acids and mixtures",
+     "Force, energy and space",
+     "The solar system and space",
+     "Heat, light and sound",
+     "Electricity"
+    ]
+   },
+   {
+    "name": "Social Studies",
+    "marks": 10,
+    "topics": [
+     "Geography of Pakistan",
+     "World and maps",
+     "The Earth and its rocks",
+     "Weather, earthquakes and trade",
+     "Weather and calendars",
+     "Mountains, rivers and maps",
+     "Our environment",
+     "Government and citizens",
+     "History",
+     "Indus Valley to Mahmud",
+     "Delhi Sultans",
+     "Mughals and Sir Syed",
+     "The British in India",
+     "The freedom movement"
+    ]
+   },
+   {
+    "name": "Pedagogy",
+    "marks": 10,
+    "topics": [
+     "Teaching methods",
+     "Child development",
+     "How children learn",
+     "Schools of psychology",
+     "Philosophy of education",
+     "Curriculum and objectives",
+     "Assessment",
+     "School management and history"
+    ]
+   },
+   {
+    "name": "General Knowledge",
+    "marks": 10,
+    "topics": [
+     "Pakistan Studies",
+     "The road to Pakistan",
+     "Pakistan after 1947",
+     "Islamiat: the basics",
+     "Life of the Holy Prophet ﷺ",
+     "The Holy Quran",
+     "Prayer, fasting, Zakat and Hajj",
+     "Battles and Muslim heroes",
+     "Faith and good character"
+    ]
+   }
+  ],
+  "papers": [
+   {
+    "name": "CT test 2025, Bannu",
+    "questions": 94,
+    "ourOptions": false
+   },
+   {
+    "name": "CT test 2025, Peshawar",
+    "questions": 95,
+    "ourOptions": false
+   },
+   {
+    "name": "CT test 2025, Hazara",
+    "questions": 98,
+    "ourOptions": false
+   },
+   {
+    "name": "CT test 2025, Malakand 1",
+    "questions": 94,
+    "ourOptions": false
+   },
+   {
+    "name": "CT test 2025, Malakand 2",
+    "questions": 93,
+    "ourOptions": false
+   },
+   {
+    "name": "CT test 2025, Kohat",
+    "questions": 98,
+    "ourOptions": false
+   },
+   {
+    "name": "CT test 2025, Bannu 2",
+    "questions": 97,
+    "ourOptions": false
+   },
+   {
+    "name": "CT test 2025, Mardan",
+    "questions": 96,
+    "ourOptions": false
+   },
+   {
+    "name": "CT test 2025, computer, June",
+    "questions": 73,
+    "ourOptions": true
+   },
+   {
+    "name": "CT test 2025, computer, August",
+    "questions": 48,
+    "ourOptions": true
+   },
+   {
+    "name": "CT test 2022, Peshawar",
+    "questions": 96,
+    "ourOptions": false
+   },
+   {
+    "name": "CT test 2022, Mardan",
+    "questions": 92,
+    "ourOptions": false
+   },
+   {
+    "name": "CT test 2022, Malakand and Upper Dir",
+    "questions": 90,
+    "ourOptions": false
+   },
+   {
+    "name": "CT test 2022, D.I.Khan",
+    "questions": 88,
+    "ourOptions": false
+   },
+   {
+    "name": "CT test 2022, Hazara",
+    "questions": 93,
+    "ourOptions": false
+   },
+   {
+    "name": "CT test 2022, Bannu and Kohat",
+    "questions": 89,
+    "ourOptions": false
+   },
+   {
+    "name": "CT test 2022, Lower Dir, Swat and Chitral",
+    "questions": 92,
+    "ourOptions": false
+   },
+   {
+    "name": "CT test 2021, merged districts",
+    "questions": 87,
+    "ourOptions": false
+   },
+   {
+    "name": "CT test 2019, merged districts",
+    "questions": 88,
+    "ourOptions": false
+   }
+  ],
+  "questions": [
+   {
+    "q": "The students ... admired the museum's vast collection. (Identify the three dots in the sentence.)",
+    "options": [
+     "Parenthesis",
+     "Ellipsis",
+     "Period",
+     "Comma"
+    ],
+    "answer": 1,
+    "note": [
+     "کچھ لفظ چھوڑ دیے گئے ہیں۔"
+    ],
+    "from": [
+     "CT test 2025, Bannu",
+     "CT test 2022, Hazara"
+    ]
+   },
+   {
+    "q": "The story jumped off the stage. (Identify the figure of speech used in the line.)",
+    "options": [
+     "Personification",
+     "Simile",
+     "Metaphor",
+     "Antithesis"
+    ],
+    "answer": 0,
+    "note": [
+     "کہانی کود نہیں سکتی، جاندار والا کام دے دیا۔"
+    ],
+    "from": [
+     "CT test 2025, Bannu",
+     "CT test 2025, Mardan"
+    ]
+   },
+   {
+    "q": "We have sufficient time \"to catch the bus\". (Identify the phrase in quotes.)",
+    "options": [
+     "Adverb phrase",
+     "Preposition phrase",
+     "Infinitive phrase",
+     "Pronoun phrase"
+    ],
+    "answer": 2,
+    "note": [
+     "فعل کی پہلی شکل سے پہلے یہ چھوٹا لفظ آتا ہے۔",
+     "to + catch"
+    ],
+    "from": [
+     "PST test 2025, Bannu",
+     "CT test 2025, Peshawar"
+    ]
+   },
+   {
+    "q": "I have encountered \"every\" creature stronger than you. (Identify the adjective \"every\".)",
+    "options": [
+     "Descriptive adjective",
+     "Distributive adjective",
+     "Proper adjective",
+     "Indefinite adjective"
+    ],
+    "answer": 1,
+    "note": [
+     "ایک ایک کر کے سب۔",
+     "each, every, either, neither"
+    ],
+    "from": [
+     "PST test 2025, Bannu",
+     "CT test 2025, Peshawar"
+    ]
+   },
+   {
+    "q": "The antonym of \"solitude\" is:",
+    "options": [
+     "isolation",
+     "companionship",
+     "seclusion",
+     "privacy"
+    ],
+    "answer": 1,
+    "note": [
+     "تنہائی کا الٹ ساتھ۔ باقی تینوں تنہائی ہی ہیں۔"
+    ],
+    "from": [
+     "CT test 2025, Hazara",
+     "TT test 2025, Malakand"
+    ]
+   },
+   {
+    "q": "If the ___ of all digits of a number is divisible by 3 then the number is divisible by 3.",
+    "options": [
+     "sum",
+     "difference",
+     "quotient",
+     "product"
+    ],
+    "answer": 0,
+    "note": [
+     "ہندسے جوڑیں۔",
+     "471: 4 + 7 + 1 = 12"
+    ],
+    "from": [
+     "CT test 2025, Bannu 2"
+    ]
+   },
+   {
+    "q": "The internal angle at each vertex of a regular octagon is:",
+    "options": [
+     "135°",
+     "125°",
+     "145°",
+     "149°"
+    ],
+    "answer": 0,
+    "note": [
+     "باہر والا پینتالیس، ایک سو اسی میں سے نکالیں۔"
+    ],
+    "from": [
+     "PST test 2025, Mardan",
+     "CT test 2022, Peshawar",
+     "CT test 2022, Hazara"
+    ]
+   },
+   {
+    "q": "Find x, if log₁₂(12³) = x.",
+    "options": [
+     "4",
+     "12",
+     "15",
+     "3"
+    ],
+    "answer": 3,
+    "note": [
+     "لاگ پاور ہی پوچھتا ہے۔ پرچے پر بارہ پر نشان تھا، غلط۔"
+    ],
+    "from": [
+     "CT test 2025, Bannu",
+     "PST test 2022, Bannu and Kohat"
+    ]
+   },
+   {
+    "q": "The solution of (4/5)(x + 7) = 3(2x − 7) is:",
+    "options": [
+     "133/26",
+     "131/26",
+     "129/22",
+     "135/34"
+    ],
+    "answer": 0,
+    "note": [
+     "پانچ سے ضرب دے کر کسر ہٹائیں۔",
+     "4x + 28 = 30x − 105",
+     "26x = 133"
+    ],
+    "from": [
+     "PST test 2025, Malakand 1",
+     "CT test 2025, Peshawar"
+    ]
+   },
+   {
+    "q": "If tan θ = 1 then sin θ = ___ when θ lies in the 3rd quadrant.",
+    "options": [
+     "1/2",
+     "−1/√2",
+     "−1/2",
+     "1/√2"
+    ],
+    "answer": 1,
+    "note": [
+     "زاویہ دو سو پچیس۔ تیسرے حصے میں یہ منفی ہوتا ہے۔"
+    ],
+    "from": [
+     "CT test 2025, Hazara"
+    ]
+   },
+   {
+    "q": "Which of the following parts of a seed gives rise to the shoot?",
+    "options": [
+     "Radicle",
+     "Plumule",
+     "Micropyle",
+     "Testa"
+    ],
+    "answer": 1,
+    "note": [
+     "اوپر والا۔ دوسرا نیچے جا کر جڑ بنتا ہے۔",
+     "radicle = root"
+    ],
+    "from": [
+     "CT test 2025, Hazara",
+     "CT test 2022, Lower Dir, Swat and Chitral"
+    ]
+   },
+   {
+    "q": "Fuel cells operate best on which of the following?",
+    "options": [
+     "Pure helium",
+     "Pure coal",
+     "Pure natural gas",
+     "Pure hydrogen"
+    ],
+    "answer": 3,
+    "note": [
+     "ہیلیم تو کسی سے ملتی ہی نہیں۔"
+    ],
+    "from": [
+     "CT test 2025, Malakand 1"
+    ]
+   },
+   {
+    "q": "When the iron ion Fe³⁺, which is yellow brown, is reduced by an electron it forms the iron ion Fe²⁺. The colour of Fe²⁺ is:",
+    "options": [
+     "pale yellow",
+     "pale pink",
+     "light red",
+     "light green"
+    ],
+    "answer": 3,
+    "note": [
+     "ایک الیکٹران ملا، رنگ بدل گیا۔"
+    ],
+    "from": [
+     "CT test 2025, Kohat"
+    ]
+   },
+   {
+    "q": "The amount of solute in a given amount of solvent is called the concentration of a solution. Which one of the following describes a dilute solution?",
+    "options": [
+     "More gas in liquid",
+     "More solute, less solvent",
+     "Equal amounts of solute and solvent",
+     "Small amount of solute in the solvent"
+    ],
+    "answer": 3,
+    "note": [
+     "پھیکا شربت۔ گاڑھا اس کا الٹ۔",
+     "concentrated"
+    ],
+    "from": [
+     "CT test 2025, Kohat"
+    ]
+   },
+   {
+    "q": "Who was the powerful Sikh ruler of Punjab before 1849?",
+    "options": [
+     "Ranjit Singh",
+     "Hari Singh",
+     "Maharaja Dalip Singh",
+     "Sher Singh"
+    ],
+    "answer": 0,
+    "note": [
+     "وفات انتالیس میں، دس سال بعد انگریز نے پنجاب لے لیا۔",
+     "1839"
+    ],
+    "from": [
+     "PST test 2025, Malakand 2",
+     "CT test 2025, Bannu"
+    ]
+   },
+   {
+    "q": "What natural barriers separate China from the rest of the world?",
+    "options": [
+     "Rivers and oceans",
+     "Mountains, deserts, jungles, and oceans",
+     "Forests and rivers",
+     "Valleys and plateaus"
+    ],
+    "answer": 1,
+    "note": [
+     "مغرب میں پہاڑ، شمال میں صحرائے گوبی، جنوب میں جنگل، مشرق میں سمندر۔"
+    ],
+    "from": [
+     "CT test 2025, Hazara"
+    ]
+   },
+   {
+    "q": "Which psychologist is credited with identifying various defense mechanisms, which are unconscious psychological mind-sets that distort reality to protect the ego?",
+    "options": [
+     "Carl Jung",
+     "B.F. Skinner",
+     "Sigmund Freud",
+     "Jean Piaget"
+    ],
+    "answer": 2,
+    "note": [
+     "دل کو بچانے کے بہانے: انگور کھٹے ہیں۔ بیٹی اینا نے بعد میں ان پر کتاب لکھی۔"
+    ],
+    "from": [
+     "CT test 2025, Peshawar",
+     "TT test 2025, Malakand"
+    ]
+   },
+   {
+    "q": "Which taxonomy describes levels of increasing complexity in a student's understanding of a subject through five stages and is claimed to be applicable to any subject area?",
+    "options": [
+     "Bloom's Taxonomy",
+     "Maslow's Hierarchy",
+     "SOLO Taxonomy",
+     "Gardner's Multiple Intelligences"
+    ],
+    "answer": 2,
+    "note": [
+     "پانچ درجے۔ دوسری مشہور والی کے چھ ہیں۔",
+     "Biggs and Collis, 1982"
+    ],
+    "from": [
+     "CT test 2025, Malakand 1",
+     "TT test 2025, Malakand"
+    ]
+   },
+   {
+    "q": "When did General Pervez Musharraf assume control of the government by overthrowing Nawaz Sharif?",
+    "options": [
+     "October 10, 1998",
+     "November 3, 2007",
+     "October 12, 1999",
+     "March 23, 2000"
+    ],
+    "answer": 2,
+    "note": [
+     "صدر دو ہزار ایک میں بنے۔ تین نومبر سات کو ایمرجنسی لگائی۔"
+    ],
+    "from": [
+     "PST test 2025, South",
+     "CT test 2025, Peshawar"
+    ]
+   },
+   {
+    "q": "When was the Objectives Resolution adopted?",
+    "options": [
+     "March 12, 1949",
+     "August 14, 1948",
+     "March 23, 1950",
+     "October 12, 1951"
+    ],
+    "answer": 0,
+    "note": [
+     "لیاقت علی خان نے پیش کی۔ حاکمیت اللہ کی ہے۔"
+    ],
+    "from": [
+     "CT test 2025, Hazara",
+     "CT test 2019, merged districts"
+    ]
+   }
+  ]
+ },
+ "tt": {
+  "code": "TT",
+  "name": "Theology Teacher",
+  "subjects": [
+   {
+    "name": "Islamiat (Theology)",
+    "marks": 30,
+    "topics": [
+     "Quran and Tafsir",
+     "Hadith",
+     "Fiqh",
+     "Seerat and early Islam",
+     "Belief and character"
+    ]
+   },
+   {
+    "name": "English",
+    "marks": 20,
+    "topics": [
+     "Parts of speech",
+     "Nouns in detail",
+     "Pronouns",
+     "Adjectives and adverbs",
+     "Articles and prepositions",
+     "Verbs in detail",
+     "Tenses",
+     "Joining sentences",
+     "Sentences, voice and narration",
+     "Word power",
+     "Synonyms and antonyms",
+     "Spelling and punctuation",
+     "Word pairs and idioms",
+     "Reading a passage"
+    ]
+   },
+   {
+    "name": "Urdu",
+    "marks": 10,
+    "topics": [
+     "Letters and words",
+     "The noun",
+     "Verb and particle",
+     "Phrases and sentences",
+     "Word power in Urdu",
+     "Poetry and prose",
+     "Poets and writers"
+    ]
+   },
+   {
+    "name": "Social Studies",
+    "marks": 10,
+    "topics": [
+     "Geography of Pakistan",
+     "World and maps",
+     "The Earth and its rocks",
+     "Weather, earthquakes and trade",
+     "Weather and calendars",
+     "Mountains, rivers and maps",
+     "Our environment",
+     "Government and citizens",
+     "History",
+     "Indus Valley to Mahmud",
+     "Delhi Sultans",
+     "Mughals and Sir Syed",
+     "The British in India",
+     "The freedom movement"
+    ]
+   },
+   {
+    "name": "Pedagogy",
+    "marks": 10,
+    "topics": [
+     "Teaching methods",
+     "Child development",
+     "How children learn",
+     "Schools of psychology",
+     "Philosophy of education",
+     "Curriculum and objectives",
+     "Assessment",
+     "School management and history"
+    ]
+   },
+   {
+    "name": "Mathematics",
+    "marks": 10,
+    "topics": [
+     "Kinds of numbers and powers",
+     "Fractions, percent and profit",
+     "Algebra and numbers",
+     "Sets",
+     "Data and graphs",
+     "Angles, shapes and boxes"
+    ]
+   },
+   {
+    "name": "General Knowledge",
+    "marks": 10,
+    "topics": [
+     "Pakistan Studies",
+     "The road to Pakistan",
+     "Pakistan after 1947",
+     "Islamiat: the basics",
+     "Life of the Holy Prophet ﷺ",
+     "The Holy Quran",
+     "Prayer, fasting, Zakat and Hajj",
+     "Battles and Muslim heroes",
+     "Faith and good character"
+    ]
+   }
+  ],
+  "papers": [
+   {
+    "name": "TT test 2025",
+    "questions": 100,
+    "ourOptions": false
+   },
+   {
+    "name": "TT test 2025, South",
+    "questions": 98,
+    "ourOptions": false
+   },
+   {
+    "name": "TT test 2025, Buner",
+    "questions": 96,
+    "ourOptions": false
+   },
+   {
+    "name": "TT test 2025, Malakand",
+    "questions": 98,
+    "ourOptions": false
+   },
+   {
+    "name": "TT test 2022",
+    "questions": 93,
+    "ourOptions": false
+   },
+   {
+    "name": "TT test 2021",
+    "questions": 96,
+    "ourOptions": false
+   }
+  ],
+  "questions": [
+   {
+    "q": "صلح حدیبیہ کی شرائط کے مطابق دونوں فریق کتنے سال تک جنگ نہیں کریں گے؟",
+    "options": [
+     "تین سال",
+     "دس سال",
+     "پانچ سال",
+     "بارہ سال"
+    ],
+    "answer": 1,
+    "note": [
+     "یہ صلح چھ ہجری میں ہوئی۔ قریش کے ساتھی قبیلے نے اسے توڑا تو آٹھ ہجری میں مکہ فتح ہوا۔"
+    ],
+    "from": [
+     "TT test 2025",
+     "DM test 2025, Bannu"
+    ]
+   },
+   {
+    "q": "حج کا رکنِ اعظم کون سا ہے؟",
+    "options": [
+     "رمی جمرات",
+     "عرفات میں قیام",
+     "سعی صفا و مروہ",
+     "طوافِ قدوم"
+    ],
+    "answer": 1,
+    "note": [
+     "حدیث ہے: حج عرفہ ہے۔ نو ذوالحجہ کو یہاں ٹھہرنا رہ جائے تو حج نہیں ہوتا۔ (ترمذی)"
+    ],
+    "from": [
+     "TT test 2025",
+     "TT test 2025, South"
+    ]
+   },
+   {
+    "q": "حضرت ابو بکر صدیق رضی اللہ عنہ کی وصال کے وقت عمر کتنی تھی؟",
+    "options": [
+     "60 سال",
+     "63 سال",
+     "61 سال",
+     "62 سال"
+    ],
+    "answer": 1,
+    "note": [
+     "رسول اللہ ﷺ، ابو بکر، عمر اور علی، سب کی عمر مشہور قول کے مطابق 63 سال تھی۔ عثمان کی عمر 82 سال تھی۔"
+    ],
+    "from": [
+     "PST test 2025, Peshawar",
+     "TT test 2025"
+    ]
+   },
+   {
+    "q": "کس سورت کی آیت نمبر 77 میں جہنم کے نگران فرشتے مالک کا ذکر ہے؟",
+    "options": [
+     "سورۂ احزاب",
+     "سورۂ صافات",
+     "سورۂ لقمان",
+     "سورۂ زخرف"
+    ],
+    "answer": 3,
+    "note": [
+     "جہنمی پکاریں گے: اے مالک! تیرا رب ہمارا کام تمام کر دے۔ جواب ملے گا: تمہیں یہیں رہنا ہے۔",
+     "Surah 43, ayah 77"
+    ],
+    "from": [
+     "TT test 2025",
+     "DM test 2025, Malakand"
+    ]
+   },
+   {
+    "q": "رسول اللہ ﷺ نے عمان کے بادشاہ جیفر کے پاس کس صحابی کو سفیر بنا کر بھیجا؟",
+    "options": [
+     "حضرت عمرو بن العاص رضی اللہ عنہ",
+     "حضرت شجاع بن وہب رضی اللہ عنہ",
+     "حضرت حاطب بن ابی بلتعہ رضی اللہ عنہ",
+     "حضرت خالد بن ولید رضی اللہ عنہ"
+    ],
+    "answer": 0,
+    "note": [
+     "جیفر اور ان کے بھائی عبد دونوں مسلمان ہو گئے۔ حضرت حاطب مصر گئے تھے اور حضرت شجاع شام کی طرف۔"
+    ],
+    "from": [
+     "CT test 2025, Mardan",
+     "TT test 2025, South"
+    ]
+   },
+   {
+    "q": "انتقال کے وقت سلطان صلاح الدین ایوبی کی عمر کتنی تھی؟",
+    "options": [
+     "55 سال",
+     "50 سال",
+     "60 سال",
+     "53 سال"
+    ],
+    "answer": 0,
+    "note": [
+     "پیدائش تکریت میں، انتقال دمشق میں ہوا۔",
+     "1138 - 1193"
+    ],
+    "from": [
+     "TT test 2025, South",
+     "TT test 2022"
+    ]
+   },
+   {
+    "q": "The synonym of \"wail\" is ___.",
+    "options": [
+     "celebrate",
+     "laugh",
+     "rejoice",
+     "cry"
+    ],
+    "answer": 3,
+    "note": [
+     "اونچی آواز سے رونا، بین کرنا۔",
+     "wail = cry loudly in pain"
+    ],
+    "from": [
+     "TT test 2025"
+    ]
+   },
+   {
+    "q": "What is the main purpose of skimming while reading?",
+    "options": [
+     "to get the general idea of the text",
+     "to find specific information",
+     "to read every word carefully",
+     "to memorize all details"
+    ],
+    "answer": 0,
+    "note": [
+     "تیزی سے نظر ڈال کر پوری بات کا خیال لینا۔ خاص چیز ڈھونڈنا دوسرا طریقہ ہے۔",
+     "skimming = main idea",
+     "scanning = one fact, a date, a name"
+    ],
+    "from": [
+     "TT test 2025"
+    ]
+   },
+   {
+    "q": "A solution to the conflict in a story is known as:",
+    "options": [
+     "setting",
+     "plot",
+     "resolution",
+     "summary"
+    ],
+    "answer": 2,
+    "note": [
+     "جہاں جھگڑا یا مسئلہ ختم ہو جائے۔",
+     "setting = time and place",
+     "plot = order of events"
+    ],
+    "from": [
+     "PST test 2025, Malakand 2",
+     "TT test 2025, South"
+    ]
+   },
+   {
+    "q": "She loves her siblings. (Find the replacement of the word \"siblings\".)",
+    "options": [
+     "class fellows",
+     "brother and sister",
+     "clothes and jewellery",
+     "books and stationery"
+    ],
+    "answer": 1,
+    "note": [
+     "ایک ماں باپ کی اولاد، بہن ہو یا بھائی۔"
+    ],
+    "from": [
+     "PST test 2025, Malakand 1",
+     "TT test 2025, South"
+    ]
+   },
+   {
+    "q": "افسوس، میں اس کی مدد نہ کر سکا۔ اس جملے میں حرفِ تاسف کون سا ہے؟",
+    "options": [
+     "میں",
+     "مدد",
+     "افسوس",
+     "نہ"
+    ],
+    "answer": 2,
+    "note": [
+     "دکھ ظاہر کرنے والے حرف: افسوس، ہائے، حیف، صد افسوس۔"
+    ],
+    "from": [
+     "TT test 2025, South",
+     "TT test 2025, Buner"
+    ]
+   },
+   {
+    "q": "نظم طلوعِ اسلام کس شاعر کی ہے؟",
+    "options": [
+     "نظیر اکبر آبادی",
+     "الطاف حسین حالی",
+     "مرزا محمود سرحدی",
+     "علامہ اقبال"
+    ],
+    "answer": 3,
+    "note": [
+     "بانگِ درا کی آخری بڑی نظم۔ ترکوں کی کامیابی پر لکھی گئی۔"
+    ],
+    "from": [
+     "PST test 2021, merged districts",
+     "TT test 2025, Buner"
+    ]
+   },
+   {
+    "q": "When are federal and provincial governments formed?",
+    "options": [
+     "after local body elections",
+     "after Senate elections",
+     "after presidential elections",
+     "after general elections"
+    ],
+    "answer": 3,
+    "note": [
+     "عام انتخابات میں لوگ قومی اور صوبائی اسمبلی چنتے ہیں۔ پھر اسمبلی وزیرِ اعظم اور وزیرِ اعلیٰ چنتی ہے۔"
+    ],
+    "from": [
+     "PST test 2025, Mardan",
+     "TT test 2025"
+    ]
+   },
+   {
+    "q": "Who is the head of government according to the 1973 Constitution?",
+    "options": [
+     "the Prime Minister",
+     "the President",
+     "the Chief Justice",
+     "the Army Chief"
+    ],
+    "answer": 0,
+    "note": [
+     "حکومت کا سربراہ وزیرِ اعظم، ریاست کا سربراہ صدر۔",
+     "head of government = PM",
+     "head of state = President"
+    ],
+    "from": [
+     "TT test 2025"
+    ]
+   },
+   {
+    "q": "Which of the following includes the best and most appropriate practices of teaching methodology and techniques to achieve educational objectives?",
+    "options": [
+     "curriculum",
+     "syllabus",
+     "assessment",
+     "lesson plan"
+    ],
+    "answer": 3,
+    "note": [
+     "ایک سبق کیسے پڑھانا ہے، کس طریقے سے اور کس مقصد کے لیے، یہ سب اسی میں لکھا ہوتا ہے۔",
+     "syllabus = list of topics"
+    ],
+    "from": [
+     "PST test 2025, Hazara",
+     "TT test 2025"
+    ]
+   },
+   {
+    "q": "What is the process of collecting feedback on a course to determine how the course content and presentation have been received?",
+    "options": [
+     "course evaluation",
+     "formative assessment",
+     "summative assessment",
+     "diagnostic assessment"
+    ],
+    "answer": 0,
+    "note": [
+     "یہاں بچے کی نہیں، کورس کی جانچ ہو رہی ہے۔",
+     "formative = during",
+     "summative = at the end",
+     "diagnostic = before"
+    ],
+    "from": [
+     "CT test 2025, Peshawar",
+     "TT test 2025"
+    ]
+   },
+   {
+    "q": "There are 2760 pages in 30 notebooks. How many pages will be there in 13 such notebooks?",
+    "options": [
+     "1196",
+     "1166",
+     "1176",
+     "1186"
+    ],
+    "answer": 0,
+    "note": [
+     "پہلے ایک کاپی کے صفحے نکالیں، پھر تیرہ سے ضرب دیں۔",
+     "2760 ÷ 30 = 92",
+     "92 × 13 = 1196"
+    ],
+    "from": [
+     "TT test 2025"
+    ]
+   },
+   {
+    "q": "A rectangular front wall of a hospital has a perimeter of 294 metres. If its length is 85 metres, find its area.",
+    "options": [
+     "5035 m²",
+     "5130 m²",
+     "5310 m²",
+     "5270 m²"
+    ],
+    "answer": 3,
+    "note": [
+     "آدھے احاطے سے لمبائی گھٹائیں تو چوڑائی ملتی ہے۔ پھر ضرب دیں۔",
+     "294 ÷ 2 = 147",
+     "147 − 85 = 62",
+     "85 × 62 = 5270"
+    ],
+    "from": [
+     "PET test 2025, April",
+     "TT test 2025, South"
+    ]
+   },
+   {
+    "q": "The Simla Deputation of Muslim leaders in 1906 was led by:",
+    "options": [
+     "Sir Agha Khan",
+     "Allama Iqbal",
+     "Muhammad Ali Jinnah",
+     "Sir Syed Ahmed Khan"
+    ],
+    "answer": 0,
+    "note": [
+     "لارڈ منٹو سے مل کر جداگانہ انتخاب مانگا۔ سر سید کا انتقال اس سے پہلے ہو چکا تھا۔",
+     "1 October 1906"
+    ],
+    "from": [
+     "CT test 2025, Peshawar",
+     "CT test 2025, Malakand 1",
+     "TT test 2025, Malakand"
+    ]
+   },
+   {
+    "q": "Who introduced the Lahore Resolution in 1940?",
+    "options": [
+     "Quaid-e-Azam",
+     "Chaudhri Khaliquzzaman",
+     "Maulvi Fazl-ul-Haq",
+     "Muhammad Ali Jauhar"
+    ],
+    "answer": 2,
+    "note": [
+     "شیرِ بنگال نے پیش کی، چودھری خلیق الزماں نے تائید کی، صدارت قائد اعظم نے کی۔",
+     "23 March 1940"
+    ],
+    "from": [
+     "TT test 2025, South"
+    ]
+   }
+  ]
+ },
+ "at": {
+  "code": "AT",
+  "name": "Arabic Teacher",
+  "subjects": [
+   {
+    "name": "Arabic",
+    "marks": 30,
+    "topics": [
+     "The noun in Arabic",
+     "Nahw: the sentence",
+     "Sarf: the verb",
+     "Words and translation"
+    ]
+   },
+   {
+    "name": "English",
+    "marks": 20,
+    "topics": [
+     "Parts of speech",
+     "Nouns in detail",
+     "Pronouns",
+     "Adjectives and adverbs",
+     "Articles and prepositions",
+     "Verbs in detail",
+     "Tenses",
+     "Joining sentences",
+     "Sentences, voice and narration",
+     "Word power",
+     "Synonyms and antonyms",
+     "Spelling and punctuation",
+     "Word pairs and idioms",
+     "Reading a passage"
+    ]
+   },
+   {
+    "name": "Urdu",
+    "marks": 10,
+    "topics": [
+     "Letters and words",
+     "The noun",
+     "Verb and particle",
+     "Phrases and sentences",
+     "Word power in Urdu",
+     "Poetry and prose",
+     "Poets and writers"
+    ]
+   },
+   {
+    "name": "Social Studies",
+    "marks": 10,
+    "topics": [
+     "Geography of Pakistan",
+     "World and maps",
+     "The Earth and its rocks",
+     "Weather, earthquakes and trade",
+     "Weather and calendars",
+     "Mountains, rivers and maps",
+     "Our environment",
+     "Government and citizens",
+     "History",
+     "Indus Valley to Mahmud",
+     "Delhi Sultans",
+     "Mughals and Sir Syed",
+     "The British in India",
+     "The freedom movement"
+    ]
+   },
+   {
+    "name": "Pedagogy",
+    "marks": 10,
+    "topics": [
+     "Teaching methods",
+     "Child development",
+     "How children learn",
+     "Schools of psychology",
+     "Philosophy of education",
+     "Curriculum and objectives",
+     "Assessment",
+     "School management and history"
+    ]
+   },
+   {
+    "name": "Mathematics",
+    "marks": 10,
+    "topics": [
+     "Kinds of numbers and powers",
+     "Fractions, percent and profit",
+     "Algebra and numbers",
+     "Sets",
+     "Data and graphs",
+     "Angles, shapes and boxes"
+    ]
+   },
+   {
+    "name": "General Knowledge",
+    "marks": 10,
+    "topics": [
+     "Pakistan Studies",
+     "The road to Pakistan",
+     "Pakistan after 1947",
+     "Islamiat: the basics",
+     "Life of the Holy Prophet ﷺ",
+     "The Holy Quran",
+     "Prayer, fasting, Zakat and Hajj",
+     "Battles and Muslim heroes",
+     "Faith and good character"
+    ]
+   }
+  ],
+  "papers": [
+   {
+    "name": "AT test 2025",
+    "questions": 100,
+    "ourOptions": false
+   },
+   {
+    "name": "AT test 2022",
+    "questions": 60,
+    "ourOptions": true
+   }
+  ],
+  "questions": [
+   {
+    "q": "“___ القمر في السماء” خالی جگہ میں کیا آئے گا؟",
+    "options": [
+     "هذا",
+     "هذه",
+     "ذلك",
+     "تلك"
+    ],
+    "answer": 2,
+    "note": [
+     "چاند دور ہے اور عربی میں قمر مذکر ہے۔ دور کے مذکر کے لیے یہی لفظ ہے۔ قریب ہوتا تو “هذا” آتا۔"
+    ],
+    "from": [
+     "AT test 2025"
+    ]
+   },
+   {
+    "q": "“___ الشجرة على الجبل” خالی جگہ میں کیا آئے گا؟",
+    "options": [
+     "هذا",
+     "هذه",
+     "تلك",
+     "ذلك"
+    ],
+    "answer": 2,
+    "note": [
+     "شجرہ کے آخر میں گول تا ہے، اس لیے مؤنث۔ پہاڑ پر ہے، اس لیے دور۔ دور کی مؤنث کے لیے یہی لفظ ہے۔"
+    ],
+    "from": [
+     "AT test 2025"
+    ]
+   },
+   {
+    "q": "“شاهقة” کا اردو معنی کیا ہے؟",
+    "options": [
+     "بیکار",
+     "دونوں",
+     "بلند و بالا",
+     "کوئی نہیں"
+    ],
+    "answer": 2,
+    "note": [
+     "“جبال شاهقة” یعنی اونچے اونچے پہاڑ۔ یہ لفظ اونچی عمارت کے لیے بھی آتا ہے۔"
+    ],
+    "from": [
+     "AT test 2025"
+    ]
+   },
+   {
+    "q": "“الرِّجلان” (را کے نیچے زیر) کا اردو معنی کیا ہے؟",
+    "options": [
+     "ایک آدمی",
+     "ایک پاؤں",
+     "دونوں پاؤں",
+     "دو آدمی"
+    ],
+    "answer": 2,
+    "note": [
+     "زیر کے ساتھ “رِجل” پاؤں ہے، زبر کے ساتھ “رَجُل” آدمی۔ آخر کا الف نون دو کی نشانی ہے۔"
+    ],
+    "from": [
+     "AT test 2025"
+    ]
+   },
+   {
+    "q": "“البريد” کا اردو معنی کیا ہے؟",
+    "options": [
+     "بارڈر",
+     "ڈاک، ڈاک خانہ",
+     "ٹھنڈا",
+     "کوئی بھی نہیں"
+    ],
+    "answer": 1,
+    "note": [
+     "“ساعي البريد” یعنی ڈاکیا۔ ٹھنڈے کے لیے لفظ “بارد” ہے، ان دونوں میں دھوکا نہ کھائیں۔"
+    ],
+    "from": [
+     "AT test 2025"
+    ]
+   },
+   {
+    "q": "“دعا الفلاح أبناءه” یہ کیسا جملہ ہے؟",
+    "options": [
+     "جملة شرطية",
+     "جملة اسمية",
+     "لا أحد منه",
+     "جملة فعلية"
+    ],
+    "answer": 3,
+    "note": [
+     "جملہ فعل سے شروع ہو تو فعلیہ، اسم سے شروع ہو تو اسمیہ۔ یہاں “دعا” فعل ہے: کسان نے اپنے بیٹوں کو بلایا۔"
+    ],
+    "from": [
+     "AT test 2025"
+    ]
+   },
+   {
+    "q": "Which of the following words has a soft \"g\" sound?",
+    "options": [
+     "giant",
+     "goat",
+     "gift",
+     "game"
+    ],
+    "answer": 0,
+    "note": [
+     "نرم آواز ج جیسی، سخت آواز گ جیسی۔",
+     "soft g: giant, gem, page",
+     "hard g: goat, game"
+    ],
+    "from": [
+     "AT test 2025"
+    ]
+   },
+   {
+    "q": "What is the opposite of \"listen\"?",
+    "options": [
+     "observe",
+     "here",
+     "ignore",
+     "follow"
+    ],
+    "answer": 2,
+    "note": [
+     "سننے کا الٹ ان سنی کرنا۔",
+     "listen = pay attention",
+     "ignore = pay no attention"
+    ],
+    "from": [
+     "AT test 2025"
+    ]
+   },
+   {
+    "q": "Which of the following is an example of neuter gender?",
+    "options": [
+     "boy",
+     "cow",
+     "chair",
+     "queen"
+    ],
+    "answer": 2,
+    "note": [
+     "بے جان چیز نہ نر ہے نہ مادہ۔",
+     "neuter: chair, book",
+     "common: child, teacher"
+    ],
+    "from": [
+     "AT test 2025"
+    ]
+   },
+   {
+    "q": "She ___ TV right now. (Choose the correct option.)",
+    "options": [
+     "watches",
+     "is watching",
+     "watch",
+     "watched"
+    ],
+    "answer": 1,
+    "note": [
+     "یہ لفظ بتاتے ہیں کہ کام اسی وقت جاری ہے۔",
+     "right now, at the moment: is + -ing"
+    ],
+    "from": [
+     "AT test 2025"
+    ]
+   },
+   {
+    "q": "لفظ ڈانٹ ڈپٹ کا صحیح معنی کیا ہے؟",
+    "options": [
+     "امید",
+     "خیر",
+     "معافی",
+     "ملامت"
+    ],
+    "answer": 3,
+    "note": [
+     "کسی کو غصے سے سمجھانا یا برا بھلا کہنا۔"
+    ],
+    "from": [
+     "AT test 2025"
+    ]
+   },
+   {
+    "q": "پاکستان کا قومی ترانہ کس شاعر نے تخلیق کیا تھا؟",
+    "options": [
+     "حفیظ جالندھری",
+     "علامہ محمد اقبال",
+     "جمیل جالبی",
+     "حفیظ شیرانی"
+    ],
+    "answer": 0,
+    "note": [
+     "دھن احمد غلام علی چھاگلہ نے بنائی۔ ترانہ انیس سو چون میں منظور ہوا۔"
+    ],
+    "from": [
+     "AT test 2025"
+    ]
+   },
+   {
+    "q": "The oceans contain what percent of the total water of planet Earth?",
+    "options": [
+     "71%",
+     "29%",
+     "100%",
+     "97%"
+    ],
+    "answer": 3,
+    "note": [
+     "دو باتوں میں فرق کریں۔ زمین کی سطح کا اکہتر فیصد پانی ہے، اور سارے پانی کا ستانوے فیصد سمندر میں ہے۔"
+    ],
+    "from": [
+     "CT test 2022, Bannu and Kohat",
+     "AT test 2025"
+    ]
+   },
+   {
+    "q": "Who was the founder of the All India National Congress?",
+    "options": [
+     "Sir Syed Ahmad Khan",
+     "Gandhi",
+     "A. O. Hume",
+     "Sir Stafford Cripps"
+    ],
+    "answer": 2,
+    "note": [
+     "ایک ریٹائرڈ انگریز افسر۔ سر سید نے مسلمانوں کو اس سے دور رہنے کا مشورہ دیا۔",
+     "founded in 1885"
+    ],
+    "from": [
+     "AT test 2025"
+    ]
+   },
+   {
+    "q": "The progressive series of changes that take place in a person as a result of maturation and experience is known as ___.",
+    "options": [
+     "motivation",
+     "development",
+     "learning",
+     "growth"
+    ],
+    "answer": 1,
+    "note": [
+     "قد اور وزن کا بڑھنا گروتھ ہے۔ سمجھ، عادت اور ہنر سمیت پوری تبدیلی یہ ہے۔",
+     "growth = size",
+     "development = whole change"
+    ],
+    "from": [
+     "PST test 2025, Malakand 2",
+     "AT test 2025"
+    ]
+   },
+   {
+    "q": "The process of gathering, recording, interpreting, using and communicating information about a child's progress and achievement during learning is known as ___.",
+    "options": [
+     "teaching",
+     "assessment",
+     "memorization",
+     "experiment"
+    ],
+    "answer": 1,
+    "note": [
+     "بچے نے کتنا سیکھا، اس کی معلومات جمع کرنا، سمجھنا اور کام میں لانا۔"
+    ],
+    "from": [
+     "AT test 2025"
+    ]
+   },
+   {
+    "q": "In a library, 2/5 of the total books are Hadith books. Three fourths of the remaining books are Mathematics books. The remaining 642 books are on other subjects. Find the total number of books.",
+    "options": [
+     "4288",
+     "4280",
+     "4292",
+     "4295"
+    ],
+    "answer": 1,
+    "note": [
+     "حدیث کے بعد بچے تین بٹا پانچ۔ ان کا چوتھائی دوسری کتابیں ہیں۔",
+     "3/5 × 1/4 = 3/20",
+     "642 ÷ 3 × 20 = 4280"
+    ],
+    "from": [
+     "PST test 2025, Peshawar",
+     "AT test 2025"
+    ]
+   },
+   {
+    "q": "A line has ___.",
+    "options": [
+     "one end point",
+     "two end points",
+     "no end point",
+     "both one and two end points"
+    ],
+    "answer": 2,
+    "note": [
+     "خط دونوں طرف چلتا رہتا ہے۔ شعاع کا ایک سرا، قطعہ خط کے دو سرے۔",
+     "line 0, ray 1, line segment 2"
+    ],
+    "from": [
+     "AT test 2025"
+    ]
+   },
+   {
+    "q": "When did Zulfiqar Ali Bhutto come into power?",
+    "options": [
+     "15 December 1971",
+     "20 December 1970",
+     "19 December 1973",
+     "20 December 1971"
+    ],
+    "answer": 3,
+    "note": [
+     "سولہ دسمبر کو ڈھاکہ گیا، چار دن بعد یحییٰ خان نے حکومت بھٹو کو دی۔",
+     "President 1971, Prime Minister 14 August 1973"
+    ],
+    "from": [
+     "AT test 2025"
+    ]
+   }
+  ]
+ },
+ "pet": {
+  "code": "PET",
+  "name": "Physical Education Teacher",
+  "subjects": [
+   {
+    "name": "Physical Education",
+    "marks": 20,
+    "topics": [
+     "Cricket, football, hockey",
+     "Court games",
+     "Athletics and fixtures",
+     "Body and exercise",
+     "Injuries, tests and training"
+    ]
+   },
+   {
+    "name": "English",
+    "marks": 20,
+    "topics": [
+     "Parts of speech",
+     "Nouns in detail",
+     "Pronouns",
+     "Adjectives and adverbs",
+     "Articles and prepositions",
+     "Verbs in detail",
+     "Tenses",
+     "Joining sentences",
+     "Sentences, voice and narration",
+     "Word power",
+     "Synonyms and antonyms",
+     "Spelling and punctuation",
+     "Word pairs and idioms",
+     "Reading a passage"
+    ]
+   },
+   {
+    "name": "Mathematics",
+    "marks": 20,
+    "topics": [
+     "Kinds of numbers and powers",
+     "Fractions, percent and profit",
+     "Algebra and numbers",
+     "Sets",
+     "Data and graphs",
+     "Angles, shapes and boxes"
+    ]
+   },
+   {
+    "name": "General Science",
+    "marks": 20,
+    "topics": [
+     "Human body and health",
+     "Cells, plants and animals",
+     "Microbes, flowers and seeds",
+     "Brain, blood and heredity",
+     "Living things and environment",
+     "Matter and chemistry",
+     "Air, acids and mixtures",
+     "Force, energy and space",
+     "The solar system and space",
+     "Heat, light and sound",
+     "Electricity"
+    ]
+   },
+   {
+    "name": "General Knowledge",
+    "marks": 10,
+    "topics": [
+     "Pakistan Studies",
+     "The road to Pakistan",
+     "Pakistan after 1947",
+     "Islamiat: the basics",
+     "Life of the Holy Prophet ﷺ",
+     "The Holy Quran",
+     "Prayer, fasting, Zakat and Hajj",
+     "Battles and Muslim heroes",
+     "Faith and good character"
+    ]
+   },
+   {
+    "name": "Pedagogy",
+    "marks": 10,
+    "topics": [
+     "Teaching methods",
+     "Child development",
+     "How children learn",
+     "Schools of psychology",
+     "Philosophy of education",
+     "Curriculum and objectives",
+     "Assessment",
+     "School management and history"
+    ]
+   }
+  ],
+  "papers": [
+   {
+    "name": "PET test 2025, computer",
+    "questions": 38,
+    "ourOptions": true
+   },
+   {
+    "name": "PET test 2025",
+    "questions": 100,
+    "ourOptions": false
+   },
+   {
+    "name": "PET test 2025, April",
+    "questions": 97,
+    "ourOptions": false
+   },
+   {
+    "name": "PET test 2025, Malakand 2",
+    "questions": 98,
+    "ourOptions": false
+   },
+   {
+    "name": "PET test 2025, Malakand 1",
+    "questions": 84,
+    "ourOptions": false
+   },
+   {
+    "name": "PET test 2022",
+    "questions": 91,
+    "ourOptions": false
+   },
+   {
+    "name": "PET test 2021, merged districts",
+    "questions": 89,
+    "ourOptions": false
+   },
+   {
+    "name": "PET test 2019",
+    "questions": 87,
+    "ourOptions": false
+   }
+  ],
+  "questions": [
+   {
+    "q": "What is the inside diameter of the discus throwing circle?",
+    "options": [
+     "2.25 metres",
+     "2.75 metres",
+     "2.50 metres",
+     "3.00 metres"
+    ],
+    "answer": 2,
+    "note": [
+     "گولے اور ہتھوڑے کا دائرہ اس سے چھوٹا ہوتا ہے۔",
+     "discus 2.50 m, shot put and hammer 2.135 m"
+    ],
+    "from": [
+     "PET test 2025",
+     "PET test 2022"
+    ]
+   },
+   {
+    "q": "What is the standard length of a cricket pitch?",
+    "options": [
+     "20 yards",
+     "24 yards",
+     "22 yards",
+     "18 yards"
+    ],
+    "answer": 2,
+    "note": [
+     "بائیس گز، یعنی چھیاسٹھ فٹ۔",
+     "22 × 3 = 66 feet = 20.12 m"
+    ],
+    "from": [
+     "PET test 2025, April",
+     "PET test 2025, Malakand 2"
+    ]
+   },
+   {
+    "q": "What is the total duration of a standard football match?",
+    "options": [
+     "80 minutes",
+     "60 minutes",
+     "90 minutes",
+     "70 minutes"
+    ],
+    "answer": 2,
+    "note": [
+     "پینتالیس کے دو حصے، بیچ میں پندرہ منٹ آرام۔"
+    ],
+    "from": [
+     "PET test 2025, Malakand 1",
+     "PET test 2022"
+    ]
+   },
+   {
+    "q": "The best procedure to develop flexibility is:",
+    "options": [
+     "ballistic stretching",
+     "slow stretching without holding",
+     "slow stretching and holding",
+     "fast stretching"
+    ],
+    "answer": 2,
+    "note": [
+     "آہستہ کھینچو اور چند سیکنڈ رکو۔ جھٹکا دینے سے پٹھا کھنچ جاتا ہے۔"
+    ],
+    "from": [
+     "PET test 2021, merged districts",
+     "PET test 2019"
+    ]
+   },
+   {
+    "q": "Choose the correct plural form: \"He is a smart boy.\"",
+    "options": [
+     "They are smart boys.",
+     "He are smart boy.",
+     "He is a smart boys.",
+     "They are smart boy."
+    ],
+    "answer": 0,
+    "note": [
+     "چار چیزیں بدلتی ہیں: ضمیر، فعل، ایک والا آرٹیکل ہٹتا ہے، اور اسم جمع ہوتا ہے۔",
+     "he → they, is → are, a boy → boys"
+    ],
+    "from": [
+     "PST test 2022, Malakand",
+     "PET test 2025"
+    ]
+   },
+   {
+    "q": "Change the narration: She said, \"I will call you tomorrow.\"",
+    "options": [
+     "She said that she will call me tomorrow.",
+     "She says that she would call me tomorrow.",
+     "She said that she would call me the next day.",
+     "She said that I will call you tomorrow."
+    ],
+    "answer": 2,
+    "note": [
+     "تین چیزیں بدلتی ہیں: ضمیر، فعل اور وقت کا لفظ۔",
+     "will → would",
+     "tomorrow → the next day"
+    ],
+    "from": [
+     "CT test 2025, Bannu 2",
+     "PET test 2025"
+    ]
+   },
+   {
+    "q": "Sometimes I get really ___ when I can't express myself well in English.",
+    "options": [
+     "frustrate",
+     "frustrated",
+     "frustrating",
+     "frustration"
+    ],
+    "answer": 1,
+    "note": [
+     "آدمی کی حالت اور چیز کی خوبی کے لفظ الگ ہیں۔",
+     "I am bored. The film is boring."
+    ],
+    "from": [
+     "CT test 2025, Malakand 2",
+     "PET test 2022"
+    ]
+   },
+   {
+    "q": "You sit on a throne of lies. (The given sentence is an example of:)",
+    "options": [
+     "metaphor",
+     "alliteration",
+     "personification",
+     "simile"
+    ],
+    "answer": 0,
+    "note": [
+     "جھوٹ کو تخت کہہ دیا، جیسا کا لفظ نہیں لگایا۔"
+    ],
+    "from": [
+     "PST test 2022, Bannu and Kohat",
+     "PET test 2022"
+    ]
+   },
+   {
+    "q": "What is the difference between the smallest 6-digit number and the greatest 5-digit number?",
+    "options": [
+     "1000",
+     "10",
+     "0",
+     "1"
+    ],
+    "answer": 3,
+    "note": [
+     "دونوں ایک دوسرے کے ساتھ ساتھ ہیں۔",
+     "100000 − 99999 = 1"
+    ],
+    "from": [
+     "CT test 2022, Peshawar",
+     "PET test 2025"
+    ]
+   },
+   {
+    "q": "123 added to a number is 75 more than 4 times the number. The equation is:",
+    "options": [
+     "123 = 4x + 75",
+     "123 + x = 4x + 75",
+     "75 = 123 + x",
+     "123 + x = 4 + 75x"
+    ],
+    "answer": 1,
+    "note": [
+     "جملے کو جیسے پڑھیں ویسے لکھیں۔ زیادہ یعنی جمع۔",
+     "is = equals sign"
+    ],
+    "from": [
+     "CT test 2025, Malakand 2",
+     "PET test 2025, April"
+    ]
+   },
+   {
+    "q": "For what value of m will 3x³ + 9x² − (3m − 4)x + 2 be exactly divisible by x − 1?",
+    "options": [
+     "2",
+     "3",
+     "−3",
+     "6"
+    ],
+    "answer": 3,
+    "note": [
+     "ایکس کی جگہ ایک رکھیں، جواب صفر آئے۔",
+     "3 + 9 − 3m + 4 + 2 = 0",
+     "18 = 3m"
+    ],
+    "from": [
+     "CT test 2022, Malakand and Upper Dir",
+     "PET test 2025, Malakand 2"
+    ]
+   },
+   {
+    "q": "Find the solution to the simultaneous equations x − y = 5 and 2x + y = 1.",
+    "options": [
+     "{(−2, −3)}",
+     "{(2, 3)}",
+     "{(2, −3)}",
+     "{(−2, 3)}"
+    ],
+    "answer": 2,
+    "note": [
+     "دونوں کو جمع کریں، وائی خود کٹ جاتا ہے۔",
+     "3x = 6, x = 2, y = −3"
+    ],
+    "from": [
+     "CT test 2022, Mardan",
+     "PET test 2025, Malakand 1"
+    ]
+   },
+   {
+    "q": "The chemical name of vitamin B9 is:",
+    "options": [
+     "Acetic acid",
+     "Ascorbic acid",
+     "Acetylsalicylic acid",
+     "Folic acid"
+    ],
+    "answer": 3,
+    "note": [
+     "ہری سبزی میں ہوتا ہے، حاملہ ماں کو ضرور دیتے ہیں۔",
+     "ascorbic = C, acetic = vinegar"
+    ],
+    "from": [
+     "PET test 2025, April"
+    ]
+   },
+   {
+    "q": "The increase in the average temperature of the earth is called global warming. About how many degrees has the global temperature increased in the last 100 years?",
+    "options": [
+     "1 °C",
+     "5 °C",
+     "10 °C",
+     "12 °C"
+    ],
+    "answer": 0,
+    "note": [
+     "سننے میں تھوڑا ہے مگر برف پگھلنے اور سیلاب کے لیے کافی ہے۔ اب ایک سے کچھ اوپر ہے۔"
+    ],
+    "from": [
+     "PET test 2025, April"
+    ]
+   },
+   {
+    "q": "The pore on a seed coat is called:",
+    "options": [
+     "Micropyle",
+     "Plumule",
+     "Leaflet",
+     "Radicle"
+    ],
+    "answer": 0,
+    "note": [
+     "ننھا سوراخ جہاں سے بیج پانی پیتا ہے۔",
+     "micro = small"
+    ],
+    "from": [
+     "CT test 2022, Peshawar",
+     "PET test 2025, Malakand 1"
+    ]
+   },
+   {
+    "q": "The antibiotic penicillin is obtained from:",
+    "options": [
+     "a fungus",
+     "a virus",
+     "an alga",
+     "a worm"
+    ],
+    "answer": 0,
+    "note": [
+     "ڈبل روٹی جیسی پھپھوندی سے، الیگزینڈر فلیمنگ نے دریافت کی۔",
+     "Penicillium, 1928"
+    ],
+    "from": [
+     "PST test 2025, Malakand 2",
+     "PET test 2025, Malakand 1"
+    ]
+   },
+   {
+    "q": "درج ذیل میں سے سعی کس کے درمیان کی جاتی ہے؟",
+    "options": [
+     "عرفات اور مزدلفہ",
+     "طواف اور رمی",
+     "میقات اور کعبہ",
+     "صفا اور مروہ"
+    ],
+    "answer": 3,
+    "note": [
+     "حضرت ہاجرہ علیہا السلام پانی ڈھونڈنے کے لیے سات بار دوڑیں، اسی کی یاد ہے۔"
+    ],
+    "from": [
+     "PET test 2025, April"
+    ]
+   },
+   {
+    "q": "حضرت سلمان فارسی رضی اللہ عنہ حضرت عمر رضی اللہ عنہ کے دور میں کہاں کے گورنر تھے؟",
+    "options": [
+     "مدائن",
+     "دمشق",
+     "کوفہ",
+     "خیبر"
+    ],
+    "answer": 0,
+    "note": [
+     "ایران کا پرانا پایۂ تخت۔ گورنر ہو کر بھی اپنے ہاتھ سے ٹوکریاں بنا کر گزارا کرتے تھے۔"
+    ],
+    "from": [
+     "PET test 2025, Malakand 1"
+    ]
+   },
+   {
+    "q": "Which one of the following is known as a collection of individuals who have organized themselves into a distinct group?",
+    "options": [
+     "Family",
+     "Society",
+     "Community",
+     "Crowd"
+    ],
+    "answer": 1,
+    "note": [
+     "جمع ہونا کافی نہیں، قاعدے قانون سے جڑنا ضروری ہے۔ بے ترتیب بھیڑ الگ چیز ہے۔"
+    ],
+    "from": [
+     "PST test 2025, Peshawar",
+     "PET test 2025, April"
+    ]
+   },
+   {
+    "q": "Which one of the following is a group creativity technique that was specially designed to generate a large number of ideas for solving a problem?",
+    "options": [
+     "Problem solving",
+     "Decision making",
+     "Brainstorming",
+     "Critical thinking"
+    ],
+    "answer": 2,
+    "note": [
+     "سب خیال لکھتے جاؤ، غلط صحیح بعد میں دیکھیں گے۔",
+     "Alex Osborn"
+    ],
+    "from": [
+     "CT test 2025, Peshawar",
+     "PET test 2025, April"
+    ]
+   }
+  ]
+ },
+ "dm": {
+  "code": "DM",
+  "name": "Drawing Master",
+  "subjects": [
+   {
+    "name": "Drawing and Fine Arts",
+    "marks": 20,
+    "topics": [
+     "Colours",
+     "Elements and perspective",
+     "Tools and techniques",
+     "Famous artists of the world",
+     "Art of Pakistan"
+    ]
+   },
+   {
+    "name": "English",
+    "marks": 20,
+    "topics": [
+     "Parts of speech",
+     "Nouns in detail",
+     "Pronouns",
+     "Adjectives and adverbs",
+     "Articles and prepositions",
+     "Verbs in detail",
+     "Tenses",
+     "Joining sentences",
+     "Sentences, voice and narration",
+     "Word power",
+     "Synonyms and antonyms",
+     "Spelling and punctuation",
+     "Word pairs and idioms",
+     "Reading a passage"
+    ]
+   },
+   {
+    "name": "Mathematics",
+    "marks": 20,
+    "topics": [
+     "Kinds of numbers and powers",
+     "Fractions, percent and profit",
+     "Algebra and numbers",
+     "Sets",
+     "Data and graphs",
+     "Angles, shapes and boxes"
+    ]
+   },
+   {
+    "name": "General Science",
+    "marks": 20,
+    "topics": [
+     "Human body and health",
+     "Cells, plants and animals",
+     "Microbes, flowers and seeds",
+     "Brain, blood and heredity",
+     "Living things and environment",
+     "Matter and chemistry",
+     "Air, acids and mixtures",
+     "Force, energy and space",
+     "The solar system and space",
+     "Heat, light and sound",
+     "Electricity"
+    ]
+   },
+   {
+    "name": "General Knowledge",
+    "marks": 10,
+    "topics": [
+     "Pakistan Studies",
+     "The road to Pakistan",
+     "Pakistan after 1947",
+     "Islamiat: the basics",
+     "Life of the Holy Prophet ﷺ",
+     "The Holy Quran",
+     "Prayer, fasting, Zakat and Hajj",
+     "Battles and Muslim heroes",
+     "Faith and good character"
+    ]
+   },
+   {
+    "name": "Pedagogy",
+    "marks": 10,
+    "topics": [
+     "Teaching methods",
+     "Child development",
+     "How children learn",
+     "Schools of psychology",
+     "Philosophy of education",
+     "Curriculum and objectives",
+     "Assessment",
+     "School management and history"
+    ]
+   }
+  ],
+  "papers": [
+   {
+    "name": "DM test 2025, computer",
+    "questions": 48,
+    "ourOptions": true
+   },
+   {
+    "name": "DM test 2025, Malakand",
+    "questions": 100,
+    "ourOptions": false
+   },
+   {
+    "name": "DM test 2025, Hazara",
+    "questions": 100,
+    "ourOptions": false
+   },
+   {
+    "name": "DM test 2025, Bannu",
+    "questions": 98,
+    "ourOptions": false
+   },
+   {
+    "name": "DM test 2025, Mardan",
+    "questions": 99,
+    "ourOptions": false
+   },
+   {
+    "name": "DM test 2022",
+    "questions": 95,
+    "ourOptions": false
+   },
+   {
+    "name": "DM test 2021",
+    "questions": 96,
+    "ourOptions": false
+   },
+   {
+    "name": "DM test 2019",
+    "questions": 90,
+    "ourOptions": false
+   }
+  ],
+  "questions": [
+   {
+    "q": "In perspective drawing, the changing size of objects with distance creates ___.",
+    "options": [
+     "symmetry",
+     "colour contrast",
+     "abstract designs",
+     "illusion of depth"
+    ],
+    "answer": 3,
+    "note": [
+     "دور کی چیز چھوٹی، قریب کی بڑی۔ اس سے چپٹے کاغذ پر گہرائی لگتی ہے۔"
+    ],
+    "from": [
+     "DM test 2025, Hazara",
+     "DM test 2025, Bannu"
+    ]
+   },
+   {
+    "q": "If an artist uses a wide variety of colors in a painting, what type of palette is being used?",
+    "options": [
+     "open palette",
+     "closed palette",
+     "warm palette",
+     "neutral palette"
+    ],
+    "answer": 0,
+    "note": [
+     "ہر رنگ کی اجازت۔ تھوڑے رنگ ہوں تو بند یا محدود پیلیٹ۔"
+    ],
+    "from": [
+     "DM test 2025, Mardan"
+    ]
+   },
+   {
+    "q": "A portfolio is a kind of folder in which artists:",
+    "options": [
+     "show their framed drawings",
+     "mix their colours",
+     "wash their brushes",
+     "store their unframed drawings"
+    ],
+    "answer": 3,
+    "note": [
+     "بڑا فولڈر جس میں کام محفوظ رہتا ہے اور دکھانے لے جاتے ہیں۔"
+    ],
+    "from": [
+     "DM test 2022"
+    ]
+   },
+   {
+    "q": "___ describes any printmaking technique in which the image is produced by incising into the printing plate.",
+    "options": [
+     "Intaglio printing",
+     "Relief printing",
+     "Planographic printing",
+     "Screen printing"
+    ],
+    "answer": 0,
+    "note": [
+     "کھودی ہوئی لکیر میں سیاہی بھرتی ہے۔ کرنسی نوٹ ایسے ہی چھپتے ہیں۔",
+     "incise = cut into"
+    ],
+    "from": [
+     "DM test 2022"
+    ]
+   },
+   {
+    "q": "Please be ___ in the hallway.",
+    "options": [
+     "care",
+     "careful",
+     "carefully",
+     "carefulness"
+    ],
+    "answer": 1,
+    "note": [
+     "بی کے بعد صفت آتی ہے۔",
+     "be careful, but: walk carefully"
+    ],
+    "from": [
+     "PST test 2022, Bannu and Kohat",
+     "DM test 2025, Hazara"
+    ]
+   },
+   {
+    "q": "The synonym of the word \"perpetual\" is:",
+    "options": [
+     "temporary",
+     "transient",
+     "everlasting",
+     "archaic"
+    ],
+    "answer": 2,
+    "note": [
+     "ہمیشہ رہنے والا۔ آخری لفظ کا مطلب پرانا ہے۔"
+    ],
+    "from": [
+     "TT test 2025, South",
+     "DM test 2025, Mardan"
+    ]
+   },
+   {
+    "q": "Can you see that plane? (Identify the adjective \"that\".)",
+    "options": [
+     "indefinite adjective",
+     "possessive adjective",
+     "demonstrative adjective",
+     "numeral adjective"
+    ],
+    "answer": 2,
+    "note": [
+     "اشارہ کر رہا ہے کون سا جہاز، اور آگے اسم موجود ہے۔",
+     "this, that, these, those + noun"
+    ],
+    "from": [
+     "CT test 2022, Mardan",
+     "DM test 2022"
+    ]
+   },
+   {
+    "q": "Verbs that do not show action are called:",
+    "options": [
+     "helping verbs",
+     "main verbs",
+     "linking verbs",
+     "phrasal verbs"
+    ],
+    "answer": 2,
+    "note": [
+     "فاعل کو اس کی حالت سے جوڑتے ہیں۔",
+     "She is happy. He seems tired."
+    ],
+    "from": [
+     "CT test 2022, Hazara",
+     "DM test 2022"
+    ]
+   },
+   {
+    "q": "The sum of the internal angles of a regular pentagon is:",
+    "options": [
+     "540°",
+     "72°",
+     "108°",
+     "120°"
+    ],
+    "answer": 0,
+    "note": [
+     "ایک زاویہ ایک سو آٹھ ہے، سوال کل کا ہے۔",
+     "(5 − 2) × 180 = 540"
+    ],
+    "from": [
+     "DM test 2019"
+    ]
+   },
+   {
+    "q": "The mean proportion between two numbers is 8 and their sum is 20. Find the numbers.",
+    "options": [
+     "8 and 12",
+     "6 and 14",
+     "4 and 16",
+     "2 and 18"
+    ],
+    "answer": 2,
+    "note": [
+     "دونوں کا ضرب آٹھ کا مربع ہو گا۔ جواب خود پرکھ لیں۔",
+     "4 × 16 = 64",
+     "4 + 16 = 20"
+    ],
+    "from": [
+     "CT test 2025, Hazara",
+     "DM test 2025, Malakand"
+    ]
+   },
+   {
+    "q": "How many composite numbers are there between 30 and 60?",
+    "options": [
+     "23",
+     "22",
+     "21",
+     "24"
+    ],
+    "answer": 1,
+    "note": [
+     "بیچ میں انتیس عدد ہیں، ان میں سات مفرد۔",
+     "31, 37, 41, 43, 47, 53, 59",
+     "29 − 7 = 22"
+    ],
+    "from": [
+     "DM test 2025, Hazara"
+    ]
+   },
+   {
+    "q": "What is the HCF of 20, 48 and 56?",
+    "options": [
+     "5",
+     "2",
+     "4",
+     "1"
+    ],
+    "answer": 2,
+    "note": [
+     "سب سے بڑا عدد جو تینوں کو پورا کاٹے۔",
+     "20 = 4 × 5, 48 = 4 × 12, 56 = 4 × 14"
+    ],
+    "from": [
+     "DM test 2025, Hazara",
+     "DM test 2025, Bannu"
+    ]
+   },
+   {
+    "q": "Which is the most abundant compound found in all living organisms?",
+    "options": [
+     "oxygen",
+     "nitrogen",
+     "water",
+     "carbon dioxide"
+    ],
+    "answer": 2,
+    "note": [
+     "ہمارے جسم کا تقریباً ساٹھ سے ستر فیصد پانی ہے۔ آکسیجن اور نائٹروجن عنصر ہیں، مرکب نہیں۔"
+    ],
+    "from": [
+     "PST test 2019, merged districts",
+     "DM test 2025, Malakand"
+    ]
+   },
+   {
+    "q": "Which structure controls the functions of all the others in a cell?",
+    "options": [
+     "cytoplasm",
+     "cell membrane",
+     "nucleus",
+     "vacuole"
+    ],
+    "answer": 2,
+    "note": [
+     "خلیے کا دماغ، ڈی این اے اسی میں ہے۔"
+    ],
+    "from": [
+     "PST test 2022, Peshawar",
+     "DM test 2021"
+    ]
+   },
+   {
+    "q": "Energy is the ability to do work. Thermal energy is defined as the ___.",
+    "options": [
+     "total mechanical energy of the body",
+     "total kinetic and potential energy of all particles",
+     "kinetic energy of one particle only",
+     "potential energy of the particles only"
+    ],
+    "answer": 1,
+    "note": [
+     "چیز کے سارے ذرات کی حرکت اور کشش دونوں کی توانائی کا جوڑ۔"
+    ],
+    "from": [
+     "DM test 2025, Malakand"
+    ]
+   },
+   {
+    "q": "The maximum displacement of vibrating particles of the medium from the mean position when a wave passes is called ___.",
+    "options": [
+     "time period",
+     "frequency",
+     "wavelength",
+     "amplitude"
+    ],
+    "answer": 3,
+    "note": [
+     "لہر کی اونچائی۔ آواز میں یہ جتنا بڑا، آواز اتنی اونچی۔"
+    ],
+    "from": [
+     "DM test 2025, Malakand"
+    ]
+   },
+   {
+    "q": "حدیث اتقوا النار ولو بشق تمرۃ میں کس چیز سے بچنے کی تاکید کی گئی ہے؟",
+    "options": [
+     "جہنم سے",
+     "بخل سے",
+     "فقر و فاقہ سے",
+     "ظلم سے"
+    ],
+    "answer": 0,
+    "note": [
+     "ترجمہ: آگ سے بچو، چاہے کھجور کے ایک ٹکڑے کے ذریعے ہی ہو۔ یعنی تھوڑا صدقہ بھی بچاتا ہے۔ (بخاری، مسلم)"
+    ],
+    "from": [
+     "TT test 2025, Malakand",
+     "DM test 2025, Malakand"
+    ]
+   },
+   {
+    "q": "The Tashkent accord consists of how many points?",
+    "options": [
+     "7 points",
+     "5 points",
+     "3 points",
+     "9 points"
+    ],
+    "answer": 3,
+    "note": [
+     "دس جنوری انیس سو چھیاسٹھ، ایوب خان اور شاستری، روس کی کوشش سے۔"
+    ],
+    "from": [
+     "DM test 2025, Hazara"
+    ]
+   },
+   {
+    "q": "Classification that results from the use of hierarchies, where categories increase in complexity as they progress, is called ___.",
+    "options": [
+     "linear classification",
+     "horizontal classification",
+     "functional classification",
+     "vertical classification"
+    ],
+    "answer": 3,
+    "note": [
+     "نیچے سے اوپر، آسان سے مشکل، سیڑھی کی طرح۔"
+    ],
+    "from": [
+     "PST test 2025, Hazara",
+     "DM test 2025, Hazara"
+    ]
+   },
+   {
+    "q": "Which one of the following is considered a formal interaction between a teacher and a student, carried out under the teacher's responsibility, specifically designed to bring about a desired change in the student's behavior and learning outcomes?",
+    "options": [
+     "counseling",
+     "supervision",
+     "teaching",
+     "administration"
+    ],
+    "answer": 2,
+    "note": [
+     "استاد کی ذمہ داری اور بچے میں تبدیلی، یہی پڑھانے کی تعریف ہے۔"
+    ],
+    "from": [
+     "CT test 2025, Bannu 2",
+     "DM test 2025, Bannu"
+    ]
+   }
+  ]
+ },
+ "qari": {
+  "code": "Qari",
+  "name": "Qari and Qaria",
+  "subjects": [
+   {
+    "name": "Tajweed and Hifz",
+    "marks": 15,
+    "topics": [
+     "Where letters come from",
+     "Noon, meem and qalqala",
+     "Madd, heavy and light",
+     "Stopping and styles",
+     "Facts for a Hafiz"
+    ]
+   },
+   {
+    "name": "Islamiat (Theology)",
+    "marks": 15,
+    "topics": [
+     "Quran and Tafsir",
+     "Hadith",
+     "Fiqh",
+     "Seerat and early Islam",
+     "Belief and character"
+    ]
+   },
+   {
+    "name": "English",
+    "marks": 20,
+    "topics": [
+     "Parts of speech",
+     "Nouns in detail",
+     "Pronouns",
+     "Adjectives and adverbs",
+     "Articles and prepositions",
+     "Verbs in detail",
+     "Tenses",
+     "Joining sentences",
+     "Sentences, voice and narration",
+     "Word power",
+     "Synonyms and antonyms",
+     "Spelling and punctuation",
+     "Word pairs and idioms",
+     "Reading a passage"
+    ]
+   },
+   {
+    "name": "Urdu",
+    "marks": 10,
+    "topics": [
+     "Letters and words",
+     "The noun",
+     "Verb and particle",
+     "Phrases and sentences",
+     "Word power in Urdu",
+     "Poetry and prose",
+     "Poets and writers"
+    ]
+   },
+   {
+    "name": "Mathematics",
+    "marks": 10,
+    "topics": [
+     "Kinds of numbers and powers",
+     "Fractions, percent and profit",
+     "Algebra and numbers",
+     "Sets",
+     "Data and graphs",
+     "Angles, shapes and boxes"
+    ]
+   },
+   {
+    "name": "Social Studies",
+    "marks": 10,
+    "topics": [
+     "Geography of Pakistan",
+     "World and maps",
+     "The Earth and its rocks",
+     "Weather, earthquakes and trade",
+     "Weather and calendars",
+     "Mountains, rivers and maps",
+     "Our environment",
+     "Government and citizens",
+     "History",
+     "Indus Valley to Mahmud",
+     "Delhi Sultans",
+     "Mughals and Sir Syed",
+     "The British in India",
+     "The freedom movement"
+    ]
+   },
+   {
+    "name": "Pedagogy",
+    "marks": 10,
+    "topics": [
+     "Teaching methods",
+     "Child development",
+     "How children learn",
+     "Schools of psychology",
+     "Philosophy of education",
+     "Curriculum and objectives",
+     "Assessment",
+     "School management and history"
+    ]
+   },
+   {
+    "name": "General Knowledge",
+    "marks": 10,
+    "topics": [
+     "Pakistan Studies",
+     "The road to Pakistan",
+     "Pakistan after 1947",
+     "Islamiat: the basics",
+     "Life of the Holy Prophet ﷺ",
+     "The Holy Quran",
+     "Prayer, fasting, Zakat and Hajj",
+     "Battles and Muslim heroes",
+     "Faith and good character"
+    ]
+   }
+  ],
+  "papers": [
+   {
+    "name": "Qari test, older paper",
+    "questions": 43,
+    "ourOptions": false
+   }
+  ],
+  "questions": [
+   {
+    "q": "حضرت ابو بکر رضی اللہ عنہ کے دور میں جمع کیا گیا قرآن کا نسخہ آخر میں کس کے پاس رہا؟",
+    "options": [
+     "حضرت حفصہ رضی اللہ عنہا",
+     "حضرت عائشہ رضی اللہ عنہا",
+     "حضرت ام سلمہ رضی اللہ عنہا",
+     "ان میں سے کوئی نہیں"
+    ],
+    "answer": 0,
+    "note": [
+     "پہلے ابو بکر، پھر عمر، پھر ان کی بیٹی حفصہ رضی اللہ عنہم کے پاس رہا۔ حضرت عثمان رضی اللہ عنہ نے اسی سے نقلیں تیار کرائیں۔ (بخاری)"
+    ],
+    "from": [
+     "Qari test, older paper"
+    ]
+   },
+   {
+    "q": "کن حروف کو لثویہ کہتے ہیں؟",
+    "options": [
+     "ش، ز، ج",
+     "ظ، ذ، ث",
+     "ط، د، ت",
+     "ص، س، ز"
+    ],
+    "answer": 1,
+    "note": [
+     "زبان کی نوک اوپر والے اگلے دانتوں کے کنارے سے لگتی ہے۔ ط، د، ت نطعیہ ہیں اور ص، س، ز صفیریہ۔"
+    ],
+    "from": [
+     "Qari test, older paper"
+    ]
+   },
+   {
+    "q": "ض میں کون سی خاص صفت پائی جاتی ہے؟",
+    "options": [
+     "استطالہ",
+     "تکریر",
+     "ہمس",
+     "قلقلہ"
+    ],
+    "answer": 0,
+    "note": [
+     "استطالہ یعنی آواز کا لمبا ہونا، یہ صرف ض میں ہے۔ تکریر صرف ر میں۔"
+    ],
+    "from": [
+     "Qari test, older paper"
+    ]
+   },
+   {
+    "q": "قرآنِ پاک کی سب سے چھوٹی سورت کون سی ہے؟",
+    "options": [
+     "الاخلاص",
+     "الکوثر",
+     "العصر",
+     "النصر"
+    ],
+    "answer": 1,
+    "note": [
+     "تین آیتیں اور دس کلمے۔ العصر اور النصر کی بھی تین آیتیں ہیں مگر وہ لمبی ہیں۔"
+    ],
+    "from": [
+     "Qari test, older paper"
+    ]
+   },
+   {
+    "q": "عقیدہ کس لفظ سے ماخوذ ہے؟",
+    "options": [
+     "عقدہ",
+     "عقد",
+     "عقید",
+     "ان میں سے کوئی نہیں"
+    ],
+    "answer": 1,
+    "note": [
+     "عقد کے معنی گرہ باندھنا۔ عقیدہ یعنی وہ پکی بات جو دل میں گرہ کی طرح بندھ جائے۔"
+    ],
+    "from": [
+     "Qari test, older paper"
+    ]
+   },
+   {
+    "q": "کراماً کاتبین کس کام پر مامور ہیں؟",
+    "options": [
+     "انسان کی حفاظت پر",
+     "نامۂ اعمال لکھنے پر",
+     "قبر میں سوال جواب پر",
+     "ان میں سے کوئی نہیں"
+    ],
+    "answer": 1,
+    "note": [
+     "نام کا مطلب ہے عزت والے لکھنے والے، سورۂ انفطار آیت 11۔ قبر میں سوال منکر نکیر کرتے ہیں۔"
+    ],
+    "from": [
+     "Qari test, older paper"
+    ]
+   },
+   {
+    "q": "Don't be angry ___ me.",
+    "options": [
+     "with",
+     "at",
+     "on",
+     "from"
+    ],
+    "answer": 0,
+    "note": [
+     "آدمی پر غصہ ہو تو یہی حرف آتا ہے، بات پر ہو تو دوسرا۔",
+     "angry with a person",
+     "angry at a thing"
+    ],
+    "from": [
+     "CT test 2021, merged districts",
+     "PET test 2019",
+     "Qari test, older paper"
+    ]
+   },
+   {
+    "q": "\"The delegation told Abu Talib to restrain the Holy Prophet ﷺ from preaching.\" What does \"restrain\" mean?",
+    "options": [
+     "promote",
+     "avoid",
+     "stop",
+     "help"
+    ],
+    "answer": 2,
+    "note": [
+     "روکنا۔ ابو طالب نے یہ بات نہیں مانی اور ساتھ دیا۔"
+    ],
+    "from": [
+     "Qari test, older paper"
+    ]
+   },
+   {
+    "q": "Choose the word with the correct spelling: the rules of a language.",
+    "options": [
+     "GRAMER",
+     "GRAMMER",
+     "GRAMAR",
+     "GRAMMAR"
+    ],
+    "answer": 3,
+    "note": [
+     "دو ایم، اور آخر میں اے آر۔",
+     "gram + mar"
+    ],
+    "from": [
+     "Qari test, older paper"
+    ]
+   },
+   {
+    "q": "We ___ to Ziarat for our holidays last year.",
+    "options": [
+     "go",
+     "had gone",
+     "have gone",
+     "went"
+    ],
+    "answer": 3,
+    "note": [
+     "پچھلا سال ختم ہو چکا، اس لیے سادہ ماضی۔",
+     "last year + second form"
+    ],
+    "from": [
+     "Qari test, older paper"
+    ]
+   },
+   {
+    "q": "کسی لفظ کے آخر میں لگائی جانے والی علامت کیا کہلاتی ہے؟",
+    "options": [
+     "ردیف",
+     "لاحقہ",
+     "قافیہ",
+     "سابقہ"
+    ],
+    "answer": 1,
+    "note": [
+     "آخر میں لاحقہ، شروع میں سابقہ۔ ردیف اور قافیہ شعر کی چیزیں ہیں۔"
+    ],
+    "from": [
+     "Qari test, older paper"
+    ]
+   },
+   {
+    "q": "میں، سے، پر، تک۔ یہ کون سے حروف ہیں؟",
+    "options": [
+     "حروفِ بیان",
+     "حروفِ جار",
+     "حروفِ عطف",
+     "حروفِ اضافت"
+    ],
+    "answer": 1,
+    "note": [
+     "جو اسم کو فعل سے جوڑیں۔ عطف کے حروف: اور، و۔ اضافت کے: کا، کے، کی۔"
+    ],
+    "from": [
+     "Qari test, older paper"
+    ]
+   },
+   {
+    "q": "Percent means out of ___.",
+    "options": [
+     "1000",
+     "100",
+     "50",
+     "10"
+    ],
+    "answer": 1,
+    "note": [
+     "سو میں سے کتنے۔",
+     "per = out of, cent = hundred"
+    ],
+    "from": [
+     "Qari test, older paper"
+    ]
+   },
+   {
+    "q": "(−16) − (−4) = ___",
+    "options": [
+     "−20",
+     "−12",
+     "+20",
+     "+12"
+    ],
+    "answer": 1,
+    "note": [
+     "دو منفی مل کر جمع بن جاتے ہیں۔",
+     "−16 + 4 = −12"
+    ],
+    "from": [
+     "Qari test, older paper"
+    ]
+   },
+   {
+    "q": "کنڈر گارٹن کس کا تعلیمی نظام تھا؟",
+    "options": [
+     "ہربارٹ",
+     "جان لاک",
+     "روسو",
+     "فروبل"
+    ],
+    "answer": 3,
+    "note": [
+     "جرمن زبان میں اس کا مطلب ہے بچوں کا باغ۔",
+     "Friedrich Froebel",
+     "kinder = children, garten = garden"
+    ],
+    "from": [
+     "Qari test, older paper"
+    ]
+   },
+   {
+    "q": "پیڈاگوجی کا کیا مطلب ہے؟",
+    "options": [
+     "صرف تعلیم",
+     "تدریس کا فن اور طریقے",
+     "نصاب",
+     "امتحان"
+    ],
+    "answer": 1,
+    "note": [
+     "پڑھانے کا فن اور علم۔ اس لیے ہر استاد کے ٹیسٹ میں اس کا حصہ ہوتا ہے۔",
+     "Pedagogy"
+    ],
+    "from": [
+     "Qari test, older paper"
+    ]
+   },
+   {
+    "q": "پاکستان نے انیس سو اٹھانوے میں کس تاریخ کو ایٹمی دھماکے کیے؟",
+    "options": [
+     "28 مئی",
+     "28 جون",
+     "28 جولائی",
+     "14 اگست"
+    ],
+    "answer": 0,
+    "note": [
+     "چاغی، بلوچستان۔ اس دن کو یومِ تکبیر کہتے ہیں۔"
+    ],
+    "from": [
+     "Qari test, older paper"
+    ]
+   },
+   {
+    "q": "افغانستان میں طالبان کی حکومت قائم ہونے کے بعد پاکستان اسے تسلیم کرنے والا کون سا ملک تھا؟",
+    "options": [
+     "دوسرا",
+     "پہلا",
+     "تیسرا",
+     "چوتھا"
+    ],
+    "answer": 1,
+    "note": [
+     "طالبان نے انیس سو چھیانوے میں کابل لیا۔ پھر پاکستان، سعودی عرب اور امارات نے تسلیم کیا، پاکستان سب سے پہلے۔"
+    ],
+    "from": [
+     "Qari test, older paper"
+    ]
+   }
+  ]
+ },
+ "ct-it": {
+  "code": "CT-IT",
+  "name": "Certified Teacher, IT",
+  "subjects": [
+   {
+    "name": "Computer and IT",
+    "marks": 25,
+    "topics": [
+     "Parts of a computer",
+     "Windows and Office",
+     "Networks and Internet",
+     "Numbers and programs"
+    ]
+   },
+   {
+    "name": "English",
+    "marks": 25,
+    "topics": [
+     "Parts of speech",
+     "Nouns in detail",
+     "Pronouns",
+     "Adjectives and adverbs",
+     "Articles and prepositions",
+     "Verbs in detail",
+     "Tenses",
+     "Joining sentences",
+     "Sentences, voice and narration",
+     "Word power",
+     "Synonyms and antonyms",
+     "Spelling and punctuation",
+     "Word pairs and idioms",
+     "Reading a passage"
+    ]
+   },
+   {
+    "name": "Mathematics",
+    "marks": 20,
+    "topics": [
+     "Kinds of numbers and powers",
+     "Fractions, percent and profit",
+     "Algebra and numbers",
+     "Sets",
+     "Data and graphs",
+     "Angles, shapes and boxes"
+    ]
+   },
+   {
+    "name": "Social Studies",
+    "marks": 10,
+    "topics": [
+     "Geography of Pakistan",
+     "World and maps",
+     "The Earth and its rocks",
+     "Weather, earthquakes and trade",
+     "Weather and calendars",
+     "Mountains, rivers and maps",
+     "Our environment",
+     "Government and citizens",
+     "History",
+     "Indus Valley to Mahmud",
+     "Delhi Sultans",
+     "Mughals and Sir Syed",
+     "The British in India",
+     "The freedom movement"
+    ]
+   },
+   {
+    "name": "Pedagogy",
+    "marks": 10,
+    "topics": [
+     "Teaching methods",
+     "Child development",
+     "How children learn",
+     "Schools of psychology",
+     "Philosophy of education",
+     "Curriculum and objectives",
+     "Assessment",
+     "School management and history"
+    ]
+   },
+   {
+    "name": "General Knowledge",
+    "marks": 10,
+    "topics": [
+     "Pakistan Studies",
+     "The road to Pakistan",
+     "Pakistan after 1947",
+     "Islamiat: the basics",
+     "Life of the Holy Prophet ﷺ",
+     "The Holy Quran",
+     "Prayer, fasting, Zakat and Hajj",
+     "Battles and Muslim heroes",
+     "Faith and good character"
+    ]
+   }
+  ],
+  "papers": [
+   {
+    "name": "CT-IT test 2025",
+    "questions": 67,
+    "ourOptions": false
+   }
+  ],
+  "questions": [
+   {
+    "q": "LiFi is a wireless communication technology that uses ___ for high-speed data communication.",
+    "options": [
+     "light waves",
+     "sound waves",
+     "matter waves",
+     "mechanical waves"
+    ],
+    "answer": 0,
+    "note": [
+     "وائی فائی میں ریڈیو لہریں، لائی فائی میں بلب کی روشنی۔",
+     "Li = light"
+    ],
+    "from": [
+     "CT-IT test 2025"
+    ]
+   },
+   {
+    "q": "A network system that stores, processes and analyzes data near the place where it is generated, instead of a central system, is known as ___ computing.",
+    "options": [
+     "bit",
+     "odd",
+     "edge",
+     "real"
+    ],
+    "answer": 2,
+    "note": [
+     "ایج یعنی کنارا۔ کام وہیں ہو جاتا ہے جہاں معلومات بنی، دور کے سرور تک نہیں جانا پڑتا۔"
+    ],
+    "from": [
+     "CT-IT test 2025"
+    ]
+   },
+   {
+    "q": "Loops within loops are called ___ loops.",
+    "options": [
+     "infinite",
+     "conditional",
+     "nested",
+     "recursive"
+    ],
+    "answer": 2,
+    "note": [
+     "ایک کے اندر دوسرا، گھونسلے کی طرح۔ جو کبھی نہ رکے وہ لامحدود لوپ ہے۔"
+    ],
+    "from": [
+     "CT-IT test 2025"
+    ]
+   },
+   {
+    "q": "Resolution is often expressed in ___.",
+    "options": [
+     "hertz per cycle",
+     "bytes per second",
+     "pixels per inch",
+     "gigabytes per second"
+    ],
+    "answer": 2,
+    "note": [
+     "ایک انچ میں جتنے زیادہ نقطے، تصویر اتنی صاف۔",
+     "PPI, for printers DPI"
+    ],
+    "from": [
+     "CT-IT test 2025"
+    ]
+   },
+   {
+    "q": "What is the purpose of using a flowchart in analyzing an algorithm?",
+    "options": [
+     "to create a user interface",
+     "to design hardware components",
+     "to compile the program",
+     "to identify logical errors and weaknesses"
+    ],
+    "answer": 3,
+    "note": [
+     "پروگرام لکھنے سے پہلے نقشہ دیکھ کر غلطی پکڑ لیتے ہیں۔"
+    ],
+    "from": [
+     "CT-IT test 2025"
+    ]
+   },
+   {
+    "q": "What is the purpose of supporting sentences in a paragraph?",
+    "options": [
+     "to provide extra, unrelated details",
+     "to give the title of the paragraph",
+     "to expand and clarify the main idea",
+     "to introduce a new topic"
+    ],
+    "answer": 2,
+    "note": [
+     "پہلا جملہ بات بتاتا ہے، یہ جملے اس کی دلیل اور مثال دیتے ہیں۔"
+    ],
+    "from": [
+     "TT test 2025, Buner",
+     "CT-IT test 2025"
+    ]
+   },
+   {
+    "q": "Which element of a story refers to the time and place in which it occurs?",
+    "options": [
+     "plot",
+     "character",
+     "theme",
+     "setting"
+    ],
+    "answer": 3,
+    "note": [
+     "کب اور کہاں۔ یہ سوال تقریباً ہر پرچے میں آتا ہے۔"
+    ],
+    "from": [
+     "TT test 2025",
+     "CT-IT test 2025"
+    ]
+   },
+   {
+    "q": "She ___ been sleeping for six hours when I woke her up.",
+    "options": [
+     "had",
+     "has",
+     "have",
+     "is"
+    ],
+    "answer": 0,
+    "note": [
+     "میں نے جگایا، یہ ماضی ہے۔ اس سے پہلے سے جاری کام۔",
+     "had been + -ing"
+    ],
+    "from": [
+     "CT-IT test 2025"
+    ]
+   },
+   {
+    "q": "Restating the poet's lines in your own words without changing the meaning is called ___.",
+    "options": [
+     "paraphrasing",
+     "outlining",
+     "drafting",
+     "proofreading"
+    ],
+    "answer": 0,
+    "note": [
+     "لفظ اپنے، مطلب وہی۔ مختصر کرنا ہو تو خلاصہ۔",
+     "summary = shorter"
+    ],
+    "from": [
+     "CT-IT test 2025"
+    ]
+   },
+   {
+    "q": "She wrote a letter. (Change the voice.)",
+    "options": [
+     "A letter is written by her.",
+     "A letter has been written by her.",
+     "A letter was written by her.",
+     "A letter had been written by her."
+    ],
+    "answer": 2,
+    "note": [
+     "سادہ ماضی میں ہے۔",
+     "wrote: was written"
+    ],
+    "from": [
+     "CT-IT test 2025"
+    ]
+   },
+   {
+    "q": "The perimeter of a door with a length of 210 cm and a width of 118 cm is ___.",
+    "options": [
+     "600 cm",
+     "700 cm",
+     "756 cm",
+     "656 cm"
+    ],
+    "answer": 3,
+    "note": [
+     "لمبائی اور چوڑائی جمع کر کے دگنا کریں۔",
+     "(210 + 118) × 2"
+    ],
+    "from": [
+     "CT-IT test 2025"
+    ]
+   },
+   {
+    "q": "The capacity of a cube-shaped swimming pool is 10648 m³. What is the cost of tiling its base at Rs 85 per square meter?",
+    "options": [
+     "Rs 41,140",
+     "Rs 41,110",
+     "Rs 41,275",
+     "Rs 41,520"
+    ],
+    "answer": 0,
+    "note": [
+     "پہلے کنارا نکالیں، پھر فرش کا رقبہ، پھر ریٹ۔",
+     "22³ = 10648",
+     "22 × 22 = 484",
+     "484 × 85 = 41140"
+    ],
+    "from": [
+     "CT-IT test 2025"
+    ]
+   },
+   {
+    "q": "In 30 packets, 1,350 kg of rice is packed. How many kilograms of rice will be packed in 38 such packets?",
+    "options": [
+     "1710 kg",
+     "1695 kg",
+     "1702 kg",
+     "1716 kg"
+    ],
+    "answer": 0,
+    "note": [
+     "پہلے ایک پیکٹ۔",
+     "1350 ÷ 30 = 45",
+     "45 × 38 = 1710"
+    ],
+    "from": [
+     "CT-IT test 2025"
+    ]
+   },
+   {
+    "q": "3/8 of the 480 animals in a zoo are rabbits, and two-fifths of the rabbits are white. How many white rabbits are there?",
+    "options": [
+     "75",
+     "78",
+     "72",
+     "80"
+    ],
+    "answer": 2,
+    "note": [
+     "قدم بہ قدم: پہلے خرگوش، پھر سفید۔",
+     "480 × 3/8 = 180",
+     "180 × 2/5 = 72"
+    ],
+    "from": [
+     "CT-IT test 2025"
+    ]
+   },
+   {
+    "q": "How many main components does the structure of government consist of?",
+    "options": [
+     "two",
+     "four",
+     "five",
+     "three"
+    ],
+    "answer": 3,
+    "note": [
+     "مقننہ قانون بناتی ہے، انتظامیہ چلاتی ہے، عدلیہ فیصلہ کرتی ہے۔",
+     "legislature, executive, judiciary"
+    ],
+    "from": [
+     "CT test 2025, Hazara",
+     "CT-IT test 2025"
+    ]
+   },
+   {
+    "q": "When was the Universal Declaration of Human Rights (UDHR) adopted by the UN?",
+    "options": [
+     "1 January 1945",
+     "10 December 1948",
+     "14 August 1947",
+     "25 December 1950"
+    ],
+    "answer": 1,
+    "note": [
+     "اسی لیے ہر سال دس دسمبر انسانی حقوق کا دن ہے۔ اس میں تیس دفعات ہیں۔"
+    ],
+    "from": [
+     "PST test 2025, Malakand 1",
+     "CT-IT test 2025"
+    ]
+   },
+   {
+    "q": "The stage in which a child begins to understand and apply concepts that help in managing the immediate surroundings is the ___.",
+    "options": [
+     "preoperational stage",
+     "formal operational stage",
+     "sensorimotor stage",
+     "concrete operational stage"
+    ],
+    "answer": 3,
+    "note": [
+     "سات سے گیارہ سال۔ جو چیز سامنے ہو اس کے بارے میں ٹھیک سوچتا ہے، خیالی باتوں پر سوچنا اگلے مرحلے میں آتا ہے۔",
+     "0–2, 2–7, 7–11, 11+"
+    ],
+    "from": [
+     "CT-IT test 2025"
+    ]
+   },
+   {
+    "q": "When new information is understood by fitting it into the knowledge a person already has, without changing the framework of thinking, it is called ___.",
+    "options": [
+     "accommodation",
+     "cognitive dissonance",
+     "assimilation",
+     "operant conditioning"
+    ],
+    "answer": 2,
+    "note": [
+     "نئی بات پرانے خانے میں ڈال لی۔ خانہ بدلنا پڑے تو دوسرا لفظ۔",
+     "assimilation: fits in",
+     "accommodation: the box changes"
+    ],
+    "from": [
+     "CT-IT test 2025"
+    ]
+   },
+   {
+    "q": "Dr. Ruth Pfau was a physician from which country?",
+    "options": [
+     "Afghanistan",
+     "the United States",
+     "the United Kingdom",
+     "Germany"
+    ],
+    "answer": 3,
+    "note": [
+     "انہوں نے ساری عمر پاکستان میں کوڑھ کے مریضوں کا علاج کیا۔ دو ہزار سترہ میں کراچی میں انتقال ہوا۔",
+     "leprosy"
+    ],
+    "from": [
+     "PST test 2025, Malakand 2",
+     "CT-IT test 2025"
+    ]
+   },
+   {
+    "q": "Who established the Muslim League in Baluchistan on the instructions of Quaid-e-Azam in 1939?",
+    "options": [
+     "Mir Jafar Khan Jamali",
+     "Fazal Ahmed Ghazi",
+     "Qazi Muhammad Isa",
+     "Malik Abdullah Jan Kasi"
+    ],
+    "answer": 2,
+    "note": [
+     "پشین کے وکیل، قراردادِ لاہور کی حمایت بھی بلوچستان کی طرف سے انہوں نے کی۔"
+    ],
+    "from": [
+     "CT-IT test 2025"
+    ]
+   }
+  ]
+ },
+ "sst": {
+  "code": "SST",
+  "name": "Secondary School Teacher, General",
+  "subjects": [
+   {
+    "name": "English Literature and Writing",
+    "marks": 30,
+    "topics": [
+     "Figures of speech and terms",
+     "Stories and novels",
+     "Poetry",
+     "Drama and Shakespeare",
+     "Ages and writers",
+     "Paragraph, essay and letter",
+     "Communication skills",
+     "Sounds and language"
+    ]
+   },
+   {
+    "name": "English",
+    "marks": 35,
+    "topics": [
+     "Parts of speech",
+     "Nouns in detail",
+     "Pronouns",
+     "Adjectives and adverbs",
+     "Articles and prepositions",
+     "Verbs in detail",
+     "Tenses",
+     "Joining sentences",
+     "Sentences, voice and narration",
+     "Word power",
+     "Synonyms and antonyms",
+     "Spelling and punctuation",
+     "Word pairs and idioms",
+     "Reading a passage"
+    ]
+   },
+   {
+    "name": "Urdu",
+    "marks": 10,
+    "topics": [
+     "Letters and words",
+     "The noun",
+     "Verb and particle",
+     "Phrases and sentences",
+     "Word power in Urdu",
+     "Poetry and prose",
+     "Poets and writers"
+    ]
+   },
+   {
+    "name": "General Science",
+    "marks": 5,
+    "topics": [
+     "Human body and health",
+     "Cells, plants and animals",
+     "Microbes, flowers and seeds",
+     "Brain, blood and heredity",
+     "Living things and environment",
+     "Matter and chemistry",
+     "Air, acids and mixtures",
+     "Force, energy and space",
+     "The solar system and space",
+     "Heat, light and sound",
+     "Electricity"
+    ]
+   },
+   {
+    "name": "Mathematics",
+    "marks": 5,
+    "topics": [
+     "Kinds of numbers and powers",
+     "Fractions, percent and profit",
+     "Algebra and numbers",
+     "Sets",
+     "Data and graphs",
+     "Angles, shapes and boxes"
+    ]
+   },
+   {
+    "name": "General Knowledge",
+    "marks": 10,
+    "topics": [
+     "Pakistan Studies",
+     "The road to Pakistan",
+     "Pakistan after 1947",
+     "Islamiat: the basics",
+     "Life of the Holy Prophet ﷺ",
+     "The Holy Quran",
+     "Prayer, fasting, Zakat and Hajj",
+     "Battles and Muslim heroes",
+     "Faith and good character"
+    ]
+   },
+   {
+    "name": "Pedagogy",
+    "marks": 5,
+    "topics": [
+     "Teaching methods",
+     "Child development",
+     "How children learn",
+     "Schools of psychology",
+     "Philosophy of education",
+     "Curriculum and objectives",
+     "Assessment",
+     "School management and history"
+    ]
+   }
+  ],
+  "papers": [],
+  "questions": [
+   {
+    "q": "'Her eyes were like stars.' Which figure of speech is this?",
+    "options": [
+     "metaphor",
+     "personification",
+     "hyperbole",
+     "simile"
+    ],
+    "answer": 3,
+    "note": [
+     "کسی لفظ کی مدد سے صاف مقابلہ ہو تو تشبیہ۔",
+     "like / as = simile"
+    ],
+    "from": []
+   },
+   {
+    "q": "'Time is a thief.' Which figure of speech is this?",
+    "options": [
+     "simile",
+     "metaphor",
+     "irony",
+     "onomatopoeia"
+    ],
+    "answer": 1,
+    "note": [
+     "وقت کو سیدھا چور کہہ دیا، مقابلے کا لفظ نہیں لگایا، یہ استعارہ ہے۔",
+     "A is B = metaphor"
+    ],
+    "from": []
+   },
+   {
+    "q": "'I have told you a million times.' This is an example of ___.",
+    "options": [
+     "understatement",
+     "simile",
+     "allusion",
+     "hyperbole"
+    ],
+    "answer": 3,
+    "note": [
+     "بات کو جان بوجھ کر بہت بڑھانا مبالغہ ہے۔",
+     "hyperbole = exaggeration"
+    ],
+    "from": []
+   },
+   {
+    "q": "The repetition of the same consonant sound at the beginning of nearby words is called ___.",
+    "options": [
+     "assonance",
+     "rhyme",
+     "refrain",
+     "alliteration"
+    ],
+    "answer": 3,
+    "note": [
+     "لفظوں کے شروع میں ایک ہی آواز بار بار آئے۔",
+     "Peter Piper picked"
+    ],
+    "from": []
+   },
+   {
+    "q": "The repetition of vowel sounds in nearby words is called ___.",
+    "options": [
+     "alliteration",
+     "assonance",
+     "metre",
+     "pun"
+    ],
+    "answer": 1,
+    "note": [
+     "حرفِ علت کی آواز دہرائی جائے۔",
+     "the rain in Spain (vowel sound repeated)"
+    ],
+    "from": []
+   },
+   {
+    "q": "'Buzz', 'hiss' and 'splash' are examples of ___.",
+    "options": [
+     "oxymoron",
+     "allegory",
+     "euphemism",
+     "onomatopoeia"
+    ],
+    "answer": 3,
+    "note": [
+     "لفظ خود اس آواز جیسا لگتا ہے جس کا وہ نام ہے۔",
+     "the word sounds like its meaning"
+    ],
+    "from": []
+   },
+   {
+    "q": "If I fail to secure this job, I will launch my own startup. (Identify the sentence type.)",
+    "options": [
+     "Simple",
+     "Compound",
+     "Compound-complex",
+     "Complex"
+    ],
+    "answer": 3,
+    "note": [
+     "اگر والا حصہ اکیلا ادھورا ہے۔"
+    ],
+    "from": [
+     "PST test 2025, Bannu",
+     "CT test 2025, Peshawar",
+     "PST test 2022, Hazara"
+    ]
+   },
+   {
+    "q": "The plural of 'goose' is ___.",
+    "options": [
+     "gooses",
+     "goose",
+     "geese",
+     "geeses"
+    ],
+    "answer": 2,
+    "note": [
+     "درمیان کے حروف بدلتے ہیں۔",
+     "goose geese, tooth teeth, foot feet"
+    ],
+    "from": [
+     "DM test 2025, computer",
+     "TT test 2025"
+    ]
+   },
+   {
+    "q": "Which word is an anagram of 'heart'?",
+    "options": [
+     "earth",
+     "hearth",
+     "heard",
+     "hearty"
+    ],
+    "answer": 0,
+    "note": [
+     "انہی حروف کو آگے پیچھے کرنے سے جو نیا لفظ بنے۔",
+     "h-e-a-r-t, e-a-r-t-h"
+    ],
+    "from": [
+     "CT test 2022, Hazara",
+     "CT test 2025, computer, June"
+    ]
+   },
+   {
+    "q": "Many camels live in the desert. (Choose the correct meaning of the homograph \"desert\".)",
+    "options": [
+     "To abandon someone",
+     "A sweet dish",
+     "A dry, sandy land",
+     "A type of plant"
+    ],
+    "answer": 2,
+    "note": [
+     "اونٹ ریگستان میں رہتے ہیں۔ میٹھے میں دو ایس ہوتے ہیں۔",
+     "desert (land), dessert (sweet)"
+    ],
+    "from": [
+     "PST test 2025, Bannu",
+     "CT test 2025, Peshawar"
+    ]
+   },
+   {
+    "q": "This insect is so \"minute\" that I can hardly see it. (Choose the correct meaning of the homograph \"minute\".)",
+    "options": [
+     "A unit of time",
+     "An official record of a meeting",
+     "Very small",
+     "A short break"
+    ],
+    "answer": 2,
+    "note": [
+     "مشکل سے نظر آتا ہے، یعنی ننھا۔ اس معنی میں بولنے کا انداز بھی بدل جاتا ہے۔"
+    ],
+    "from": [
+     "PST test 2025, Bannu",
+     "CT test 2025, Bannu"
+    ]
+   },
+   {
+    "q": "Which of the following is an example of alliteration?",
+    "options": [
+     "The moon shines brightly in the sky.",
+     "He is as fast as a cheetah.",
+     "She sells seashells by the seashore.",
+     "The rain pattered on the roof."
+    ],
+    "answer": 2,
+    "note": [
+     "ایک ہی آواز بار بار۔ زبان مروڑ جملہ ہے۔"
+    ],
+    "from": [
+     "PST test 2025, Bannu",
+     "CT test 2025, Bannu"
+    ]
+   },
+   {
+    "q": "Surely you remember \"someone\". (Identify the type of the pronoun \"someone\".)",
+    "options": [
+     "Indefinite",
+     "Possessive",
+     "Relative",
+     "None of these"
+    ],
+    "answer": 0,
+    "note": [
+     "کوئی، نام پکا نہیں۔"
+    ],
+    "from": [
+     "PST test 2025, Bannu",
+     "CT test 2025, Peshawar"
+    ]
+   },
+   {
+    "q": "وہ طویل نظم جس میں قصہ کہانی یا فلسفے کی کوئی لمبی چوڑی بات بیان کی گئی ہو، کیا کہلاتی ہے؟",
+    "options": [
+     "قصیدہ",
+     "مثنوی",
+     "مرثیہ",
+     "منقبت"
+    ],
+    "answer": 1,
+    "note": [
+     "ہر شعر کا اپنا قافیہ، اس لیے جتنی لمبی چاہو۔"
+    ],
+    "from": [
+     "PST test 2022, Hazara",
+     "CT test 2022, D.I.Khan",
+     "TT test 2025, Malakand"
+    ]
+   },
+   {
+    "q": "وہ مرکب جس سے سننے والا پورا مطلب لے، کیا کہلاتا ہے؟",
+    "options": [
+     "مرکبِ عطفی",
+     "مرکبِ ناقص",
+     "مرکبِ تام",
+     "مرکبِ توصیفی"
+    ],
+    "answer": 2,
+    "note": [
+     "تام یعنی پورا۔"
+    ],
+    "from": [
+     "PST test 2022, Mardan",
+     "TT test 2025, South"
+    ]
+   },
+   {
+    "q": "What is the name of the pamphlet in which the word \"Pakistan\" was proposed for the first time?",
+    "options": [
+     "Divide and Rule",
+     "Muslim Demand",
+     "Future of Muslims",
+     "Now or Never"
+    ],
+    "answer": 3,
+    "note": [
+     "ابھی یا کبھی نہیں۔ چودھری رحمت علی، کیمبرج۔",
+     "28 January 1933"
+    ],
+    "from": [
+     "PST test 2025, Hazara",
+     "CT test 2025, Bannu",
+     "CT test 2021, merged districts"
+    ]
+   },
+   {
+    "q": "عام الحزن کے بعد حضور ﷺ تبلیغِ دین کے لیے کہاں تشریف لے گئے؟",
+    "options": [
+     "طائف",
+     "مدینہ",
+     "یمن",
+     "حبشہ"
+    ],
+    "answer": 0,
+    "note": [
+     "غم کا سال: حضرت خدیجہ رضی اللہ عنہا اور ابو طالب کی وفات۔ طائف والوں نے پتھر مارے، آپ نے ہدایت کی دعا کی۔"
+    ],
+    "from": [
+     "CT test 2025, Peshawar",
+     "PET test 2025, computer",
+     "TT test 2025, Buner"
+    ]
+   },
+   {
+    "q": "In the affective domain, the lowest level is ___.",
+    "options": [
+     "receiving",
+     "valuing",
+     "organization",
+     "characterization"
+    ],
+    "answer": 0,
+    "note": [
+     "پہلے بچہ توجہ دیتا ہے، پھر جواب، پھر قدر کرتا ہے۔",
+     "receive → respond → value → organize → character"
+    ],
+    "from": [
+     "CT test 2025, Peshawar",
+     "CT test 2025, computer, June"
+    ]
+   }
+  ]
+ }
+}

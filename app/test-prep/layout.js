@@ -1,6 +1,6 @@
 const SITE_URL = "https://www.hmtfinancialservices.com";
 
-const title = "HMT Test Preparation | ETEA Teaching Test App for PST, CT, TT, AT, PET, DM (APK Download)";
+const title = "ETEA Test Preparation App: PST, CT, TT, AT, PET, DM | HMT";
 const description =
   "Android app for KP teaching tests: PST, CT, TT, AT, Qari, PET, DM, CT-IT and SST. Questions from 63 past papers, Urdu explanations, lessons from zero and maths step by step. Works offline. 2 days free, then Rs 1,500.";
 

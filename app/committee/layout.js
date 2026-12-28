@@ -1,6 +1,8 @@
+import AppInfo from "../components/AppInfo";
+
 const SITE_URL = "https://www.hmtfinancialservices.com";
 
-const title = "HMT Committee | Free Committee (BC) App in Urdu, Draw and Instalments (APK Download)";
+const title = "Committee App in Urdu (BC, Kameti) with Draw, Free | HMT Committee";
 const description =
   "Download HMT Committee free: run your committee (BC, kameti) in Urdu on your Android phone. Track instalments, draw a name, record payouts and send WhatsApp receipts, offline.";
 
@@ -23,5 +25,10 @@ export const metadata = {
 };
 
 export default function CommitteeLayout({ children }) {
-  return children;
+  return (
+    <>
+      {children}
+      <AppInfo slug="committee" />
+    </>
+  );
 }

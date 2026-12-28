@@ -1,6 +1,8 @@
+import AppInfo from "../components/AppInfo";
+
 const SITE_URL = "https://www.hmtfinancialservices.com";
 
-const title = "HMT Darzi | Free Tailor Shop App in Urdu, Naap, Orders and Dates (APK Download)";
+const title = "Tailor Shop App in Urdu, Naap and Orders, Free | HMT Darzi";
 const description =
   "Download HMT Darzi free: run a tailor shop in Urdu on your Android phone. Save measurements, plan delivery dates, track workers and send WhatsApp slips, offline.";
 
@@ -23,5 +25,10 @@ export const metadata = {
 };
 
 export default function DarziLayout({ children }) {
-  return children;
+  return (
+    <>
+      {children}
+      <AppInfo slug="darzi" />
+    </>
+  );
 }

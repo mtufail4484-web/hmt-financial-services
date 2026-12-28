@@ -54,14 +54,14 @@ export const metadata = {
     images: [
       {
         url: "/hmt-logo-new.png",
-        width: 1200,
-        height: 630,
+        width: 512,
+        height: 512,
         alt: "HMT Financial Services & Success Academy - Muhammad Tufail",
       },
     ],
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: "HMT Financial Services & HMT Success Academy | Muhammad Tufail",
     description:
       "HMT Financial Services & Success Academy by Muhammad Tufail. Bookkeeping, ERP, Excel automation, ETEA KPPSC FPSC mock tests & free computer education.",

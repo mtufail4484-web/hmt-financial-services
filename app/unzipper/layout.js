@@ -1,6 +1,8 @@
+import AppInfo from "../components/AppInfo";
+
 const SITE_URL = "https://www.hmtfinancialservices.com";
 
-const title = "HMT Unzipper | Free ZIP File Opener App for Android (APK Download)";
+const title = "ZIP File Opener App for Android, Free | HMT Unzipper";
 const description =
   "Download HMT Unzipper free: open ZIP files on your Android phone, see what is inside, extract only the files you need and open password ZIPs. In Urdu and English, no ads, works offline.";
 
@@ -23,5 +25,10 @@ export const metadata = {
 };
 
 export default function UnzipperLayout({ children }) {
-  return children;
+  return (
+    <>
+      {children}
+      <AppInfo slug="unzipper" />
+    </>
+  );
 }

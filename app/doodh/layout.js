@@ -1,6 +1,8 @@
+import AppInfo from "../components/AppInfo";
+
 const SITE_URL = "https://www.hmtfinancialservices.com";
 
-const title = "HMT Doodh | Free Milk Shop App in Urdu, Delivery, Bills and Stock (APK Download)";
+const title = "Milk Shop App in Urdu, Doodh ka Hisab, Free | HMT Doodh";
 const description =
   "Download HMT Doodh free: run a milk shop in Urdu on your Android phone. Counter sales, home delivery, monthly WhatsApp bills, suppliers, and dahi, barfi, ghee and makhan stock, offline.";
 
@@ -23,5 +25,10 @@ export const metadata = {
 };
 
 export default function DoodhLayout({ children }) {
-  return children;
+  return (
+    <>
+      {children}
+      <AppInfo slug="doodh" />
+    </>
+  );
 }

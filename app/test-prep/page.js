@@ -1,3 +1,7 @@
+import Link from "next/link";
+import AppInfo from "../components/AppInfo";
+import { pageFor } from "../../lib/testPrepPages";
+
 const APK = "/test-prep/HMT-Test-Preparation.apk";
 const VERSION = "2.9";
 const SIZE = "1.4 MB";
@@ -90,6 +94,7 @@ function Phone({ name, alt, eager }) {
 
 export default function TestPrepPage() {
   return (
+    <>
     <div dir="rtl" lang="ur" className="bg-[#eef3ef] text-right text-[#14251f]">
       <section className="border-b-[14px] border-[#c98d4e] bg-[#17463b] text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-12 md:grid-cols-[1.2fr_0.8fr] md:py-16">
@@ -115,14 +120,17 @@ export default function TestPrepPage() {
 
       <section className="mx-auto max-w-6xl px-5 py-14">
         <h2 className="text-3xl font-bold leading-[2.2]" style={ur}>آپ کی پوسٹ کون سی ہے؟</h2>
+        <p className="mt-2 text-lg leading-[2.4] text-[#3f544a]" style={ur}>پوسٹ پر دبائیں، نصاب اور حل شدہ سوالوں کے نمونے مفت دیکھیں۔</p>
         <ul className="mt-6 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
           {posts.map(([code, name, n]) => (
-            <li key={code} className="flex items-center justify-between gap-4 border-b border-[#cddad2] py-3">
+            <li key={code} className="border-b border-[#cddad2]">
+              <Link href={`/test-prep/${pageFor(code).slug}`} className="group flex items-center justify-between gap-4 py-3">
               <span dir="ltr" className="text-left">
-                <span className="block text-xl font-bold">{code}</span>
+                <span className="block text-xl font-bold group-hover:underline">{code}</span>
                 <span className="block text-sm text-[#4b6056]">{name}</span>
               </span>
               <span className={`flex-none leading-[2.2] ${n ? "" : "text-[#4b6056]"}`} style={ur}>{n ? <><b className="ml-2 font-sans text-xl">{n}</b>پیپر</> : "اصل پیپر نہیں"}</span>
+              </Link>
             </li>
           ))}
         </ul>
@@ -199,5 +207,7 @@ export default function TestPrepPage() {
         </div>
       </section>
     </div>
+    <AppInfo slug="test-prep" />
+    </>
   );
 }

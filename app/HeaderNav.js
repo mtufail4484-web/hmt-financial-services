@@ -7,6 +7,7 @@ import AiTutorWidget from "./components/AiTutorWidget";
 
 const navLinks = [
   { href: "/free-services", label: "🎁 Free Hub" },
+  { href: "/apps", label: "📱 All HMT Apps" },
   { href: "/madrasa-manager", label: "🏫 School & Madrasa Software" },
   { href: "/urdu-writer", label: "✍️ Urdu Writer App" },
   { href: "/pos", label: "🧾 Shop POS App" },

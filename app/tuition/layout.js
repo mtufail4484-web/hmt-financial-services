@@ -1,6 +1,8 @@
+import AppInfo from "../components/AppInfo";
+
 const SITE_URL = "https://www.hmtfinancialservices.com";
 
-const title = "HMT Tuition | Free Academy and Tuition Centre App in Urdu, Fees and Attendance (APK Download)";
+const title = "Tuition and Academy App in Urdu, Fees and Attendance, Free | HMT Tuition";
 const description =
   "HMT Tuition runs your tuition centre or academy from your Android phone in Urdu: monthly fees and arrears, attendance, test marks, and WhatsApp receipts and reports to parents. Offline and free.";
 
@@ -23,5 +25,10 @@ export const metadata = {
 };
 
 export default function TuitionLayout({ children }) {
-  return children;
+  return (
+    <>
+      {children}
+      <AppInfo slug="tuition" />
+    </>
+  );
 }

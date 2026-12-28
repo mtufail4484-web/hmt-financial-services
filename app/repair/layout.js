@@ -1,6 +1,8 @@
+import AppInfo from "../components/AppInfo";
+
 const SITE_URL = "https://www.hmtfinancialservices.com";
 
-const title = "HMT Repair | Free Mobile and Electronics Repair Shop App in Urdu (APK Download)";
+const title = "Mobile Repair Shop App in Urdu, Job Slips, Free | HMT Repair";
 const description =
   "Download HMT Repair free: run a repair shop in Urdu on your Android phone. Job slips, price approval on WhatsApp, spare parts stock, warranty dates and technician share, offline.";
 
@@ -23,5 +25,10 @@ export const metadata = {
 };
 
 export default function RepairLayout({ children }) {
-  return children;
+  return (
+    <>
+      {children}
+      <AppInfo slug="repair" />
+    </>
+  );
 }

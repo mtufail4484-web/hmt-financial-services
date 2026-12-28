@@ -1,6 +1,8 @@
+import AppInfo from "../components/AppInfo";
+
 const SITE_URL = "https://www.hmtfinancialservices.com";
 
-const title = "HMT POS | Free Shop Billing, Stock and Udhaar App in Urdu (APK Download)";
+const title = "Free POS App for Shops in Urdu, Billing and Udhaar Khata | HMT POS";
 const description =
   "Download HMT POS free: make bills, scan barcodes, track stock, write udhaar and see daily profit on your Android phone. For kiryana, clothes, mobile and medical shops, in Urdu and English, offline.";
 
@@ -23,5 +25,10 @@ export const metadata = {
 };
 
 export default function PosLayout({ children }) {
-  return children;
+  return (
+    <>
+      {children}
+      <AppInfo slug="pos" />
+    </>
+  );
 }
