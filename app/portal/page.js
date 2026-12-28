@@ -43,6 +43,7 @@ import {
   getDoc,
   getDocs,
   onSnapshot,
+  orderBy,
   query,
   runTransaction,
   setDoc,
@@ -54,6 +55,9 @@ import {
 } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import { applyAdminReview, getAdminReview } from "../../lib/adminReview";
+import { getLectureQuiz } from "../../lib/lectureQuizzes";
+import CertificateModal from "./CertificateModal";
+import LectureQuiz, { QUIZ_PASS_RATIO } from "./LectureQuiz";
 import PortalWelcome from "./PortalWelcome";
 
 const HMT_LOGO = "/hmt-logo-new.png?v=30";
@@ -61,6 +65,7 @@ const WATCH_REQUIRED_RATIO = 0.6;
 const ADMIN_EMAIL = "m.tufailkhan12335@gmail.com";
 const ADMIN_UID = "fSJ0jUBCONXGJA7H41ChRq2ERLs1";
 const BRAND_SITE = "www.hmtfinancialservices.com";
+// true: a student whose certificate the admin has issued can open and download it.
 const CERTIFICATES_RELEASED = false;
 const FACEBOOK_PAGE_URL = "https://www.facebook.com/HMTSuccessAcademy";
 const WHATSAPP_CONTACT_NUMBER = "923422981356";
@@ -296,6 +301,8 @@ export default function PortalPage() {
   const [adminSubTab, setAdminSubTab] = useState("students");
   const [studentTab, setStudentTab] = useState("learn");
   const [lectureFilter, setLectureFilter] = useState("all");
+  const [showAllLectures, setShowAllLectures] = useState(false); // phones start with a short list
+  const lecturePickedRef = useRef(false); // the student chose or started a lecture
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -628,8 +635,15 @@ export default function PortalPage() {
     : lectureFilter === "todo"
     ? incompleteCourseVideos
     : courseVideos;
+  const activeLectureIndex = courseVideos.findIndex((video) => video.id === activeVideo.id);
+  const nextLecture = courseVideos[activeLectureIndex + 1];
+  const lectureQuiz = getLectureQuiz(activeVideo.videoId);
+  // The short list on a phone starts at the open lecture
+  const shortListStart = Math.max(0, Math.min(visibleCourseVideos.findIndex((video) => video.id === activeVideo.id), visibleCourseVideos.length - 4));
   const isCourseFullyCompleted = completedCount >= courseVideos.length;
-  const canClaimCertificate = isCourseFullyCompleted && CERTIFICATES_RELEASED;
+  const hasCertificate = user?.certificateIssued === true;
+  const canOpenCertificate = hasCertificate && CERTIFICATES_RELEASED;
+  const certificateRecordId = user?.certificateId || `HMT-CERT-${user?.rollNo}`;
   const isValidSubmissionUrl = (value) => typeof value === "string" && /^https?:\/\//i.test(value.trim());
 
   const activeUserRole = getEffectiveRole(user);
@@ -1131,67 +1145,10 @@ export default function PortalPage() {
     }
   };
 
-  const handleResetMaster2Fa = async () => {
-    const targetUid = pendingUserSession?.uid || user?.uid || auth.currentUser?.uid || OWNER_UID;
-    const isMaster = (pendingUserSession?.email || user?.email || auth.currentUser?.email)?.toLowerCase() === ADMIN_EMAIL.toLowerCase() || targetUid === OWNER_UID;
-
-    if (!isMaster) {
-      alert("Only the Master Academy Owner can perform a 2FA master reset.");
-      return;
-    }
-
-    if (!window.confirm("As Master Owner, do you want to reset 2FA security on your master account and log in directly?")) {
-      return;
-    }
-
-    try {
-      const studentRef = doc(db, "students", targetUid);
-      await setDoc(studentRef, {
-        twoFactorEnabled: false,
-        twoFactorSecret: deleteField(),
-        backupCodes: deleteField(),
-      }, { merge: true }).catch((err) => {
-        console.warn("Could not remove 2FA from Firestore:", err);
-      });
-
-      if (typeof window !== "undefined") {
-        localStorage.removeItem(`hmt-2fa-${targetUid}`);
-        localStorage.removeItem(`hmt-2fa-${ADMIN_EMAIL.toLowerCase()}`);
-        if (auth.currentUser?.email) {
-          localStorage.removeItem(`hmt-2fa-${auth.currentUser.email.toLowerCase()}`);
-        }
-      }
-
-      const sessionToLogin = pendingUserSession ? {
-        ...pendingUserSession,
-        twoFactorEnabled: false,
-        twoFactorSecret: null,
-        backupCodes: [],
-      } : buildAdminUser(auth.currentUser || { uid: targetUid, email: ADMIN_EMAIL });
-
-      setUser(sessionToLogin);
-      setPendingUserSession(null);
-      setTwoFactorRequired(false);
-      setTwoFactorInput("");
-      setTwoFactorVerified(true);
-      setActiveTab("admin");
-      setAuthChecking(false);
-      alert("🔓 2FA has been reset for your Master Owner account! You are now logged in as Master Admin.");
-    } catch (err) {
-      alert("Could not reset 2FA: " + err.message);
-    }
-  };
-
   const handleVerify2FaLogin = async () => {
     const cleanInput = String(twoFactorInput || "").trim();
     if (!cleanInput) {
       alert("Please enter your 6-digit Google Authenticator code or an Emergency Backup Recovery Code.");
-      return;
-    }
-
-    const isMaster = (pendingUserSession?.email || user?.email || auth.currentUser?.email)?.toLowerCase() === ADMIN_EMAIL.toLowerCase() || pendingUserSession?.uid === OWNER_UID;
-    if (isMaster && ["RESET", "RESET2FA", "HMT2FA", "ADMIN"].includes(cleanInput.toUpperCase())) {
-      await handleResetMaster2Fa();
       return;
     }
 
@@ -1255,13 +1212,6 @@ export default function PortalPage() {
       setAuthChecking(false);
       alert(`⚠️ Emergency Recovery Code Accepted!\n\nCode verified and consumed. You have ${backupResult.remainingCodes.length} remaining backup codes left.`);
       return;
-    }
-
-    if (isMaster) {
-      if (typeof window !== "undefined" && window.confirm("⚠️ Google Authenticator Code Mismatch or Clock Skew!\n\nAs Master Owner, would you like to sign in directly and reset your 2FA security key now?")) {
-        await handleResetMaster2Fa();
-        return;
-      }
     }
 
     alert("❌ Invalid Verification Code!\n\nPlease enter the correct 6-digit code from Google Authenticator or an unused Emergency Backup Code (e.g. HMT-XXXX-XXXX).");
@@ -1903,7 +1853,7 @@ export default function PortalPage() {
         ["ISSUED DATE", formatCardDate(user?.createdAt)],
         ["COURSE PROGRESS", `${progressPercent}%`],
         ["CLASSES COMPLETED", String(completedCount).padStart(2, "0")],
-        ["CERTIFICATE STATUS", canClaimCertificate ? "Released" : "Locked"],
+        ["CERTIFICATE STATUS", hasCertificate ? "Issued" : "Not yet"],
       ];
       stats.forEach(([label, value], index) => {
         const x = 330 + index * 215;
@@ -2368,6 +2318,9 @@ export default function PortalPage() {
               }
             }
 
+            // The saved record decides. This browser's copy is only for when the record says nothing,
+            // so 2FA turned off in the Firebase console is really off here too.
+            if (typeof data?.twoFactorEnabled === "boolean") local2Fa = null;
             const activeSecret = data?.twoFactorSecret || local2Fa?.twoFactorSecret;
             const activeBackupCodes = data?.backupCodes || local2Fa?.backupCodes || [];
             const has2FaActive = (data?.twoFactorEnabled === true || local2Fa?.twoFactorEnabled === true) && Boolean(activeSecret);
@@ -2617,6 +2570,14 @@ export default function PortalPage() {
       setAllAnnouncements(announcements);
     });
 
+    const mockTestUnsub = isAdmin
+      ? onSnapshot(
+          query(collection(db, "mock_test_students"), orderBy("createdAt", "desc")),
+          (snapshot) => setMockTestCandidates(snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))),
+          (err) => console.warn("Could not load mock test candidates.", err)
+        )
+      : () => {};
+
     const aiInterestUnsub =
       user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()
         ? onSnapshot(
@@ -2645,9 +2606,10 @@ export default function PortalPage() {
     return () => {
       qUnsub();
       announcementUnsub();
+      mockTestUnsub();
       aiInterestUnsub();
     };
-  }, [user?.email, user?.uid]);
+  }, [user?.email, user?.uid, isAdmin]);
 
   useEffect(() => {
     const handleBeforeInstallPrompt = (event) => {
@@ -2856,6 +2818,20 @@ export default function PortalPage() {
     };
   }, [courseCatalog, makeCourseLectureId, mergePlaylistLectures, normalizeLectures, selectedCourseId]);
 
+  // Open the first lecture the student has not finished. The list can load twice
+  // (saved copy, then YouTube), so this runs again until they choose or play one.
+  useEffect(() => {
+    if (!user?.uid || isAdmin || lecturePickedRef.current) return;
+    const next = courseVideos.find((video) => !isLectureCompleted(lectureProgress, completedVideos, video)) || courseVideos[0];
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (next) setActiveVideo(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [courseVideos, user?.uid, isAdmin]);
+
+  useEffect(() => {
+    if (isPlaying) lecturePickedRef.current = true;
+  }, [isPlaying]);
+
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedFile(null);
@@ -2936,21 +2912,13 @@ export default function PortalPage() {
       const player = youtubePlayerRef.current;
       const playerState = player?.getPlayerState?.();
       const playerTime = Math.floor(player?.getCurrentTime?.() || 0);
-      const playerIsPlaying =
-        playerState === window.YT?.PlayerState?.PLAYING ||
-        isPlaying ||
-        (playerTime > 0 && playerTime >= lastPlayerTimeRef.current);
+      // Without the YouTube player, or while it is paused, no time is counted
+      const playerIsPlaying = isPlaying || (window.YT?.PlayerState && playerState === window.YT.PlayerState.PLAYING);
+      if (!playerIsPlaying) return;
 
-      const elapsedSeconds =
-        playerTime > lastPlayerTimeRef.current
-          ? Math.min(3, playerTime - lastPlayerTimeRef.current)
-          : playerIsPlaying
-          ? 1
-          : 0;
-
-      if (playerTime > 0) {
-        lastPlayerTimeRef.current = playerTime;
-      }
+      // At most 3 seconds at a time, so jumping forward does not count as watching
+      const elapsedSeconds = Math.min(3, playerTime - lastPlayerTimeRef.current);
+      lastPlayerTimeRef.current = playerTime;
 
       if (elapsedSeconds <= 0) return;
 
@@ -3044,6 +3012,13 @@ export default function PortalPage() {
       window.removeEventListener("beforeunload", flushWatchProgress);
     };
   }, []);
+
+  const openLecture = (video) => {
+    lecturePickedRef.current = true;
+    setActiveVideo(video);
+    // On a phone the list is far below the video
+    if (window.innerWidth < 1024) document.getElementById("current-lecture")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   const openYouTube = () => {
     window.open(`https://www.youtube.com/watch?v=${activeVideo.videoId}`, "_blank");
@@ -4086,26 +4061,35 @@ export default function PortalPage() {
     }
   };
 
-  const handleAnnouncementResponse = async (announcementId) => {
-    const responseText = (announcementResponseTexts[announcementId] || "").trim();
+  // A reply goes to the forum as a question, so only this student and the academy
+  // see it, and the academy can answer it there.
+  const handleAnnouncementResponse = async (announcement) => {
+    const responseText = (announcementResponseTexts[announcement.id] || "").trim();
     if (!responseText) return;
 
     try {
-      // Sanitize response text to prevent XSS attacks
-      const sanitizedResponse = sanitizeInput(responseText);
-
-      await updateDoc(doc(db, "announcements", announcementId), {
-        responses: arrayUnion({
-          studentId: user.uid,
-          studentName: user.name || "Student",
-          studentRollNo: user.rollNo || "",
-          text: sanitizedResponse,
-          createdAt: new Date().toISOString(),
-        }),
+      await addDoc(collection(db, "questions"), {
+        studentId: user.uid,
+        studentName: user.name || "Student",
+        studentRollNo: user.rollNo || "",
+        lectureTitle: `Reply to: ${announcement.title || "Announcement"}`,
+        announcementId: announcement.id,
+        question: sanitizeInput(responseText),
+        reply: "",
+        createdAt: new Date().toISOString(),
       });
-      setAnnouncementResponseTexts((prev) => ({ ...prev, [announcementId]: "" }));
+      setAnnouncementResponseTexts((prev) => ({ ...prev, [announcement.id]: "" }));
     } catch (err) {
       alert("Could not post response: " + err.message);
+    }
+  };
+
+  const handleQuizFinished = async (score, total) => {
+    const best = Math.max(score, currentProgress.quizScore || 0);
+    try {
+      await saveLectureProgress(activeVideo.id, { quizScore: best, quizTotal: total, quizTakenAt: new Date().toISOString() });
+    } catch (err) {
+      console.warn("Could not save the quiz result:", err);
     }
   };
 
@@ -4644,7 +4628,9 @@ export default function PortalPage() {
     const rejected = reviewed.filter((progress) => progress.homeworkRejected).length;
     const confirmed = reviewed.filter((progress) => progress.lectureConfirmed).length;
 
-    return { completed, submitted, pendingReview, approved, rejected, confirmed };
+    const quizzesPassed = reviewed.filter((progress) => progress.quizTotal && progress.quizScore / progress.quizTotal >= QUIZ_PASS_RATIO).length;
+
+    return { completed, submitted, pendingReview, approved, rejected, confirmed, quizzesPassed };
   };
 
   const adminStats = allStudents.reduce(
@@ -4736,10 +4722,15 @@ export default function PortalPage() {
       title: "Ready to finalize",
       text: "You watched the required 60%. You can now mark this lecture as completed.",
     },
-    !canClaimCertificate && !CERTIFICATES_RELEASED && isCourseFullyCompleted && {
+    hasCertificate && {
+      tone: "green",
+      title: "Your certificate is issued",
+      text: `Anyone can check it online with the number ${certificateRecordId}.`,
+    },
+    isCourseFullyCompleted && !hasCertificate && {
       tone: "amber",
-      title: "Certificate waiting for release",
-      text: "Your course is complete. Certificate release is controlled by academy admin.",
+      title: "All lectures done",
+      text: "The academy will check your work and issue your certificate.",
     },
   ].filter(Boolean);
 
@@ -4919,17 +4910,17 @@ export default function PortalPage() {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(portalStructuredData) }}
         />
-        <div className="bg-gradient-to-r from-slate-950 via-blue-950 to-indigo-950 text-white px-4 py-5 shadow-xl shadow-blue-950/20">
-          <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <img src={HMT_LOGO} alt="HMT" className="w-12 h-12 md:w-16 md:h-16 object-contain" />
-              <div>
-                <h1 className="text-lg md:text-2xl font-black">HMT Success Academy</h1>
+        <div className={`bg-gradient-to-r from-slate-950 via-blue-950 to-indigo-950 text-white px-4 shadow-xl shadow-blue-950/20 ${isAdmin ? "py-5" : "py-3 md:py-5"}`}>
+          <div className={`max-w-7xl mx-auto flex gap-3 md:flex-row md:items-center md:justify-between md:gap-4 ${isAdmin ? "flex-col" : "items-center justify-between"}`}>
+            <div className="flex min-w-0 items-center gap-3">
+              <img src={HMT_LOGO} alt="HMT" className={`object-contain md:w-16 md:h-16 ${isAdmin ? "w-12 h-12" : "hidden sm:block w-12 h-12"}`} />
+              <div className="min-w-0">
+                <h1 className="text-base md:text-2xl font-black leading-tight">HMT Success Academy</h1>
                 <p className="text-xs text-blue-100">{isAdmin ? "Professional Student Learning Portal" : `Welcome back, ${user.name || "Student"}`}</p>
               </div>
             </div>
 
-            <div className="portal-action-grid">
+            <div className={isAdmin ? "portal-action-grid" : "flex shrink-0 gap-2"}>
               {isAdmin && (
                 <button
                   type="button"
@@ -4981,7 +4972,7 @@ export default function PortalPage() {
         </div>
 
         {activeTab !== "admin" && (
-          <div className="sticky top-0 z-30 border-b border-white/70 bg-white/90 px-3 py-2 backdrop-blur">
+          <div className="sticky top-0 z-30 border-b border-white/70 bg-white/90 px-3 py-2 backdrop-blur lg:hidden">
             <div className="grid grid-cols-4 gap-1 rounded-2xl bg-slate-100 p-1">
               {[
                 ["learn", "Learn"],
@@ -5005,25 +4996,14 @@ export default function PortalPage() {
         )}
 
         {activeTab !== "admin" && (
-          <section className="mx-auto max-w-7xl px-3 pt-4 md:px-6 md:pt-6">
-            <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#0b1f3a] via-[#123c66] to-[#176b70] px-5 py-5 text-white shadow-xl shadow-cyan-950/10 md:px-7 md:py-6">
-              <div className="absolute -right-12 -top-20 h-48 w-48 rounded-full border-[22px] border-amber-300/15" />
-              <div className="relative flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.22em] text-cyan-200">Your learning space</p>
-                  <h2 className="mt-1 text-2xl font-black tracking-tight md:text-3xl">Keep your momentum, {user.name?.split(" ")[0] || "student"}.</h2>
-                  <p className="mt-1 max-w-xl text-xs font-semibold leading-relaxed text-slate-200 md:text-sm">Continue your current lecture, complete the watch requirement, and build your course progress one lesson at a time.</p>
-                </div>
-                <div className="grid grid-cols-2 gap-2 sm:flex">
-                  <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3">
-                    <p className="text-[10px] font-black uppercase text-cyan-200">Progress</p>
-                    <p className="mt-1 text-xl font-black text-amber-300">{progressPercent}%</p>
-                  </div>
-                  <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3">
-                    <p className="text-[10px] font-black uppercase text-cyan-200">Lessons done</p>
-                    <p className="mt-1 text-xl font-black text-white">{completedCount}/{courseVideos.length}</p>
-                  </div>
-                </div>
+          <section className="mx-auto max-w-7xl px-3 pt-3 md:px-6 md:pt-6">
+            <div className="rounded-3xl bg-gradient-to-br from-[#0b1f3a] via-[#123c66] to-[#176b70] px-4 py-3 text-white shadow-lg shadow-cyan-950/10 md:px-7 md:py-5">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="min-w-0 truncate text-base font-black tracking-tight md:text-2xl">Assalam o Alaikum, {user.name?.split(" ")[0] || "student"}</h2>
+                <p className="shrink-0 text-xs font-black text-amber-300 md:text-base">{completedCount} of {courseVideos.length} lectures done</p>
+              </div>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20" role="progressbar" aria-label="Course progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent}>
+                <div className="h-full rounded-full bg-amber-300" style={{ width: `${progressPercent}%` }} />
               </div>
             </div>
           </section>
@@ -5055,10 +5035,12 @@ export default function PortalPage() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-slate-900 p-3 text-white">
-                  <p className="text-[10px] uppercase font-bold text-slate-300">Total Students</p>
-                  <p className="text-lg md:text-xl font-black">{totalStudents}</p>
-                </div>
+                {isAdmin && (
+                  <div className="rounded-2xl bg-slate-900 p-3 text-white">
+                    <p className="text-[10px] uppercase font-bold text-slate-300">Total Students</p>
+                    <p className="text-lg md:text-xl font-black">{totalStudents}</p>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -5170,18 +5152,20 @@ export default function PortalPage() {
                 Student ID Card
               </button>
 
-              <button
-                type="button"
-                onClick={() => canClaimCertificate && setShowCertModal(true)}
-                disabled={!canClaimCertificate}
-                className={`w-full rounded-2xl py-2.5 text-xs font-bold transition ${
-                  canClaimCertificate
-                    ? "bg-amber-600 hover:bg-amber-700 text-white"
-                    : "bg-gray-100 text-gray-400 cursor-not-allowed"
-                }`}
-              >
-                {canClaimCertificate ? "Claim Certificate" : "Certificate Locked"}
-              </button>
+              {canOpenCertificate && (
+                <button type="button" onClick={() => setShowCertModal(true)} className="w-full rounded-2xl bg-amber-600 hover:bg-amber-700 py-2.5 text-xs font-bold text-white transition">
+                  My Certificate
+                </button>
+              )}
+              {hasCertificate ? (
+                <a href={`/verify/${encodeURIComponent(certificateRecordId)}`} target="_blank" rel="noreferrer" className="block w-full rounded-2xl border border-amber-300 bg-amber-50 py-2.5 text-center text-xs font-bold text-amber-900 transition hover:bg-amber-100">
+                  Check My Certificate Online
+                </a>
+              ) : (
+                <p className="w-full rounded-2xl bg-gray-100 px-3 py-2.5 text-center text-xs font-bold text-gray-600">
+                  Certificate: finish all {courseVideos.length} lectures ({completedCount} done)
+                </p>
+              )}
 
               <button
                 type="button"
@@ -5731,13 +5715,13 @@ export default function PortalPage() {
                                     <span className="block w-36 text-center text-[10px] font-semibold text-slate-500">
                                       Computer course certificates are managed separately.
                                     </span>
-                                  ) : studentStats.completed >= courseVideos.length ? (
+                                  ) : s.certificateIssued || studentStats.completed >= courseVideos.length ? (
                                     <div className="flex flex-col gap-1.5 w-40 text-center">
                                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded border uppercase tracking-wider ${s.certificateIssued ? "text-green-700 bg-green-50 border-green-200" : "text-slate-600 bg-slate-50 border-slate-200"}`}>
                                         {s.certificateIssued ? "Issued & Verifiable" : "Course Complete"}
                                       </span>
                                       <span className="text-[9px] font-semibold text-slate-600">
-                                        Confirmed by you: {studentStats.confirmed}/{courseVideos.length} lectures, {studentStats.approved} homework
+                                        Confirmed by you: {studentStats.confirmed}/{courseVideos.length} lectures, {studentStats.approved} homework. Quizzes passed: {studentStats.quizzesPassed}
                                       </span>
                                       {s.certificateIssued ? (
                                         <>
@@ -5766,6 +5750,15 @@ export default function PortalPage() {
                                           Mark Issued &amp; Verify
                                         </button>
                                         </>
+                                      )}
+                                      {s.certificateIssued && (
+                                        <button
+                                          type="button"
+                                          onClick={() => setSelectedAdminCertStudent(s)}
+                                          className="bg-amber-500 hover:bg-amber-600 text-slate-950 px-2 py-1.5 rounded text-[10px] font-black"
+                                        >
+                                          Open Certificate
+                                        </button>
                                       )}
                                       {s.certificateIssued && (
                                         <button
@@ -7057,40 +7050,36 @@ export default function PortalPage() {
             <>
               <main className="lg:col-span-2 space-y-4">
                 <div className={`space-y-4 ${studentTab === "learn" ? "block" : "hidden lg:block"}`}>
-                <section className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <label htmlFor="student-course-selector" className="block text-[10px] font-black uppercase tracking-wide text-blue-700">My Course</label>
-                    <p className="mt-1 text-xs font-semibold text-slate-500">Progress is saved separately for each course.</p>
-                  </div>
-                  <div className="flex items-center gap-3">
+                {courseCatalog.length > 1 && (
+                <section className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
+                  <label htmlFor="student-course-selector" className="shrink-0 text-xs font-black text-blue-700">My course</label>
+                  <div className="min-w-0 flex-1">
                     <select
                       id="student-course-selector"
                       value={selectedCourseId}
                       onChange={(event) => {
                         const nextCourseId = event.target.value;
+                        lecturePickedRef.current = false;
                         setSelectedCourseId(nextCourseId);
                         setLectureFilter("all");
                         setSelectedFile(null);
                         loadCourseVideosForSelection(nextCourseId);
                       }}
-                      className="input min-w-52 bg-white text-sm font-bold"
+                      className="input bg-white text-sm font-bold"
                     >
                       {courseCatalog.map((course) => (
                         <option key={course.id} value={course.id}>{course.name}</option>
                       ))}
                     </select>
-                    <span className="whitespace-nowrap rounded-full bg-blue-50 px-3 py-1.5 text-[10px] font-black text-blue-800">
-                      {completedCount}/{courseVideos.length} complete
-                    </span>
                   </div>
                 </section>
-                <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-md shadow-slate-200/60">
-                  <div className="border-b border-blue-100 bg-gradient-to-r from-blue-50 via-white to-amber-50 p-4 md:p-6">
-                    <span className="inline-flex rounded-full border border-blue-200 bg-white px-3 py-1 text-[10px] font-black uppercase tracking-wide text-blue-700 shadow-sm">
-                      Current lesson | 60% required
-                    </span>
-                    <h2 className="mt-3 text-lg font-black leading-tight text-slate-950 md:text-2xl">{activeVideo.title}</h2>
-                    <p className="mt-1 text-xs font-semibold text-slate-500">Watch the lesson, then complete the quick check below to unlock completion.</p>
+                )}
+                <div id="current-lecture" className="scroll-mt-16 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-md shadow-slate-200/60">
+                  <div className="border-b border-blue-100 bg-gradient-to-r from-blue-50 via-white to-amber-50 px-4 py-3 md:p-6">
+                    <p className="text-[11px] font-black uppercase tracking-wide text-blue-700">
+                      Lecture {activeLectureIndex + 1} of {courseVideos.length}{isLectureDone ? " · Completed" : ""}
+                    </p>
+                    <h2 className="mt-0.5 text-base font-black leading-tight text-slate-950 md:text-2xl">{activeVideo.title}</h2>
                     {activeVideo.practiceFileURL && (
                       <div className="mt-3 rounded-2xl border border-orange-200 bg-orange-50 p-3 text-orange-900">
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -7123,32 +7112,54 @@ export default function PortalPage() {
                     />
                   </div>
 
-                  <div className="portal-lecture-actions p-4">
-                    <button type="button" onClick={openYouTube} className="bg-red-600 hover:bg-red-700 text-white rounded-2xl py-2.5 text-xs font-black transition">
-                      ▶ Open YouTube
-                    </button>
-
-
-                    <button type="button" onClick={() => window.open(activeVideo.playlistUrl || YOUTUBE_PLAYLIST_URL, "_blank")} className="bg-slate-900 hover:bg-black text-white rounded-2xl py-2.5 text-xs font-black transition">
-                      Full Playlist
-                    </button>
-                    <button type="button" onClick={() => setShowQuestionModal(true)} className="bg-blue-600 hover:bg-blue-700 text-white rounded-2xl py-2.5 text-xs font-black transition">
-                      Ask Question 🗣️
-                    </button>
-
-                    <button type="button" onClick={openFacebook} className="bg-blue-800 hover:bg-blue-900 text-white rounded-2xl py-2.5 text-xs font-black transition">
-                      Join Facebook Page
-                    </button>
-
-                    <button type="button" onClick={openWhatsAppContact} className="bg-green-600 hover:bg-green-700 text-white rounded-2xl py-2.5 text-xs font-black transition">
-                      Contact Admin
-                    </button>
-
-                    <button type="button" onClick={openWhatsAppChannel} className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl py-2.5 text-xs font-black transition">
-                      WhatsApp Channel
-                    </button>
+                  <div className="space-y-3 p-4">
+                    {!isLectureDone && (
+                      <div>
+                        <div className="flex flex-wrap justify-between gap-x-3 text-xs font-bold text-slate-600">
+                          <span>{watchDone ? "You can complete this lecture now" : `Watch ${formatTime(requiredWatchSeconds)} to complete this lecture`}</span>
+                          <span className="font-black text-slate-900">{formatTime(watchSeconds)} watched ({watchPercent}%)</span>
+                        </div>
+                        <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-200">
+                          <div className={`h-full rounded-full ${watchDone ? "bg-green-500" : "bg-amber-400"}`} style={{ width: `${watchPercent}%` }} />
+                        </div>
+                      </div>
+                    )}
+                    {isLectureDone && nextLecture ? (
+                      <button type="button" onClick={() => openLecture(nextLecture)} className="w-full rounded-2xl bg-green-600 py-3.5 text-sm font-black text-white transition hover:bg-green-700">
+                        Next lecture →
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleMarkAsCompleted}
+                        disabled={!canMarkLectureDone || updatingVideo}
+                        className="w-full rounded-2xl bg-green-600 py-3.5 text-sm font-black text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+                      >
+                        {updatingVideo ? "Saving..." : isLectureDone ? "Lecture completed" : watchDone ? "Complete this lecture" : "Watch 60% to complete"}
+                      </button>
+                    )}
+                    <div className="grid grid-cols-2 gap-2">
+                      <button type="button" onClick={() => setShowQuestionModal(true)} className="rounded-2xl bg-blue-600 py-2.5 text-xs font-black text-white transition hover:bg-blue-700">
+                        Ask a question
+                      </button>
+                      <button type="button" onClick={openYouTube} className="rounded-2xl border border-red-200 bg-red-50 py-2.5 text-xs font-black text-red-700 transition hover:bg-red-100">
+                        Open in YouTube
+                      </button>
+                    </div>
+                    {!isLectureDone && !watchDone && (
+                      <p className="text-center text-[11px] font-semibold text-slate-500">Watch here, not in the YouTube app, so your time is counted.</p>
+                    )}
                   </div>
                 </div>
+
+                {lectureQuiz && (
+                  <LectureQuiz
+                    key={activeVideo.id}
+                    questions={lectureQuiz}
+                    bestScore={currentProgress.quizTotal ? currentProgress.quizScore : null}
+                    onFinish={handleQuizFinished}
+                  />
+                )}
 
                 {studentNotifications.length > 0 && (
                   <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5">
@@ -7193,52 +7204,6 @@ export default function PortalPage() {
                   </div>
                 )}
 
-                <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5">
-                  <div className="mb-4 rounded-3xl bg-gradient-to-r from-slate-950 via-blue-950 to-slate-900 p-4 text-white">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                      <div>
-                        <p className="text-[10px] font-black uppercase text-blue-200">Completion Requirement</p>
-                        <h3 className="mt-1 text-lg md:text-xl font-black">Watch 60% to complete this lecture</h3>
-                        <p className="mt-1 text-xs font-semibold text-slate-300">Assignment upload is optional practice and does not block lecture completion.</p>
-                      </div>
-                      <div className="rounded-2xl bg-white/10 px-4 py-3 text-center">
-                        <p className="text-3xl font-black text-amber-300">{watchPercent}%</p>
-                        <p className="text-[10px] font-bold text-slate-200">Watched</p>
-                      </div>
-                    </div>
-                    <div className="mt-4 h-3 rounded-full bg-white/15 overflow-hidden">
-                      <div className="h-full rounded-full bg-gradient-to-r from-amber-300 to-green-400" style={{ width: `${Math.min(100, watchPercent)}%` }} />
-                    </div>
-                    <div className="mt-2 flex flex-wrap justify-between gap-2 text-[11px] font-bold text-slate-300">
-                      <span>{formatTime(watchSeconds)} watched</span>
-                      <span>Required: {formatTime(requiredWatchSeconds)}</span>
-                      <span>{watchDone ? "Completion unlocked" : "Keep watching"}</span>
-                    </div>
-                  </div>
-                  <h3 className="font-black text-gray-900 text-sm mb-3">Live Lecture Core Status</h3>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="bg-blue-50/70 rounded-2xl p-3 border">
-                      <div className="flex justify-between items-center">
-                        <p className="font-black text-blue-800 text-xs">Video Watch</p>
-                        <StatusBadge done={watchDone} />
-                      </div>
-                      <p className="text-xs text-gray-600 mt-1.5 font-bold">
-                        {formatTime(watchSeconds)} watched - {watchPercent}% of video - target {formatTime(requiredWatchSeconds)}
-                      </p>
-                    </div>
-
-                    <div className="bg-amber-50/70 rounded-2xl p-3 border">
-                      <div className="flex justify-between items-center">
-                        <p className="font-black text-amber-800 text-xs">Assignment</p>
-                        <StatusBadge done={homeworkDone} />
-                      </div>
-                      <p className="text-[11px] text-gray-500 mt-1.5 font-medium">
-                        {currentProgress.homeworkApproved ? "Approved ✅" : currentProgress.homeworkRejected ? "Rejected ❌ (Fix)" : homeworkDone ? "Pending Review" : "Upload file"}
-                      </p>
-                    </div>
-                  </div>
-                </div>
                 </div>
 
                 <div className={`space-y-4 ${studentTab === "community" ? "block" : "hidden lg:block"}`}>
@@ -7309,21 +7274,12 @@ export default function PortalPage() {
                             </div>
                             <p className="mt-1 text-[11px] font-medium leading-relaxed text-slate-600">{post.message}</p>
                             <div className="mt-3 rounded-xl bg-slate-50 border p-2">
-                              <div className="flex items-center justify-between gap-2">
-                                <p className="text-[10px] font-black uppercase text-slate-500">
-                                  Responses ({post.responses?.filter((response) => response.studentId === user.uid).length || 0})
-                                </p>
-                              </div>
-                              {post.responses?.filter((response) => response.studentId === user.uid).length > 0 && (
-                                <div className="mt-2 space-y-1.5">
-                                  {post.responses.filter((response) => response.studentId === user.uid).slice(-3).map((response, index) => (
-                                    <div key={`${response.studentId}-${response.createdAt}-${index}`} className="rounded-lg bg-white border px-2 py-1.5">
-                                      <p className="text-[10px] font-black text-slate-700">{response.studentName} <span className="font-mono text-blue-600">{response.studentRollNo}</span></p>
-                                      <p className="text-[11px] font-medium text-slate-600">{response.text}</p>
-                                    </div>
-                                  ))}
+                              {studentQuestions.filter((item) => item.announcementId === post.id).map((item) => (
+                                <div key={item.id} className="mb-1.5 rounded-lg bg-white border px-2 py-1.5">
+                                  <p className="text-[11px] font-medium text-slate-700"><span className="font-black">You:</span> {item.question}</p>
+                                  {item.reply && <p className="mt-1 text-[11px] font-semibold text-emerald-800"><span className="font-black">Academy:</span> {item.reply}</p>}
                                 </div>
-                              )}
+                              ))}
                               <div className="mt-2 flex gap-2">
                                 <input
                                   type="text"
@@ -7335,7 +7291,7 @@ export default function PortalPage() {
                                 />
                                 <button
                                   type="button"
-                                  onClick={() => handleAnnouncementResponse(post.id)}
+                                  onClick={() => handleAnnouncementResponse(post)}
                                   disabled={!announcementResponseTexts[post.id]?.trim()}
                                   className="rounded-xl bg-blue-600 px-3 py-2 text-[10px] font-black text-white disabled:bg-slate-300"
                                 >
@@ -7356,7 +7312,7 @@ export default function PortalPage() {
                 <div className={`space-y-4 ${studentTab === "learn" ? "block" : "hidden lg:block"}`}>
                 <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5">
                   <div className="flex items-center justify-between gap-3 mb-2.5">
-                    <h3 className="font-black text-gray-900 text-sm">Assignment Deliverables</h3>
+                    <h3 className="font-black text-gray-900 text-sm">Homework for this lecture</h3>
                     <span className="bg-amber-50 text-amber-700 border border-amber-100 rounded-full px-2.5 py-1 text-[10px] font-black">Optional</span>
                   </div>
                   <div className="bg-gradient-to-r from-amber-50 to-orange-50 text-amber-950 rounded-2xl p-3.5 border border-amber-200 mb-4 text-xs font-medium leading-relaxed">
@@ -7388,8 +7344,7 @@ export default function PortalPage() {
                         : "bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
                     }`}
                   >
-                    <span>Select File</span>
-                    <span className="sr-only">PDF, Word Document, JPG, or PNG File</span>
+                    <span>Choose file (PDF, Word or photo)</span>
                     <input
                         type="file"
                         disabled={homeworkDone}
@@ -7407,26 +7362,12 @@ export default function PortalPage() {
                     <button
                       type="button"
                       onClick={handleUploadWork}
-                      disabled={homeworkDone || uploading}
+                      disabled={homeworkDone || uploading || !selectedFile}
                       className="bg-amber-600 hover:bg-amber-700 text-white rounded-2xl px-5 py-2.5 text-xs font-black shadow-sm shadow-amber-900/10 disabled:bg-gray-300 transition"
                     >
-                      {uploading ? "Submitting..." : homeworkDone ? "Assignment Submitted" : "Submit Assignment"}
+                      {uploading ? "Sending..." : currentProgress.homeworkApproved ? "Homework approved" : homeworkDone ? "Homework sent, waiting for review" : selectedFile ? "Send homework" : "Choose a file first"}
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={handleMarkAsCompleted}
-                      disabled={!canMarkLectureDone || updatingVideo}
-                      className={`w-full rounded-2xl py-3.5 text-xs font-black transition ${
-                        isLectureDone
-                          ? "bg-green-100 text-green-600 cursor-not-allowed"
-                          : canMarkLectureDone
-                          ? "bg-green-600 hover:bg-green-700 text-white"
-                          : "bg-gray-200 text-gray-400 cursor-not-allowed"
-                      }`}
-                    >
-                      {updatingVideo ? "Saving Completion..." : isLectureDone ? "Lecture Completed" : watchDone ? "Complete Lecture Now" : "Watch 60% to Complete"}
-                    </button>
                   </div>
                 </div>
                 </div>
@@ -7436,8 +7377,7 @@ export default function PortalPage() {
                 <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5 sticky top-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-[10px] font-black uppercase tracking-wide text-blue-600">Your roadmap</p>
-                      <h3 className="mt-1 text-sm font-black text-gray-900">Find a lesson fast</h3>
+                      <h3 className="text-sm font-black text-gray-900">All lectures</h3>
                     </div>
                     <span className="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-black text-slate-600">{completedCount}/{courseVideos.length}</span>
                   </div>
@@ -7461,8 +7401,8 @@ export default function PortalPage() {
                     ))}
                   </div>
 
-                  <div className="mt-3 space-y-2">
-                    {visibleCourseVideos.map((video) => {
+                  <div className="mt-3 space-y-2 lg:max-h-[75vh] lg:overflow-y-auto lg:pr-1">
+                    {visibleCourseVideos.map((video, listIndex) => {
                       const lp = getReviewedProgress(user, selectedCourseId, video);
                       const done = isLectureCompleted(lectureProgress, completedVideos, video);
                       const lectureNumber = courseVideos.findIndex((courseVideo) => courseVideo.id === video.id) + 1;
@@ -7471,8 +7411,8 @@ export default function PortalPage() {
                         <button
                           key={video.id}
                           type="button"
-                          onClick={() => setActiveVideo(video)}
-                          className={`w-full text-left rounded-2xl p-3.5 border transition shadow-sm ${
+                          onClick={() => openLecture(video)}
+                          className={`w-full text-left rounded-2xl p-3 border transition shadow-sm ${!showAllLectures && (listIndex < shortListStart || listIndex >= shortListStart + 4) ? "hidden lg:block" : ""} ${
                             activeVideo.id === video.id
                               ? "bg-gradient-to-br from-blue-600 to-indigo-700 text-white border-blue-600 shadow-blue-900/20"
                               : done
@@ -7486,13 +7426,19 @@ export default function PortalPage() {
                           </div>
                           <p className="text-xs mt-1 font-bold line-clamp-2">{video.title}</p>
 
-                          <div className="grid grid-cols-2 gap-1 mt-2.5 text-[9px] font-bold text-center">
+                          <div className="grid grid-cols-3 gap-1 mt-2 text-[10px] font-bold text-center">
                             <span className={`rounded-full py-0.5 ${lp.watchDone ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}>Watch</span>
-                            <span className={`rounded-full py-0.5 ${lp.homeworkDone ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}>Work</span>
+                            <span className={`rounded-full py-0.5 ${lp.homeworkDone ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}>Homework</span>
+                            <span className={`rounded-full py-0.5 ${lp.quizTotal ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}>{lp.quizTotal ? `Quiz ${lp.quizScore}/${lp.quizTotal}` : "Quiz"}</span>
                           </div>
                         </button>
                       );
                     })}
+                    {!showAllLectures && visibleCourseVideos.length > 4 && (
+                      <button type="button" onClick={() => setShowAllLectures(true)} className="w-full rounded-2xl border border-slate-300 bg-white py-3 text-xs font-black text-slate-800 lg:hidden">
+                        Show all {visibleCourseVideos.length} lectures
+                      </button>
+                    )}
                     {visibleCourseVideos.length === 0 && (
                       <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-center">
                         <p className="text-xs font-black text-emerald-800">Every lesson is complete.</p>
@@ -7975,7 +7921,7 @@ export default function PortalPage() {
                       </span>
                       <div>
                         <div className="text-[9px] font-black uppercase">Certificate Status</div>
-                        <div className="text-lg font-black text-[#f4c447]">{canClaimCertificate ? "Released" : "Locked"}</div>
+                        <div className="text-lg font-black text-[#f4c447]">{hasCertificate ? "Issued" : "Not yet"}</div>
                       </div>
                     </div>
                   </div>
@@ -8011,166 +7957,14 @@ export default function PortalPage() {
             </div>
           </div>
         )}
-        {showCertModal && canClaimCertificate && (
-          <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-2 overflow-auto">
-            <div className="certificate-landscape bg-white rounded-2xl shadow-2xl overflow-hidden border-[6px] border-amber-700">
-              <div className="m-2 border-2 border-double border-amber-500 bg-gradient-to-br from-amber-50/50 via-white to-blue-50/50 p-4 sm:p-8 text-center relative min-h-[500px] flex flex-col justify-center">
-                <img src={HMT_LOGO} alt="HMT" className="w-16 h-16 sm:w-24 sm:h-24 object-contain mx-auto" />
-                <h1 className="text-xl sm:text-3xl font-serif font-black text-amber-900 mt-2">Certificate of Completion</h1>
-                <p className="text-[9px] uppercase tracking-[0.2em] text-slate-500 mt-1">HMT Success Academy</p>
-                <p className="text-xs text-gray-600 mt-4">This document affirms that</p>
-                <h2 className="text-2xl sm:text-4xl font-serif font-black text-slate-950 mt-2 underline decoration-amber-600 underline-offset-4">{user.name}</h2>
-                <p className="text-xs sm:text-sm text-gray-700 mt-5 max-w-xl mx-auto leading-relaxed">
-                  Has comprehensively completed the <span className="font-black text-slate-900">Free Professional Computer Application Course</span> modules with validated watch durations, verified learning check responses, and practical project operations.
-                </p>
-                <div className="mt-4 inline-block bg-blue-50 border text-blue-700 font-mono font-black rounded-full px-4 py-1 text-xs mx-auto">ID: {user.rollNo}</div>
-                <div className="mt-2 inline-block bg-amber-50 border border-amber-200 text-amber-800 font-mono font-black rounded-full px-4 py-1 text-xs mx-auto">Issued: {formatCardDate(user.createdAt)}</div>
-                <div className="grid grid-cols-2 gap-10 mt-8 max-w-xl mx-auto w-full border-t pt-4 text-[10px] font-black text-slate-700">
-                  <div><span>Portal Status Dashboard: Verified</span></div>
-                  <div><span>Director Academy Authorization Sign</span></div>
-                </div>
-
-                <div className="mt-6 flex justify-center gap-2 no-print">
-                  <button type="button" onClick={() => window.print()} className="bg-amber-700 text-white rounded-xl px-4 py-2 text-xs font-bold">Print Certificate</button>
-                  <button type="button" onClick={() => setShowCertModal(false)} className="bg-gray-200 rounded-xl px-4 py-2 text-xs font-bold">Close</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-        {selectedAdminCertStudent && (
-          <div className="fixed inset-0 bg-black/75 z-[60] flex items-center justify-center p-2 overflow-auto print:p-0">
-            <div className="certificate-landscape bg-white rounded-2xl shadow-2xl overflow-hidden border-[8px] border-amber-700 relative print:border-none print:shadow-none my-4">
-              <div className="bg-slate-900 px-6 py-4 flex justify-between items-center sm:gap-4 no-print border-b border-slate-800">
-                <span className="text-white font-black text-xs sm:text-sm"><span className="text-amber-400">🎓</span> Certificate Preview</span>
-                <div className="flex gap-2">
-                  <button type="button" onClick={() => window.print()} className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-[#031735] rounded-xl px-5 py-2 text-xs font-black shadow-lg">🖨️ Print / Download PDF</button>
-                  <button type="button" onClick={() => setSelectedAdminCertStudent(null)} className="bg-slate-700 hover:bg-slate-600 text-white rounded-xl px-4 py-2 text-xs font-black">Close</button>
-                </div>
-              </div>
-              
-              {/* Outer Border Frame */}
-              <div className="m-3 overflow-hidden border-4 border-double border-amber-500 bg-[radial-gradient(ellipse_at_center,#ffffff_55%,#f3f7fc_100%)] px-5 py-4 sm:px-10 sm:py-5 text-center flex flex-col justify-between min-h-[560px] relative select-none print:m-0 print:border-none">
-                
-                {/* Vintage Corner Flourishes */}
-                <div className="absolute inset-2 border border-amber-500/70 pointer-events-none" />
-                <div className="absolute -left-16 -top-10 h-12 w-64 -rotate-45 bg-[#082957] border-y-4 border-amber-400 pointer-events-none" />
-                <div className="absolute -right-16 -bottom-10 h-12 w-64 -rotate-45 bg-[#082957] border-y-4 border-amber-400 pointer-events-none" />
-                
-                {/* HMT Certificate Header */}
-                <div className="relative z-10 space-y-0.5">
-                  <div className="flex justify-center items-center">
-                    <img src={HMT_LOGO} alt="HMT Success Academy" className="w-16 h-16 sm:w-[5.5rem] sm:h-[5.5rem] object-contain" />
-                  </div>
-                  <h1 className="text-3xl sm:text-5xl font-serif font-black text-[#071f49] mt-0.5 uppercase">Certificate of Completion</h1>
-                  <div className="flex items-center justify-center gap-3">
-                    <span className="h-px w-14 sm:w-28 bg-amber-500" />
-                    <p className="text-[10px] sm:text-sm font-serif font-black tracking-[0.22em] text-[#12366b]">HMT SUCCESS ACADEMY</p>
-                    <span className="h-px w-14 sm:w-28 bg-amber-500" />
-                  </div>
-                  <p className="inline-block mt-1 text-[9px] sm:text-xs text-[#092b5a] bg-amber-100 border-x-4 border-amber-500 font-extrabold px-5 py-1.5 uppercase tracking-wider">Independent Professional Competency Standard</p>
-                </div>
-
-                {/* Recipient Details */}
-                <div className="relative z-10 my-2">
-                  <p className="text-xs sm:text-base text-[#173b71] italic font-serif">This is to certify that</p>
-                  <h2 className="text-3xl sm:text-5xl font-serif font-black text-[#071f49] mt-0.5">
-                    {selectedAdminCertStudent.name}
-                  </h2>
-                  <div className="mx-auto mt-1 h-px max-w-lg bg-gradient-to-r from-transparent via-amber-500 to-transparent" />
-                  <p className="text-xs sm:text-sm text-[#173b71] mt-1 font-serif">has successfully completed the</p>
-                  <div className="mt-2 mx-auto max-w-3xl rounded-full border-[3px] border-amber-500 bg-gradient-to-r from-[#061d43] via-[#0b3974] to-[#061d43] px-4 py-2 text-white shadow-md print:print-color-adjust-exact">
-                    <div className="flex items-center justify-center gap-3 sm:gap-5">
-                      <span className="text-2xl sm:text-3xl text-amber-300" aria-hidden="true">▰</span>
-                      <span className="h-8 w-px bg-amber-300/80" />
-                      <span className="text-sm sm:text-xl font-serif font-black">Free Professional Computer Application Course 2026</span>
-                    </div>
-                    <p className="mt-0.5 text-[9px] sm:text-sm text-blue-100">Word&nbsp; | &nbsp;Excel&nbsp; | &nbsp;PowerPoint&nbsp; | &nbsp;Practical Projects</p>
-                  </div>
-                  <p className="mt-2 text-[10px] sm:text-sm text-[#173b71] font-serif">In recognition of dedication, hard work and successful completion of all course requirements.</p>
-                </div>
-
-                {/* Modules Covered Badge Grid */}
-                <div className="relative z-10 bg-white/80 max-w-2xl mx-auto w-full">
-                  <p className="text-[9px] sm:text-[11px] font-black uppercase text-[#14366b] tracking-[0.24em]">Specialized Skills Covered</p>
-                  <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-1.5">
-                    <div className="bg-white border border-amber-300 rounded-lg py-1.5 px-1 text-xs shadow-sm flex items-center justify-center gap-2">
-                      <span className="h-8 w-8 rounded bg-blue-700 text-white text-sm font-black flex items-center justify-center">W</span>
-                      <span className="text-left"><span className="block text-[9px] sm:text-[11px] font-extrabold text-[#12366b]">MS WORD</span><span className="hidden sm:block text-[9px] italic text-slate-500">Documents &amp; CV Design</span></span>
-                    </div>
-                    <div className="bg-white border border-amber-300 rounded-lg py-1.5 px-1 text-xs shadow-sm flex items-center justify-center gap-2">
-                      <span className="h-8 w-8 rounded bg-emerald-700 text-white text-sm font-black flex items-center justify-center">X</span>
-                      <span className="text-left"><span className="block text-[9px] sm:text-[11px] font-extrabold text-[#12366b]">MS EXCEL</span><span className="hidden sm:block text-[9px] italic text-slate-500">Data &amp; Analysis</span></span>
-                    </div>
-                    <div className="bg-white border border-amber-300 rounded-lg py-1.5 px-1 text-xs shadow-sm flex items-center justify-center gap-2">
-                      <span className="h-8 w-8 rounded-full bg-orange-600 text-white text-sm font-black flex items-center justify-center">P</span>
-                      <span className="text-left"><span className="block text-[9px] sm:text-[11px] font-extrabold text-[#12366b]">POWERPOINT</span><span className="hidden sm:block text-[9px] italic text-slate-500">Presentations &amp; Design</span></span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Footer Signature and Credentials */}
-                <div className="relative z-10 grid grid-cols-3 items-end gap-2 sm:gap-4 mt-2 max-w-3xl mx-auto w-full pt-2 border-t border-amber-300 text-[9px] sm:text-xs">
-                  
-                  {/* Verification ID Block */}
-                  <div className="text-left space-y-1">
-                    <span className="block text-[8px] sm:text-[9px] text-[#173b71] font-extrabold uppercase tracking-wider">Verification ID</span>
-                    <span className="inline-block font-mono font-black text-[#092b5a] bg-blue-50 border border-blue-300 rounded-lg px-2 py-1 select-all">
-                      {selectedAdminCertStudent.certificateId || `HMT-CERT-${selectedAdminCertStudent.rollNo}`}
-                    </span>
-                  </div>
-
-                  {/* Verification Seal / QR */}
-                  <div className="flex flex-col items-center justify-center h-full relative cursor-pointer" title="Verify Online">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-[3px] border-amber-500 bg-[#092b5a] text-amber-200 flex items-center justify-center shadow-lg font-black text-[8px] uppercase text-center leading-tight">
-                      HMT<br/>✓
-                    </div>
-                  </div>
-
-                  {/* Signature Block */}
-                  <div className="text-right flex flex-col items-end space-y-1">
-                    <span className="block text-[8px] sm:text-[9px] text-blue-800 font-extrabold uppercase tracking-wider text-right w-full">Authorized Signature</span>
-                    
-                    {/* Hand-drawn inline Vector Ink Signature of Muhammad Tufail */}
-                    <div className="text-blue-700 bg-transparent flex justify-end py-1 select-none w-32 h-12 relative">
-                      <svg 
-                        className="w-28 h-12 sm:w-32 sm:h-14 stroke-current filter drop-shadow-[0_1px_1px_rgba(0,0,0,0.1)] text-blue-700" 
-                        viewBox="0 0 140 80" 
-                        fill="none" 
-                        strokeWidth="2.8" 
-                        strokeLinecap="round" 
-                        strokeLinejoin="round"
-                      >
-                        {/* Asterisk/Star symbol representing ink flourish */}
-                        <path d="M 12 50 L 22 58 M 22 50 L 12 58 M 11 54 L 23 54" strokeWidth="1.8" />
-                        
-                        {/* Elegant recursive 'T' loop */}
-                        <path d="M 28 32 C 26 22, 42 16, 52 24 C 60 30, 48 42, 38 48 C 30 54, 38 60, 48 58 C 58 56, 64 48, 70 38" />
-                        
-                        {/* Fine ink dot inside T-loop */}
-                        <circle cx="48" cy="36" r="2" fill="currentColor" stroke="none" />
-                        
-                        {/* Flowing 'u' and 'f' cursive structures */}
-                        <path d="M 68 40 C 72 34, 76 34, 78 40 C 80 44, 76 52, 82 52 C 88 52, 92 18, 92 10 C 92 2, 96 6, 94 22 C 92 32, 88 64, 94 66 C 96 66, 98 62, 100 58" />
-                        
-                        {/* Final loop representing 'a', 'i', 'l' */}
-                        <path d="M 102 46 C 98 48, 100 52, 104 52 C 108 52, 110 48, 110 44 L 110 52 C 112 52, 116 48, 116 38 C 116 28, 120 34, 118 46 C 117 50, 119 52, 122 51 C 124 50, 128 44, 130 46" />
-                      </svg>
-                    </div>
-                    
-                    <span className="font-extrabold text-slate-900 border-t border-slate-300 pt-1 text-[9px] sm:text-[10px] tracking-wide text-right w-full block">
-                      Muhammad Tufail
-                    </span>
-                    <span className="text-[8px] sm:text-[9px] text-slate-400 font-bold block text-right -mt-0.5">
-                      Founder & Director, HMT
-                    </span>
-                  </div>
-                </div>
-                <p className="relative z-10 mt-1 text-[8px] sm:text-[9px] font-black uppercase tracking-[0.22em] text-[#173b71]">Learn&nbsp;&nbsp; | &nbsp;&nbsp;Practice&nbsp;&nbsp; | &nbsp;&nbsp;Grow</p>
-
-              </div>
-            </div>
-          </div>
+        {(selectedAdminCertStudent || (showCertModal && canOpenCertificate)) && (
+          <CertificateModal
+            student={selectedAdminCertStudent || user}
+            onClose={() => {
+              setSelectedAdminCertStudent(null);
+              setShowCertModal(false);
+            }}
+          />
         )}
         {show2FaSetupModal && (
           <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
@@ -8283,99 +8077,6 @@ export default function PortalPage() {
                     🔓 Disable 2FA & Reset Authenticator Secret
                   </button>
                 )}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {twoFactorRequired && (
-          <div className="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl border border-amber-200">
-              <div className="text-center space-y-1">
-                <div className="w-16 h-16 bg-amber-100 text-amber-900 border border-amber-300 rounded-full flex items-center justify-center text-3xl mx-auto shadow-xs">
-                  {useBackupCodeMode ? "🔑" : "🔐"}
-                </div>
-                <h3 className="font-black text-slate-900 text-xl pt-2">
-                  {useBackupCodeMode ? "Emergency Backup Recovery Code" : "Google Authenticator 2FA"}
-                </h3>
-                <p className="text-xs font-semibold text-slate-500">
-                  Mandatory Security Verification for {pendingUserSession?.email || user?.email || ADMIN_EMAIL}
-                </p>
-              </div>
-
-              <div className="space-y-2 bg-slate-50 border p-4 rounded-2xl">
-                <label className="block text-xs font-black text-slate-700 text-center">
-                  {useBackupCodeMode
-                    ? "Enter 14-Character Emergency Backup Code:"
-                    : "Enter 6-Digit Code From Google Authenticator App:"}
-                </label>
-                <input
-                  type="text"
-                  maxLength={useBackupCodeMode ? 14 : 6}
-                  autoFocus
-                  placeholder={useBackupCodeMode ? "HMT-XXXX-XXXX" : "000000"}
-                  value={twoFactorInput}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    if (useBackupCodeMode) {
-                      setTwoFactorInput(val.toUpperCase());
-                    } else {
-                      setTwoFactorInput(val.replace(/\D/g, ""));
-                    }
-                  }}
-                  className="input text-center text-xl font-mono tracking-widest font-black py-3 bg-white border-blue-400 shadow-inner"
-                />
-                <p className="text-[10px] text-center text-slate-400 font-semibold pt-1">
-                  {useBackupCodeMode
-                    ? "Tip: Format can be entered with or without dashes (e.g. HMT-8F2A-90BC)"
-                    : "Tip: Open Google Authenticator on your smartphone"}
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <button
-                  type="button"
-                  onClick={handleVerify2FaLogin}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-black text-sm py-3 rounded-2xl shadow-md transition"
-                >
-                  Verify & Sign In
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleResetMaster2Fa}
-                  className="w-full bg-rose-600 hover:bg-rose-700 text-white font-black text-xs py-3 rounded-2xl shadow-sm transition"
-                >
-                  🔓 Master Owner: Reset 2FA & Sign In Now
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setUseBackupCodeMode(!useBackupCodeMode);
-                    setTwoFactorInput("");
-                  }}
-                  className="w-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-xs py-2.5 rounded-2xl transition"
-                >
-                  {useBackupCodeMode
-                    ? "📱 Switch to Google Authenticator 6-Digit Code"
-                    : "🔑 Lost your phone? Use Emergency Backup Code"}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    auth.signOut();
-                    setUser(null);
-                    setPendingUserSession(null);
-                    setTwoFactorRequired(false);
-                    setTwoFactorInput("");
-                    setUseBackupCodeMode(false);
-                  }}
-                  className="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs py-2.5 rounded-2xl transition"
-                >
-                  Cancel Sign In
-                </button>
               </div>
             </div>
           </div>

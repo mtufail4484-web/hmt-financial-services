@@ -176,6 +176,41 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // Written by staff in the admin panel, shown to every visitor.
+    match /daily_quizzes/{date} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /rollno_slips/{slipId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Mock test registration. Visitors have no account, so anyone may add one
+    // record, but only staff can see, change or delete them.
+    function isText(value, maxSize) {
+      return value is string && value.size() <= maxSize;
+    }
+
+    function isMockTestCandidate(d) {
+      return d.keys().hasOnly(["fullName", "email", "phone", "city", "province", "targetCommission", "qualification", "rollNumber", "createdAt"])
+        && isText(d.fullName, 100) && d.fullName.size() > 0
+        && isText(d.phone, 30) && d.phone.size() > 0
+        && isText(d.city, 60) && d.city.size() > 0
+        && isText(d.email, 120)
+        && isText(d.province, 60)
+        && isText(d.targetCommission, 120)
+        && isText(d.qualification, 120)
+        && isText(d.rollNumber, 40)
+        && d.createdAt == request.time;
+    }
+
+    match /mock_test_students/{candidateId} {
+      allow create: if isMockTestCandidate(request.resource.data);
+      allow read, update, delete: if isAdmin();
+    }
+
     match /metadata/student_counter {
       allow read: if true;
       allow create: if isAdmin() || (

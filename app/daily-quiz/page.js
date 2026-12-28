@@ -47,7 +47,7 @@ const FALLBACK_DAILY_QUIZZES = [
 ];
 
 export default function DailyQuizPage() {
-  const [todayQuiz, setTodayQuiz] = useState(FALLBACK_DAILY_QUIZZES[0]);
+  const [todayQuiz, setTodayQuiz] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
   const [userAnswers, setUserAnswers] = useState([]);
@@ -84,19 +84,30 @@ export default function DailyQuizPage() {
       }
     }
 
-    // 2. Fetch today's quiz from Firestore
+    // 2. The academy's own quiz for today, or 5 new questions from the question bank
     async function fetchDailyQuiz() {
       try {
-        const docRef = doc(db, "daily_quizzes", todayStr);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          setTodayQuiz({ id: docSnap.id, ...docSnap.data() });
-        }
+        const docSnap = await getDoc(doc(db, "daily_quizzes", todayStr));
+        if (docSnap.exists() && docSnap.data().questions?.length) return { id: docSnap.id, ...docSnap.data() };
       } catch (err) {
         console.warn("Firestore daily_quizzes fetch warning:", err);
       }
+      try {
+        const response = await fetch(`/api/daily-quiz?date=${todayStr}`);
+        if (response.ok) return await response.json();
+      } catch (err) {
+        console.warn("Daily question bank fetch warning:", err);
+      }
+      return FALLBACK_DAILY_QUIZZES[0];
     }
-    fetchDailyQuiz();
+
+    let cancelled = false;
+    fetchDailyQuiz().then((quiz) => {
+      if (!cancelled) setTodayQuiz(quiz);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [todayStr]);
 
   const currentQ = todayQuiz?.questions[currentIndex];
@@ -189,7 +200,9 @@ export default function DailyQuizPage() {
 
         {/* QUIZ CONTAINER */}
         <section className="max-w-3xl mx-auto px-4 py-10">
-          {!isCompleted ? (
+          {!todayQuiz ? (
+            <p className="py-16 text-center text-sm font-bold text-slate-300" role="status">Loading today&apos;s questions...</p>
+          ) : !isCompleted ? (
             <div className="rounded-[2.5rem] bg-slate-900 border border-slate-800 p-6 sm:p-8 shadow-2xl space-y-6">
               {/* Top Progress & Header */}
               <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-4">
@@ -213,7 +226,7 @@ export default function DailyQuizPage() {
 
               {/* Question Text */}
               <div className="py-2">
-                <h2 className="text-lg sm:text-xl font-black text-white leading-relaxed">
+                <h2 dir="auto" className="text-lg sm:text-xl font-black text-white leading-relaxed">
                   {currentQ?.question}
                 </h2>
               </div>
@@ -244,7 +257,7 @@ export default function DailyQuizPage() {
                         <span className="w-7 h-7 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-xs font-black text-amber-300">
                           {String.fromCharCode(65 + idx)}
                         </span>
-                        <span>{opt}</span>
+                        <span dir="auto">{opt}</span>
                       </div>
                       {selectedOption !== null && idx === currentQ.answer && (
                         <span className="text-emerald-400 font-black text-sm">✅ Correct</span>
@@ -263,7 +276,7 @@ export default function DailyQuizPage() {
                   <div className="flex items-center gap-2 text-xs font-black text-amber-400">
                     <span>💡 Answer Explanation:</span>
                   </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
+                  <p dir="auto" className="text-sm text-slate-200 leading-loose">
                     {currentQ?.explanation}
                   </p>
                 </div>
@@ -314,13 +327,10 @@ export default function DailyQuizPage() {
               </div>
 
               {/* CERTIFICATE GENERATOR CARD FOR HIGH SCORERS */}
-              {calculateScore() >= 4 && (
+              {calculateScore() / todayQuiz.questions.length >= 0.8 && (
                 <div className="p-6 rounded-3xl bg-slate-950 border border-amber-500/40 space-y-4 text-left">
                   <div className="flex items-center justify-between border-b border-slate-800 pb-2">
                     <h3 className="text-sm font-black text-amber-300">🎖️ Download Top Scorer Certificate</h3>
-                    <span className="text-[10px] bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded-full font-bold">
-                      VERIFIED CREDENTIAL
-                    </span>
                   </div>
 
                   <div>
@@ -346,7 +356,7 @@ export default function DailyQuizPage() {
                         {studentCertName}
                       </p>
                       <p className="text-xs text-slate-300 max-w-md mx-auto">
-                        Has successfully completed the <strong className="text-white">Daily MCQ Quiz of the Day</strong> with an outstanding score of <strong className="text-emerald-400">{calculateScore()}/5 ({Math.round((calculateScore()/5)*100)}%)</strong>.
+                        Has successfully completed the <strong className="text-white">Daily MCQ Quiz of the Day</strong> with an outstanding score of <strong className="text-emerald-400">{calculateScore()}/{todayQuiz.questions.length} ({Math.round((calculateScore() / todayQuiz.questions.length) * 100)}%)</strong>.
                       </p>
                       <div className="pt-3 border-t border-slate-800 flex justify-between items-center text-[10px] text-slate-400 font-bold">
                         <span>Issued by: Muhammad Tufail</span>
@@ -365,29 +375,6 @@ export default function DailyQuizPage() {
                   )}
                 </div>
               )}
-
-              {/* TOP PERFORMERS HALL OF FAME LEADERBOARD */}
-              <div className="p-5 rounded-3xl bg-slate-950 border border-slate-800 text-left space-y-3">
-                <h3 className="text-xs font-black text-slate-300 flex items-center justify-between">
-                  <span>🏅 Today's Top Scorer Leaderboard</span>
-                  <span className="text-emerald-400 font-bold">Live Rankings</span>
-                </h3>
-
-                <div className="space-y-2 text-xs">
-                  <div className="flex items-center justify-between p-2 rounded-xl bg-slate-900 border border-slate-800">
-                    <span className="font-bold text-amber-300">🥇 1. Muhammad Hamza (Peshawar)</span>
-                    <span className="font-mono font-bold text-emerald-400">5/5 (100%)</span>
-                  </div>
-                  <div className="flex items-center justify-between p-2 rounded-xl bg-slate-900 border border-slate-800">
-                    <span className="font-bold text-slate-300">🥈 2. Ayesha Khan (Mardan)</span>
-                    <span className="font-mono font-bold text-emerald-400">5/5 (100%)</span>
-                  </div>
-                  <div className="flex items-center justify-between p-2 rounded-xl bg-slate-900 border border-slate-800">
-                    <span className="font-bold text-slate-300">🥉 3. Tariq Mehmood (Swat)</span>
-                    <span className="font-mono font-bold text-amber-400">4/5 (80%)</span>
-                  </div>
-                </div>
-              </div>
 
               <div className="space-y-3 pt-2 max-w-sm mx-auto">
                 <button

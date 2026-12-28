@@ -632,6 +632,31 @@ const QUESTION_BANK = {
   ],
 };
 
+// Saves a registration for the academy. The mark in this browser stops a second
+// copy; without it, the page tries again on the next visit.
+const CANDIDATE_SAVED_KEY = "hmt_mock_candidate_saved";
+
+async function saveCandidateOnline(candidate) {
+  try {
+    if (!candidate?.rollNumber || localStorage.getItem(CANDIDATE_SAVED_KEY) === candidate.rollNumber) return;
+    const text = (value, max) => String(value || "").trim().slice(0, max);
+    await addDoc(collection(db, "mock_test_students"), {
+      fullName: text(candidate.fullName || candidate.name, 100),
+      email: text(candidate.email, 120) || "N/A",
+      phone: text(candidate.phone, 30),
+      city: text(candidate.city, 60),
+      province: text(candidate.province, 60),
+      targetCommission: text(candidate.targetCommission, 120),
+      qualification: text(candidate.qualification, 120),
+      rollNumber: text(candidate.rollNumber, 40),
+      createdAt: serverTimestamp(),
+    });
+    localStorage.setItem(CANDIDATE_SAVED_KEY, candidate.rollNumber);
+  } catch (error) {
+    console.warn("Could not save the mock test registration online:", error);
+  }
+}
+
 export default function MockTestPortalPage() {
   // --- REGISTRATION FORM STATE ---
   const [isRegistered, setIsRegistered] = useState(false);
@@ -716,6 +741,7 @@ export default function MockTestPortalPage() {
 
       if (savedReg) {
         const parsed = JSON.parse(savedReg);
+        saveCandidateOnline(parsed);
 
         // Recalculate stats dynamically from actual test history
         const totalTests = loadedHistory.length;
@@ -804,23 +830,7 @@ export default function MockTestPortalPage() {
       console.warn("Failed to write to localStorage", err);
     }
 
-    // Save to Firebase Firestore database
-    try {
-      await addDoc(collection(db, "mock_test_students"), {
-        fullName: candidateForm.fullName,
-        email: candidateForm.email || "N/A",
-        phone: candidateForm.phone,
-        city: candidateForm.city,
-        province: candidateForm.province,
-        targetCommission: candidateForm.targetCommission,
-        qualification: candidateForm.qualification,
-        rollNumber: rollNo,
-        createdAt: serverTimestamp(),
-      });
-      console.log("Candidate registered successfully in Firestore!");
-    } catch (error) {
-      console.warn("Firestore candidate save note:", error);
-    }
+    await saveCandidateOnline(candidateData);
 
     setIsSubmittingForm(false);
     alert(`Welcome ${candidateForm.fullName}! You are now registered for ${candidateForm.targetCommission}.`);
