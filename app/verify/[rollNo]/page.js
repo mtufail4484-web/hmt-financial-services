@@ -7,7 +7,10 @@ import { db } from "../../../firebase";
 
 const HMT_LOGO = "/hmt-logo-new.png?v=30";
 
-const normalizeRollNo = (value = "") => String(value).trim().toUpperCase().replace(/\s+/g, "");
+// Certificates sent on WhatsApp in 2026 were printed without the year,
+// as HMT-CERT-C-HMT055 for roll number C-26-HMT055.
+const normalizeRollNo = (value = "") =>
+  String(value).trim().toUpperCase().replace(/\s+/g, "").replace(/^(HMT-CERT-)?C-HMT(\d+)$/, "$1C-26-HMT$2");
 
 export default function VerifyStudentPage() {
   const params = useParams();

@@ -66,7 +66,7 @@ const ADMIN_EMAIL = "m.tufailkhan12335@gmail.com";
 const ADMIN_UID = "fSJ0jUBCONXGJA7H41ChRq2ERLs1";
 const BRAND_SITE = "www.hmtfinancialservices.com";
 // true: a student whose certificate the admin has issued can open and download it.
-const CERTIFICATES_RELEASED = false;
+const CERTIFICATES_RELEASED = true;
 const FACEBOOK_PAGE_URL = "https://www.facebook.com/HMTSuccessAcademy";
 const WHATSAPP_CONTACT_NUMBER = "923422981356";
 const WHATSAPP_CONTACT_URL = `https://wa.me/${WHATSAPP_CONTACT_NUMBER}?text=${encodeURIComponent("Assalam o Alaikum HMT Success Academy, I need help with the student portal.")}`;
