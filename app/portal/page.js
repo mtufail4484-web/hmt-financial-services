@@ -66,6 +66,10 @@ import { card, primaryButton, quietButton, shortDate, shortTitle } from "./ui";
 
 const HMT_LOGO = "/hmt-logo-new.png?v=30";
 const WATCH_REQUIRED_RATIO = 0.6;
+// An admin who leaves the portal (another tab, app or window) is signed out after this time
+const ADMIN_EXIT_MINUTES = 5;
+const ADMIN_EXIT_TIMEOUT_MS = ADMIN_EXIT_MINUTES * 60 * 1000;
+const ADMIN_EXIT_MESSAGE = `You were away for more than ${ADMIN_EXIT_MINUTES} minutes, so the admin account was signed out to protect student data. Please sign in again.`;
 const ADMIN_EMAIL = "m.tufailkhan12335@gmail.com";
 const ADMIN_UID = "fSJ0jUBCONXGJA7H41ChRq2ERLs1";
 const BRAND_SITE = "www.hmtfinancialservices.com";
@@ -2262,8 +2266,8 @@ export default function PortalPage() {
             const lastActiveTime = Number(localStorage.getItem("hmt_admin_last_active") || 0);
             const lastTime = Math.max(exitTime, lastActiveTime);
             const now = Date.now();
-            if (lastTime > 0 && (now - lastTime) >= 15000) {
-              console.log("🔒 Admin exit timeout exceeded (>15s). Signing out admin automatically on startup.");
+            if (lastTime > 0 && (now - lastTime) >= ADMIN_EXIT_TIMEOUT_MS) {
+              console.log("🔒 Admin exit timeout exceeded. Signing out admin automatically on startup.");
               localStorage.removeItem("hmt_admin_exit_timestamp");
               localStorage.removeItem("hmt_admin_last_active");
               await auth.signOut();
@@ -2271,7 +2275,7 @@ export default function PortalPage() {
                 setUser(null);
                 setPendingUserSession(null);
                 setTwoFactorRequired(false);
-                setError("🔒 Admin session expired after exiting for 15 seconds. Logged out automatically to protect student data.");
+                setError(ADMIN_EXIT_MESSAGE);
                 setAuthChecking(false);
               }
               return;
@@ -2412,7 +2416,7 @@ export default function PortalPage() {
     };
   }, [normalizeLectures]);
 
-  // Admin Exit Security Auto-Logout (15s Timeout)
+  // Admin Exit Security Auto-Logout
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -2424,11 +2428,10 @@ export default function PortalPage() {
 
     if (!isAdminSession) return;
 
-    const ADMIN_EXIT_TIMEOUT_MS = 15000; // 15 seconds limit (within requested 10-20 seconds range)
     let exitTimer = null;
 
     const performAutoLogout = async () => {
-      console.log("🔒 Admin exit duration exceeded 15s. Executing automatic logout for student data security.");
+      console.log("🔒 Admin exit time exceeded. Executing automatic logout for student data security.");
       try {
         await auth.signOut();
       } catch (err) {
@@ -2442,7 +2445,7 @@ export default function PortalPage() {
       setUseBackupCodeMode(false);
       localStorage.removeItem("hmt_admin_exit_timestamp");
       localStorage.removeItem("hmt_admin_last_active");
-      setError("🔒 Security Auto-Logout: Admin email was automatically logged out after exiting for 15 seconds to protect student data.");
+      setError(ADMIN_EXIT_MESSAGE);
     };
 
     const updateLastActive = () => {
@@ -2493,6 +2496,8 @@ export default function PortalPage() {
     };
 
     const onWindowBlur = () => {
+      // A click into the lecture video also blurs the window, but the admin is still here
+      if (document.activeElement?.tagName === "IFRAME") return;
       handleExitStart();
     };
 
