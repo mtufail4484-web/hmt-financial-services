@@ -2,21 +2,21 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { TEACHING_DEGREES, teachingMerit } from "../../lib/teachingMerit";
 
 export default function MeritCalculatorPage() {
   const [postType, setPostType] = useState("teaching"); // teaching | computer | custom
   const [copied, setCopied] = useState(false);
 
-  // Teaching post state (Matric 10, FSc 15, BS 15, BEd 10, ETEA 50)
-  const [matricObt, setMatricObt] = useState("950");
-  const [matricTotal, setMatricTotal] = useState("1100");
-  const [fscObt, setFscObt] = useState("920");
-  const [fscTotal, setFscTotal] = useState("1100");
-  const [bsObt, setBsObt] = useState("3.4");
-  const [bsTotal, setBsTotal] = useState("4.0");
-  const [bedObt, setBedObt] = useState("800");
-  const [bedTotal, setBedTotal] = useState("1000");
-  const [eteaScore, setEteaScore] = useState("68");
+  // Teaching post state: marks of each degree, and the ETEA test out of 100
+  const [degrees, setDegrees] = useState({});
+  const [eteaScore, setEteaScore] = useState("");
+  const setDegree = (id, field, value) =>
+    setDegrees((d) => ({ ...d, [id]: { ...d[id], [field]: value } }));
+  const clearTeaching = () => {
+    setDegrees({});
+    setEteaScore("");
+  };
 
   // Computer Operator state (Matric 10, FSc 15, DIT 15, Grad 10, Test 50)
   const [compMatricObt, setCompMatricObt] = useState("900");
@@ -49,19 +49,10 @@ export default function MeritCalculatorPage() {
     return Math.min(100, (o / t) * 100);
   };
 
-  // Teaching Calculations
-  const teachingMatricWeight = (calcPercent(matricObt, matricTotal) * 10) / 100;
-  const teachingFscWeight = (calcPercent(fscObt, fscTotal) * 15) / 100;
-  const teachingBsWeight = (calcPercent(bsObt, bsTotal) * 15) / 100;
-  const teachingBedWeight = (calcPercent(bedObt, bedTotal) * 10) / 100;
-  const teachingEteaWeight = ((Math.min(100, Math.max(0, parseFloat(eteaScore) || 0))) * 50) / 100;
-  const totalTeachingMerit = (
-    teachingMatricWeight +
-    teachingFscWeight +
-    teachingBsWeight +
-    teachingBedWeight +
-    teachingEteaWeight
-  ).toFixed(2);
+  // Teaching Calculations (academic 100 + ETEA test 100)
+  const teaching = teachingMerit(degrees, eteaScore);
+  const hasTest = teaching.test !== null;
+  const teachingOutOf = hasTest ? 200 : 100;
 
   // Computer Operator Calculations
   const compMatricW = (calcPercent(compMatricObt, compMatricTotal) * 10) / 100;
@@ -84,10 +75,13 @@ export default function MeritCalculatorPage() {
 
   const activeTotalMerit =
     postType === "teaching"
-      ? totalTeachingMerit
+      ? teaching.total.toFixed(2)
       : postType === "computer"
       ? totalCompMerit
       : totalCustomMerit;
+
+  const outOf = postType === "teaching" ? teachingOutOf : 100;
+  const activePercent = (parseFloat(activeTotalMerit) / outOf) * 100;
 
   const getMeritBadge = (score) => {
     const s = parseFloat(score);
@@ -97,7 +91,10 @@ export default function MeritCalculatorPage() {
     return { label: "📚 KEEP PRACTICING / BOOST TEST SCORE", color: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40" };
   };
 
-  const badge = getMeritBadge(activeTotalMerit);
+  const badge =
+    postType === "teaching" && !hasTest
+      ? { label: "🎓 ACADEMIC MARKS (ADD YOUR ETEA MARKS FOR FULL MERIT)", color: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40" }
+      : getMeritBadge(activePercent);
 
   const copyBreakdown = () => {
     const title =
@@ -107,7 +104,12 @@ export default function MeritCalculatorPage() {
         ? "KPPSC / ETEA Computer Operator Merit"
         : "Custom Weightage Merit";
 
-    const text = `📊 *${title} Report*\nCalculated via HMT Financial Services & Success Academy\n\n🎯 *Total Merit Score:* ${activeTotalMerit} / 100\n\n🔹 Status: ${badge.label}\n\nCalculate your merit score free at:\nhttps://www.hmtfinancialservices.com/merit-calculator`;
+    const teachingLines =
+      postType === "teaching" && hasTest
+        ? `Academic: ${teaching.academic.toFixed(2)} / 100\nETEA test: ${teaching.test.toFixed(2)} / 100\n`
+        : "";
+
+    const text = `📊 *${title} Report*\nCalculated via HMT Financial Services & Success Academy\n\n🎯 *${postType === "teaching" && !hasTest ? "Academic Marks" : "Total Merit Score"}:* ${activeTotalMerit} / ${outOf}\n${teachingLines}\n🔹 Status: ${badge.label}\n\nCalculate your merit score free at:\nhttps://www.hmtfinancialservices.com/merit-calculator`;
 
     navigator.clipboard.writeText(text);
     setCopied(true);
@@ -122,7 +124,7 @@ export default function MeritCalculatorPage() {
         <section className="relative overflow-hidden bg-gradient-to-b from-[#031530] via-slate-900 to-slate-950 py-12 px-4 text-center border-b border-slate-800">
           <div className="max-w-4xl mx-auto space-y-4">
             <span className="px-4 py-1.5 rounded-full text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 uppercase tracking-widest">
-              🧮 Official ETEA & KPPSC Formula 2026
+              🧮 New ETEA Teaching Formula 2026
             </span>
 
             <h1 className="text-3xl sm:text-5xl font-black text-white leading-tight">
@@ -130,7 +132,7 @@ export default function MeritCalculatorPage() {
             </h1>
 
             <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
-              Instantly calculate your total recruitment merit score out of 100 for ETEA PST, CT, DM, PET, SST, and KPPSC Computer Operator posts by <strong className="text-amber-300">Muhammad Tufail</strong>.
+              Calculate your merit for ETEA PST, CT, DM, PET, CT-IT, AT, TT and Qari posts with the new academic marks, and for KPPSC Computer Operator posts, by <strong className="text-amber-300">Muhammad Tufail</strong>.
             </p>
           </div>
         </section>
@@ -156,7 +158,7 @@ export default function MeritCalculatorPage() {
                   }`}
                 >
                   <span>📚 Teaching Posts</span>
-                  <span className="text-[10px] opacity-80">PST • CT • DM • SST</span>
+                  <span className="text-[10px] opacity-80">PST • CT • DM • PET • CT-IT • AT • TT • Qari</span>
                 </button>
 
                 <button
@@ -195,109 +197,80 @@ export default function MeritCalculatorPage() {
 
               {postType === "teaching" && (
                 <div className="space-y-4 text-xs">
-                  {/* MATRIC */}
-                  <div className="grid grid-cols-2 gap-3 p-3 bg-slate-950 rounded-2xl border border-slate-800">
-                    <div>
-                      <label className="text-slate-400 block mb-1 font-bold">Matric Obtained (10%)</label>
-                      <input
-                        type="number"
-                        value={matricObt}
-                        onChange={(e) => setMatricObt(e.target.value)}
-                        className="w-full rounded-xl bg-slate-900 border border-slate-800 p-2 text-white font-bold"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-slate-400 block mb-1 font-bold">Total Marks</label>
-                      <input
-                        type="number"
-                        value={matricTotal}
-                        onChange={(e) => setMatricTotal(e.target.value)}
-                        className="w-full rounded-xl bg-slate-900 border border-slate-800 p-2 text-white font-bold"
-                      />
-                    </div>
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="text-slate-300 leading-relaxed">
+                      Fill in only the degrees you have and leave the others empty.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={clearTeaching}
+                      className="shrink-0 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 font-bold text-white hover:bg-slate-700"
+                    >
+                      Clear all
+                    </button>
                   </div>
 
-                  {/* FSC */}
-                  <div className="grid grid-cols-2 gap-3 p-3 bg-slate-950 rounded-2xl border border-slate-800">
-                    <div>
-                      <label className="text-slate-400 block mb-1 font-bold">FSc / Intermediate (15%)</label>
-                      <input
-                        type="number"
-                        value={fscObt}
-                        onChange={(e) => setFscObt(e.target.value)}
-                        className="w-full rounded-xl bg-slate-900 border border-slate-800 p-2 text-white font-bold"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-slate-400 block mb-1 font-bold">Total Marks</label>
-                      <input
-                        type="number"
-                        value={fscTotal}
-                        onChange={(e) => setFscTotal(e.target.value)}
-                        className="w-full rounded-xl bg-slate-900 border border-slate-800 p-2 text-white font-bold"
-                      />
-                    </div>
-                  </div>
-
-                  {/* GRADUATION */}
-                  <div className="grid grid-cols-2 gap-3 p-3 bg-slate-950 rounded-2xl border border-slate-800">
-                    <div>
-                      <label className="text-slate-400 block mb-1 font-bold">Graduation / BS (15%)</label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={bsObt}
-                        onChange={(e) => setBsObt(e.target.value)}
-                        className="w-full rounded-xl bg-slate-900 border border-slate-800 p-2 text-white font-bold"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-slate-400 block mb-1 font-bold">Total CGPA / Marks</label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={bsTotal}
-                        onChange={(e) => setBsTotal(e.target.value)}
-                        className="w-full rounded-xl bg-slate-900 border border-slate-800 p-2 text-white font-bold"
-                      />
-                    </div>
-                  </div>
-
-                  {/* B.ED / PROFESSIONAL */}
-                  <div className="grid grid-cols-2 gap-3 p-3 bg-slate-950 rounded-2xl border border-slate-800">
-                    <div>
-                      <label className="text-slate-400 block mb-1 font-bold">B.Ed / Professional (10%)</label>
-                      <input
-                        type="number"
-                        value={bedObt}
-                        onChange={(e) => setBedObt(e.target.value)}
-                        className="w-full rounded-xl bg-slate-900 border border-slate-800 p-2 text-white font-bold"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-slate-400 block mb-1 font-bold">Total Marks</label>
-                      <input
-                        type="number"
-                        value={bedTotal}
-                        onChange={(e) => setBedTotal(e.target.value)}
-                        className="w-full rounded-xl bg-slate-900 border border-slate-800 p-2 text-white font-bold"
-                      />
-                    </div>
-                  </div>
+                  {TEACHING_DEGREES.map((d) => {
+                    const row = teaching.rows[d.id];
+                    return (
+                      <fieldset key={d.id} className="p-3 bg-slate-950 rounded-2xl border border-slate-800">
+                        <legend className="sr-only">{d.label}</legend>
+                        <div className="flex justify-between gap-3 mb-2 font-bold">
+                          <span className="text-white">{d.label}</span>
+                          <span className="shrink-0 text-amber-300">{d.max} marks</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          {[["obt", "Obtained marks"], ["total", "Total marks"]].map(([field, name]) => (
+                            <label key={field} className="text-slate-400 block font-bold">
+                              <span className="block mb-1">{name}</span>
+                              <input
+                                type="number"
+                                inputMode="decimal"
+                                min="0"
+                                step="any"
+                                value={degrees[d.id]?.[field] ?? ""}
+                                onChange={(e) => setDegree(d.id, field, e.target.value)}
+                                className="w-full rounded-xl bg-slate-900 border border-slate-800 p-2 text-white font-bold"
+                              />
+                            </label>
+                          ))}
+                        </div>
+                        {d.hint && <p className="mt-2 text-slate-400">{d.hint}</p>}
+                        {row.note && <p className="mt-2 font-bold text-amber-300">{row.note}</p>}
+                      </fieldset>
+                    );
+                  })}
 
                   {/* ETEA TEST */}
                   <div className="p-3 bg-slate-950 rounded-2xl border border-amber-500/40">
-                    <label className="text-amber-300 block mb-1 font-black text-xs">
-                      ⚡ ETEA Written Test Score (Out of 100) — Weight: 50%
+                    <label className="text-amber-300 block font-black text-xs">
+                      <span className="block mb-1">⚡ ETEA written test marks (out of 100)</span>
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        max="100"
+                        min="0"
+                        step="any"
+                        value={eteaScore}
+                        onChange={(e) => setEteaScore(e.target.value)}
+                        className="w-full rounded-xl bg-slate-900 border border-amber-500/50 p-2.5 text-amber-300 font-black text-sm"
+                      />
                     </label>
-                    <input
-                      type="number"
-                      max="100"
-                      min="0"
-                      value={eteaScore}
-                      onChange={(e) => setEteaScore(e.target.value)}
-                      className="w-full rounded-xl bg-slate-900 border border-amber-500/50 p-2.5 text-amber-300 font-black text-sm"
-                    />
+                    <p className="mt-2 text-slate-400">Leave it empty to see only your academic marks out of 100.</p>
+                    {teaching.testError && <p className="mt-2 font-bold text-amber-300">Test marks must be from 0 to 100.</p>}
+                  </div>
+
+                  <div className="p-3 bg-slate-950 rounded-2xl border border-slate-800 text-slate-300 leading-relaxed">
+                    <h3 className="font-black text-white mb-2">Rules used</h3>
+                    <ul className="list-disc pl-4 space-y-1">
+                      <li>B.Ed (1.5 years) has 20 marks. B.Ed (1 year) and ADE have 15.</li>
+                      <li>With B.Ed (1.5 years) and M.Ed, the limit is 20 marks.</li>
+                      <li>Only one degree counts from B.Ed and ADE, and only one from B.Ed (1.5 years), MA Education and BS Education.</li>
+                      <li>For AT and TT, only one counts from MA Arabic, MA Islamiat and Shahadatul Alamia.</li>
+                      <li>BS (4 years) is counted in place of BA and MA, whichever gives you more marks.</li>
+                      <li>If your transcript shows only a CGPA, you need a marks equivalence certificate from your university.</li>
+                    </ul>
+                    <p className="mt-2 text-slate-400">This is an estimate. The final merit is decided by the education department, so check the official advertisement for your post.</p>
                   </div>
                 </div>
               )}
@@ -552,9 +525,9 @@ export default function MeritCalculatorPage() {
               </span>
 
               <div>
-                <p className="text-xs uppercase tracking-widest text-slate-400 font-bold">Calculated Merit Aggregate</p>
+                <p className="text-xs uppercase tracking-widest text-slate-400 font-bold">{postType === "teaching" && !hasTest ? "Academic Marks" : "Calculated Merit Aggregate"}</p>
                 <div className="text-5xl sm:text-6xl font-black text-amber-400 mt-2 font-mono">
-                  {activeTotalMerit} <span className="text-2xl text-slate-400 font-normal">/ 100</span>
+                  {activeTotalMerit} <span className="text-2xl text-slate-400 font-normal">/ {outOf}</span>
                 </div>
               </div>
 
@@ -563,7 +536,7 @@ export default function MeritCalculatorPage() {
                 <div className="h-3 w-full bg-slate-950 rounded-full overflow-hidden border border-slate-800">
                   <div
                     className="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-500"
-                    style={{ width: `${Math.min(100, Math.max(0, parseFloat(activeTotalMerit)))}%` }}
+                    style={{ width: `${Math.min(100, Math.max(0, activePercent))}%` }}
                   />
                 </div>
                 <div className="flex justify-between text-[10px] text-slate-400">
@@ -579,25 +552,21 @@ export default function MeritCalculatorPage() {
                 <h3 className="font-black text-white border-b border-slate-800 pb-2">📊 Score Breakdown</h3>
                 {postType === "teaching" && (
                   <>
-                    <div className="flex justify-between text-slate-300">
-                      <span>Matric (10%):</span>
-                      <span className="font-mono font-bold text-amber-300">{teachingMatricWeight.toFixed(2)} / 10</span>
-                    </div>
-                    <div className="flex justify-between text-slate-300">
-                      <span>FSc / Inter (15%):</span>
-                      <span className="font-mono font-bold text-amber-300">{teachingFscWeight.toFixed(2)} / 15</span>
-                    </div>
-                    <div className="flex justify-between text-slate-300">
-                      <span>Graduation (15%):</span>
-                      <span className="font-mono font-bold text-amber-300">{teachingBsWeight.toFixed(2)} / 15</span>
-                    </div>
-                    <div className="flex justify-between text-slate-300">
-                      <span>B.Ed / Cert (10%):</span>
-                      <span className="font-mono font-bold text-amber-300">{teachingBedWeight.toFixed(2)} / 10</span>
-                    </div>
+                    {teaching.list.filter((r) => r.entered).map((r) => (
+                      <div key={r.id} className={`flex justify-between gap-3 ${r.counted ? "text-slate-300" : "text-slate-500"}`}>
+                        <span>{r.label}</span>
+                        <span className={`shrink-0 font-mono font-bold ${r.counted ? "text-amber-300" : ""}`}>
+                          {r.counted ? `${r.marks.toFixed(2)} / ${r.max}` : "not counted"}
+                        </span>
+                      </div>
+                    ))}
                     <div className="flex justify-between text-slate-300 font-bold border-t border-slate-800 pt-1">
-                      <span className="text-amber-300">ETEA Test (50%):</span>
-                      <span className="font-mono text-amber-300">{teachingEteaWeight.toFixed(2)} / 50</span>
+                      <span>Academic marks</span>
+                      <span className="font-mono text-amber-300">{teaching.academic.toFixed(2)} / 100</span>
+                    </div>
+                    <div className="flex justify-between text-slate-300 font-bold">
+                      <span>ETEA test</span>
+                      <span className="font-mono text-amber-300">{hasTest ? `${teaching.test.toFixed(2)} / 100` : "not entered"}</span>
                     </div>
                   </>
                 )}
