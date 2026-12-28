@@ -72,15 +72,16 @@ service cloud.firestore {
         && d.get("accountType", "student") == "student"
         && d.get("isAdmin", false) == false
         && d.get("isTeacher", false) == false
-        && !d.keys().hasAny(["accountStatus", "statusUpdatedAt", "certificateIssued", "certificateIssuedAt", "certificateId", "roleUpdatedAt", "roleUpdatedBy"]);
+        && !d.keys().hasAny(["accountStatus", "statusUpdatedAt", "certificateIssued", "certificateIssuedAt", "certificateId", "roleUpdatedAt", "roleUpdatedBy", "adminReviews"]);
     }
 
-    // A student changing their own record.
+    // A student changing their own record. adminReviews holds the admin's homework
+    // approvals and lecture confirmations, so a student may never touch it.
     function isSafeOwnUpdate(userId) {
       let d = request.resource.data;
       let old = resource.data;
       let changed = d.diff(old).affectedKeys();
-      return !changed.hasAny(["accountStatus", "statusUpdatedAt", "certificateIssued", "certificateIssuedAt", "certificateId", "roleUpdatedAt", "roleUpdatedBy"])
+      return !changed.hasAny(["accountStatus", "statusUpdatedAt", "certificateIssued", "certificateIssuedAt", "certificateId", "roleUpdatedAt", "roleUpdatedBy", "adminReviews"])
         && (!changed.hasAny(["role"]) || d.role == "student")
         && (!changed.hasAny(["accountType"]) || d.accountType == "student")
         && (!changed.hasAny(["isAdmin"]) || d.isAdmin == false)
@@ -117,7 +118,7 @@ service cloud.firestore {
         || isMasterOwner()
         || (isAdmin() && staffFieldsUnchanged())
         || (isTeacher() && request.resource.data.diff(resource.data).affectedKeys()
-              .hasOnly(["lectureProgress", "completedVideos", "watchTimeMinutes", "courseProgress"]));
+              .hasOnly(["lectureProgress", "completedVideos", "watchTimeMinutes", "courseProgress", "adminReviews"]));
       allow delete: if isAdmin();
     }
 

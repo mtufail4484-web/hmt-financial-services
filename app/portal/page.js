@@ -53,6 +53,7 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
+import { applyAdminReview, getAdminReview } from "../../lib/adminReview";
 
 const HMT_LOGO = "/hmt-logo-new.png?v=30";
 const WATCH_REQUIRED_RATIO = 0.6;
@@ -555,7 +556,30 @@ export default function PortalPage() {
     return keys.some((key) => progressMap?.[key]?.completed || completedIds.includes(key));
   };
 
-  const currentProgress = getLectureProgress(lectureProgress, activeVideo);
+  // Use this wherever an approval is shown or counted: lectureProgress alone is the student's own word.
+  const getReviewedProgress = (student, courseId, lecture) =>
+    applyAdminReview(
+      getLectureProgress(getStudentCourseProgress(student, courseId).lectureProgress, lecture),
+      getAdminReview(student, courseId, getLectureProgressKeys(lecture))
+    );
+
+  const withAdminReview = (student, courseId, lectureId, reviewPatch) => ({
+    ...student,
+    adminReviews: {
+      ...(student?.adminReviews || {}),
+      [courseId]: {
+        ...(student?.adminReviews?.[courseId] || {}),
+        [lectureId]: { ...(student?.adminReviews?.[courseId]?.[lectureId] || {}), ...reviewPatch },
+      },
+    },
+  });
+
+  const getAdminReviewUpdates = (courseId, lectureId, reviewPatch) =>
+    Object.fromEntries(
+      Object.entries(reviewPatch).map(([field, value]) => [`adminReviews.${courseId}.${lectureId}.${field}`, value])
+    );
+
+  const currentProgress = getReviewedProgress(user, selectedCourseId, activeVideo);
 
   const requireBackupBeforeAdminMutation = (actionLabel) => {
     if (!isAdmin) {
@@ -3272,6 +3296,7 @@ export default function PortalPage() {
         "lectureProgress",
         "completedVideos",
         "courseProgress",
+        "adminReviews",
       ];
       const studentsCsvRows = studentRecords.map((student) => [
         student.uid || "",
@@ -3289,6 +3314,7 @@ export default function PortalPage() {
         JSON.stringify(student.lectureProgress || {}),
         JSON.stringify(student.completedVideos || []),
         JSON.stringify(student.courseProgress || {}),
+        JSON.stringify(student.adminReviews || {}),
       ].map((value) => `"${String(value).replace(/"/g, '""')}"`).join(","));
       const studentsCsvContent = [studentsCsvHeader.join(","), ...studentsCsvRows].join("\n");
       const studentsCsvFileName = `hmt-portal-students-${backupStamp}.csv`;
@@ -4317,31 +4343,35 @@ export default function PortalPage() {
       if (!docSnap.exists()) return;
 
       const courseId = adminAssignmentStudent?.courseId || selectedCourseId;
-      const courseProgress = getStudentCourseProgress(docSnap.data(), courseId);
-      const currentProgress = { ...courseProgress.lectureProgress };
-      const targetLecture = currentProgress[videoId] || {};
+      const lecture = courseVideos.find((video) => video.id === videoId) || { id: videoId };
+      const latest = getReviewedProgress(docSnap.data(), courseId, lecture);
+      const shownStudent = adminAssignmentStudent || allStudents.find((item) => item.uid === studentId);
+      const shown = getReviewedProgress(shownStudent, courseId, lecture);
+      if ((latest.homeworkFileURL || "") !== (shown.homeworkFileURL || "") || (latest.homeworkUploadedAt || "") !== (shown.homeworkUploadedAt || "")) {
+        setAdminAssignmentStudent((prev) => prev && prev.uid === studentId
+          ? { ...prev, ...docSnap.data(), ...getStudentCourseProgress(docSnap.data(), courseId), courseId }
+          : prev);
+        fetchStudents();
+        alert("The student has uploaded a new file. Please check the new file first, then approve or reject it.");
+        return;
+      }
+
       const feedbackKey = `${studentId}-${videoId}`;
       const feedback = (adminFeedbackTexts[feedbackKey] || "").trim();
-      const now = new Date().toISOString();
+      const review = {
+        homeworkStatus: status === "approve" ? "approved" : "rejected",
+        homeworkFeedback: feedback || (status === "approve"
+          ? "Approved by academy instructor."
+          : "Please review the assignment instructions and upload the corrected file."),
+        homeworkUploadedAt: latest.homeworkUploadedAt || "",
+        homeworkFileURL: latest.homeworkFileURL || "",
+        homeworkReviewedAt: new Date().toISOString(),
+        homeworkReviewedBy: user?.email || ADMIN_EMAIL,
+      };
 
-      if (status === "approve") {
-        targetLecture.homeworkApproved = true;
-        targetLecture.homeworkRejected = false;
-        targetLecture.homeworkFeedback = feedback || "Approved by academy instructor.";
-      } else {
-        targetLecture.homeworkApproved = false;
-        targetLecture.homeworkRejected = true;
-        targetLecture.homeworkDone = false;
-        targetLecture.homeworkFeedback = feedback || "Please review the assignment instructions and upload the corrected file.";
-      }
-      targetLecture.homeworkReviewedAt = now;
-
-      currentProgress[videoId] = targetLecture;
-      await updateDoc(studentRef, {
-        [getCourseProgressFieldPath(courseId, "lectureProgress")]: currentProgress,
-      });
+      await updateDoc(studentRef, getAdminReviewUpdates(courseId, videoId, review));
       setAdminAssignmentStudent((prev) => prev && prev.uid === studentId
-        ? { ...prev, ...getCourseProgressStatePatch(prev, courseId, { lectureProgress: currentProgress }) }
+        ? withAdminReview(prev, courseId, videoId, review)
         : prev);
       setAdminFeedbackTexts((prev) => ({ ...prev, [feedbackKey]: "" }));
       alert(`Assignment successfully ${status === "approve" ? "Approved" : "Rejected and sent back"}.`);
@@ -4368,6 +4398,11 @@ export default function PortalPage() {
       const currentProgress = courseProgress.lectureProgress;
       const existingProgress = getLectureProgress(currentProgress, lecture);
       const now = new Date().toISOString();
+      const confirmation = {
+        lectureConfirmed: true,
+        lectureConfirmedAt: now,
+        lectureConfirmedBy: user?.email || ADMIN_EMAIL,
+      };
       const updatedLectureProgress = {
         ...currentProgress,
         [lecture.id]: {
@@ -4384,17 +4419,18 @@ export default function PortalPage() {
       await updateDoc(studentRef, {
         [getCourseProgressFieldPath(courseId, "completedVideos")]: arrayUnion(lecture.id),
         [getCourseProgressFieldPath(courseId, "lectureProgress")]: updatedLectureProgress,
+        ...getAdminReviewUpdates(courseId, lecture.id, confirmation),
       });
 
       setAdminAssignmentStudent((prev) => prev ? {
-        ...prev,
+        ...withAdminReview(prev, courseId, lecture.id, confirmation),
         ...getCourseProgressStatePatch(prev, courseId, {
           completedVideos: [...new Set([...courseProgress.completedVideos, lecture.id])],
           lectureProgress: updatedLectureProgress,
         }),
       } : prev);
       await fetchStudents();
-      alert(`${lecture.title} was manually marked complete for ${studentData.name || "the student"}.`);
+      alert(`${lecture.title} was confirmed complete for ${studentData.name || "the student"}.`);
     } catch (err) {
       alert("Could not mark lecture complete: " + err.message);
     } finally {
@@ -4487,6 +4523,12 @@ export default function PortalPage() {
       alert("Choose a valid certificate issue date.");
       return;
     }
+    const stats = getStudentLectureStats(student);
+    if (stats.confirmed < courseVideos.length && !window.confirm(
+      `${student.name || "This student"} marked all lectures complete, but you have confirmed only ${stats.confirmed} of ${courseVideos.length}.\n`
+      + `Homework approved by you: ${stats.approved}.\n\n`
+      + "Lecture completion is the student's own record. Have you checked their work, and do you want to issue the certificate?"
+    )) return;
 
     try {
       const now = new Date().toISOString();
@@ -4573,18 +4615,15 @@ export default function PortalPage() {
     const completed = courseVideos.filter((video) => {
       return isLectureCompleted(lp, courseProgress.completedVideos, video);
     }).length;
-    const submitted = courseVideos.filter((video) => {
-      const progress = lp[video.id] || {};
-      return progress.homeworkDone || progress.homeworkFileURL || progress.homeworkNeedsManualReview;
-    }).length;
-    const pendingReview = courseVideos.filter((video) => {
-      const progress = lp[video.id] || {};
-      return (progress.homeworkDone || progress.homeworkFileURL || progress.homeworkNeedsManualReview) && !progress.homeworkApproved && !progress.homeworkRejected;
-    }).length;
-    const approved = courseVideos.filter((video) => lp[video.id]?.homeworkApproved).length;
-    const rejected = courseVideos.filter((video) => lp[video.id]?.homeworkRejected).length;
+    const reviewed = courseVideos.map((video) => getReviewedProgress(student, selectedCourseId, video));
+    const hasSubmission = (progress) => progress.homeworkDone || progress.homeworkFileURL || progress.homeworkNeedsManualReview;
+    const submitted = reviewed.filter(hasSubmission).length;
+    const pendingReview = reviewed.filter((progress) => hasSubmission(progress) && !progress.homeworkConfirmed && !progress.homeworkRejected).length;
+    const approved = reviewed.filter((progress) => progress.homeworkConfirmed).length;
+    const rejected = reviewed.filter((progress) => progress.homeworkRejected).length;
+    const confirmed = reviewed.filter((progress) => progress.lectureConfirmed).length;
 
-    return { completed, submitted, pendingReview, approved, rejected };
+    return { completed, submitted, pendingReview, approved, rejected, confirmed };
   };
 
   const adminStats = allStudents.reduce(
@@ -5695,6 +5734,9 @@ export default function PortalPage() {
                                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded border uppercase tracking-wider ${s.certificateIssued ? "text-green-700 bg-green-50 border-green-200" : "text-slate-600 bg-slate-50 border-slate-200"}`}>
                                         {s.certificateIssued ? "Issued & Verifiable" : "Course Complete"}
                                       </span>
+                                      <span className="text-[9px] font-semibold text-slate-600">
+                                        Confirmed by you: {studentStats.confirmed}/{courseVideos.length} lectures, {studentStats.approved} homework
+                                      </span>
                                       {s.certificateIssued ? (
                                         <>
                                           <span className="font-mono text-[9px] text-blue-800 break-all">
@@ -5751,7 +5793,7 @@ export default function PortalPage() {
                                 </td>
                                 <td className="hidden">
                                   {courseVideos.map((lec) => {
-                                    const progress = lp[lec.id] || {};
+                                    const progress = getReviewedProgress(s, selectedCourseId, lec);
                                     const hasSubmission = progress.homeworkDone || progress.homeworkFileURL || progress.homeworkNeedsManualReview;
                                     const feedbackKey = `${s.uid}-${lec.id}`;
                                     if (!hasSubmission) return null;
@@ -5759,9 +5801,9 @@ export default function PortalPage() {
                                       <div key={lec.id} className="bg-slate-50 p-2 rounded-xl border flex flex-col gap-1.5">
                                         <div className="flex justify-between items-center">
                                           <span className="font-bold text-[10px] text-slate-600">Lec {lec.id} Upload:</span>
-                                          {progress.homeworkApproved && <span className="text-green-600 font-black text-[9px] bg-green-50 px-1.5 rounded">APPROVED</span>}
+                                          {progress.homeworkConfirmed && <span className="text-green-600 font-black text-[9px] bg-green-50 px-1.5 rounded">APPROVED</span>}
                                           {progress.homeworkRejected && <span className="text-red-600 font-black text-[9px] bg-red-50 px-1.5 rounded">REJECTED</span>}
-                                          {!progress.homeworkApproved && !progress.homeworkRejected && <span className="text-amber-600 font-black text-[9px] bg-amber-50 px-1.5 rounded">PENDING REVIEWS</span>}
+                                          {!progress.homeworkConfirmed && !progress.homeworkRejected && <span className="text-amber-600 font-black text-[9px] bg-amber-50 px-1.5 rounded">PENDING REVIEWS</span>}
                                         </div>
                                         {isValidSubmissionUrl(progress.homeworkFileURL) ? (
                                           <a
@@ -7419,7 +7461,7 @@ export default function PortalPage() {
 
                   <div className="mt-3 space-y-2">
                     {visibleCourseVideos.map((video) => {
-                      const lp = getLectureProgress(lectureProgress, video);
+                      const lp = getReviewedProgress(user, selectedCourseId, video);
                       const done = isLectureCompleted(lectureProgress, completedVideos, video);
                       const lectureNumber = courseVideos.findIndex((courseVideo) => courseVideo.id === video.id) + 1;
 
@@ -7571,7 +7613,12 @@ export default function PortalPage() {
                     adminAssignmentStudent,
                     adminAssignmentStudent.courseId || selectedCourseId
                   );
-                  const progress = getLectureProgress(assignmentCourseProgress.lectureProgress, lecture);
+                  const progress = getReviewedProgress(
+                    adminAssignmentStudent,
+                    adminAssignmentStudent.courseId || selectedCourseId,
+                    lecture
+                  );
+                  const lectureConfirmed = progress.lectureConfirmed;
                   const lectureCompleted = isLectureCompleted(
                     assignmentCourseProgress.lectureProgress,
                     assignmentCourseProgress.completedVideos,
@@ -7588,9 +7635,11 @@ export default function PortalPage() {
                           <h3 className="mt-1 text-xs font-black text-slate-900 line-clamp-2">{lecture.title}</h3>
                         </div>
                         <span className={`rounded-full px-2 py-1 text-[9px] font-black ${
-                          lectureCompleted
+                          lectureConfirmed
                             ? "bg-green-100 text-green-700"
-                            : progress.homeworkApproved
+                            : lectureCompleted
+                            ? "bg-blue-100 text-blue-700"
+                            : progress.homeworkConfirmed
                             ? "bg-green-100 text-green-700"
                             : progress.homeworkRejected
                             ? "bg-red-100 text-red-700"
@@ -7598,24 +7647,26 @@ export default function PortalPage() {
                             ? "bg-amber-100 text-amber-700"
                             : "bg-slate-200 text-slate-500"
                         }`}>
-                          {lectureCompleted ? "Lecture Complete" : progress.homeworkApproved ? "Approved" : progress.homeworkRejected ? "Rejected" : hasSubmission ? "Pending" : "No Upload"}
+                          {lectureConfirmed ? "Lecture Confirmed" : lectureCompleted ? "Student Marked Complete" : progress.homeworkConfirmed ? "Approved" : progress.homeworkRejected ? "Rejected" : hasSubmission ? "Pending" : "No Upload"}
                         </span>
                       </div>
 
                       <button
                         type="button"
                         onClick={() => handleManualLectureCompletion(adminAssignmentStudent.uid, lecture)}
-                        disabled={lectureCompleted || manualCompletionSaving === `${adminAssignmentStudent.uid}-${lecture.id}`}
+                        disabled={lectureConfirmed || manualCompletionSaving === `${adminAssignmentStudent.uid}-${lecture.id}`}
                         className={`mt-3 w-full rounded-xl px-3 py-2 text-[10px] font-black transition ${
-                          lectureCompleted
+                          lectureConfirmed
                             ? "cursor-not-allowed bg-green-100 text-green-700"
                             : "bg-blue-600 text-white hover:bg-blue-700 disabled:bg-slate-300"
                         }`}
                       >
                         {manualCompletionSaving === `${adminAssignmentStudent.uid}-${lecture.id}`
                           ? "Saving..."
+                          : lectureConfirmed
+                          ? "Confirmed by Admin"
                           : lectureCompleted
-                          ? "Lecture Already Complete"
+                          ? "Confirm Lecture Complete"
                           : "Mark Lecture Complete Manually"}
                       </button>
 
@@ -7648,7 +7699,13 @@ export default function PortalPage() {
                             className="input py-2 text-xs bg-white"
                           />
 
-                          {progress.homeworkApproved ? (
+                          {progress.homeworkApproved && !progress.homeworkConfirmed && (
+                            <p className="rounded-xl bg-amber-50 border border-amber-200 p-2 text-[11px] font-semibold text-amber-800">
+                              Marked approved earlier, but there is no admin record of it. Please check the file and approve it again.
+                            </p>
+                          )}
+
+                          {progress.homeworkConfirmed ? (
                             <p className="rounded-xl bg-green-100 px-3 py-2 text-center text-[10px] font-black text-green-700">
                               Assignment Approved
                             </p>
