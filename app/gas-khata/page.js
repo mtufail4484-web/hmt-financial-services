@@ -2,7 +2,7 @@ import TrainingVideo from "./TrainingVideo";
 
 const APK = "/gas-khata/Gas-Khata.apk";
 const VIDEO = "MfFBHV4MSLI";
-const VERSION = "3.0";
+const VERSION = "3.2";
 const SIZE = "7.4 MB";
 const BUY = "https://wa.me/923422981356?text=" + encodeURIComponent("السلام علیکم! مجھے گیس کھاتہ ایپ کے بارے میں معلومات چاہییں۔");
 const SHARE = "https://wa.me/?text=" + encodeURIComponent("گیس کھاتہ: ایل پی جی دکان کا پورا حساب موبائل میں\nhttps://www.hmtfinancialservices.com/gas-khata");
@@ -60,6 +60,15 @@ const papers = [
     alt: "بل کا نمونہ جس میں سلنڈر، ریٹ، سابقہ رقم، وصول رقم اور بقایا لکھا ہے",
     title: "ہر فروخت کا بل",
     text: "سابقہ رقم، اس بل کی رقم، وصولی اور بقایا الگ الگ۔ سلنڈروں کا حساب بھی اسی بل پر۔ اوپر آپ کی دکان کا نام، پتہ اور فون نمبر۔",
+  },
+  {
+    img: "stock-report",
+    w: 1500,
+    h: 1379,
+    wide: true,
+    alt: "اسٹاک رپورٹ کا نمونہ جس میں ہر قسم کے بھرے، خالی، لگے ہوئے اور گاہکوں کے پاس سلنڈر لکھے ہیں",
+    title: "ہر قسم کے سلنڈر کی اسٹاک رپورٹ",
+    text: "کتنے سلنڈر بھرے ہیں، کتنے خالی اور کتنے گاہکوں کے پاس۔ ایجنسی سے کتنے آئے، کتنے فروخت ہوئے اور کتنے خالی واپس ملے، آج کا حساب یا پورے مہینے کا۔",
   },
 ];
 
@@ -152,11 +161,11 @@ export default function GasKhataPage() {
 
       <section id="bill" className="scroll-mt-4 bg-white">
         <div className="mx-auto max-w-6xl px-5 py-14">
-          <h2 className="text-3xl font-bold leading-[2.2]" style={ur}>بل اور کھاتہ آپ کی دکان کے نام سے</h2>
-          <p className="mt-2 max-w-2xl text-lg leading-[2.4] text-[#41505f]" style={ur}>صاف اردو میں، ایپ خود بناتی ہے۔ ایک بٹن دبائیں اور گاہک کو واٹس ایپ پر بھیج دیں۔</p>
+          <h2 className="text-3xl font-bold leading-[2.2]" style={ur}>بل، کھاتہ اور اسٹاک رپورٹ آپ کی دکان کے نام سے</h2>
+          <p className="mt-2 max-w-2xl text-lg leading-[2.4] text-[#41505f]" style={ur}>صاف اردو میں، ایپ خود بناتی ہے۔ ایک بٹن دبائیں اور واٹس ایپ پر بھیج دیں۔</p>
           <div className="mt-8 grid items-start gap-x-10 gap-y-12 lg:grid-cols-[1.45fr_1fr]">
             {papers.map((p) => (
-              <figure key={p.img}>
+              <figure key={p.img} className={p.wide ? "lg:col-span-2 lg:grid lg:grid-cols-[1.45fr_1fr] lg:items-center lg:gap-x-10" : undefined}>
                 <a href={`/gas-khata/${p.img}.webp`} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl shadow-lg ring-1 ring-[#d2dce6]">
                   <img src={`/gas-khata/${p.img}.webp`} alt={p.alt} width={p.w} height={p.h} loading="lazy" decoding="async" className="block h-auto w-full" />
                 </a>
