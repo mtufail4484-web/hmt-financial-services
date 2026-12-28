@@ -127,8 +127,53 @@ export function AdminHome({ todo, numbers, counts, onSection }) {
   );
 }
 
+const REMINDED_KEY = "hmt_lecture_reminders";
+const readReminded = () => {
+  try {
+    return JSON.parse(localStorage.getItem(REMINDED_KEY)) || {};
+  } catch {
+    return {};
+  }
+};
+
+/** Opens the student's WhatsApp chat with the reminder written. The admin presses send there. */
+function ReminderButton({ student, message }) {
+  // Remembered on this device only, so the admin can see who was already done.
+  const [openedAt, setOpenedAt] = useState(() => readReminded()[student.uid] || "");
+  const [copied, setCopied] = useState(false);
+  const chat = whatsAppLink(student.phoneNumber);
+  const remember = () => {
+    const now = new Date().toISOString();
+    try {
+      localStorage.setItem(REMINDED_KEY, JSON.stringify({ ...readReminded(), [student.uid]: now }));
+    } catch {
+      // Private browsing: the message still opens.
+    }
+    setOpenedAt(now);
+  };
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(message);
+      setCopied(true);
+      remember();
+    } catch {
+      alert("The message could not be copied on this phone.");
+    }
+  };
+  const look = `${quietButton} !border-[#9bd3b4] !bg-[#e5f6ec] !text-[#0c5a2f]`;
+
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+      {chat
+        ? <a href={`${chat}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer" onClick={remember} className={look}>Send lecture reminder</a>
+        : <button type="button" onClick={copy} className={look}>{copied ? "Copied" : "Copy lecture reminder"}</button>}
+      {openedAt && <span className="text-sm text-[#51617a]">Opened on {shortDate(openedAt)}</span>}
+    </div>
+  );
+}
+
 /** One student, short by default. "Manage" opens the account and certificate tools. */
-export function StudentCard({ student, role, canChangeRole, onRole, stats, total, isMainCourse, certificateId, certificateDate, onCertificateDate, onIssue, onOpenCertificate, onRevoke, onHomework, onResetPassword, onStatus, onDelete }) {
+export function StudentCard({ student, role, canChangeRole, onRole, stats, total, isMainCourse, certificateId, certificateDate, onCertificateDate, onIssue, onOpenCertificate, onRevoke, onHomework, onResetPassword, onStatus, onDelete, reminder }) {
   const [open, setOpen] = useState(false);
   const percent = total ? Math.round((stats.completed / total) * 100) : 0;
   const finished = total > 0 && stats.completed >= total;
@@ -164,6 +209,8 @@ export function StudentCard({ student, role, canChangeRole, onRole, stats, total
           <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={`${quietButton} px-3 ${open ? "!bg-[#e3ebf6]" : ""}`}>{open ? "Close" : "Manage"}</button>
         </div>
       </div>
+
+      {reminder && <ReminderButton student={student} message={reminder} />}
 
       {open && (
         <div className="mt-4 space-y-4 border-t border-[#e3ebf6] pt-4">

@@ -57,6 +57,7 @@ import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import { applyAdminReview, getAdminReview } from "../../lib/adminReview";
 import { getLectureQuiz } from "../../lib/lectureQuizzes";
 import CertificateModal from "./CertificateModal";
+import { buildLectureReminder, isReminderOpen } from "../../lib/lectureReminder";
 import { AdminHome, AdminShell, PersonRow, StudentCard } from "./AdminPanel";
 import { QUIZ_PASS_RATIO } from "./LectureQuiz";
 import PortalWelcome from "./PortalWelcome";
@@ -4599,6 +4600,27 @@ export default function PortalPage() {
   const isReadyForCertificate = (student, stats = getStudentLectureStats(student)) =>
     selectedCourseId === DEFAULT_COURSE.id && !student.certificateIssued && courseVideos.length > 0 && stats.completed >= courseVideos.length;
 
+  const getPendingLectures = (student) => {
+    const courseProgress = getStudentCourseProgress(student);
+    return courseVideos
+      .map((video, index) => ({ video, number: index + 1, title: video.title, videoId: video.videoId }))
+      .filter(({ video }) => !isLectureCompleted(courseProgress.lectureProgress, courseProgress.completedVideos, video));
+  };
+
+  // Active students of the main course who can still earn a certificate.
+  const hasLecturesLeft = (student) =>
+    selectedCourseId === DEFAULT_COURSE.id
+    && getEffectiveRole(student) === ROLES.STUDENT
+    && !student.certificateIssued
+    && !["deactivated", "struckOff"].includes(student.accountStatus)
+    && getPendingLectures(student).length > 0;
+
+  const getLectureReminder = (student) => {
+    if (!isReminderOpen() || !hasLecturesLeft(student)) return "";
+    const pending = getPendingLectures(student);
+    return buildLectureReminder({ name: student.name, pending, completed: courseVideos.length - pending.length });
+  };
+
   const adminStats = allStudents.reduce(
     (stats, student) => {
       const studentStats = getStudentLectureStats(student);
@@ -4707,6 +4729,7 @@ export default function PortalPage() {
         (adminFilter === "pending" && studentStats.pendingReview > 0) ||
         (adminFilter === "completed" && studentStats.completed >= courseVideos.length && courseVideos.length > 0) ||
         (adminFilter === "ready" && isReadyForCertificate(s, studentStats)) ||
+        (adminFilter === "left" && hasLecturesLeft(s)) ||
         (adminFilter === "rejected" && studentStats.rejected > 0) ||
         (adminFilter === "active" && (studentStats.completed > 0 || studentStats.submitted > 0)) ||
         (adminFilter === "deactivated" && s.accountStatus === "deactivated") ||
@@ -5024,6 +5047,7 @@ export default function PortalPage() {
                         ["all", "All", adminStats.totalStudents],
                         ["pending", "Homework to check"],
                         ["ready", "Ready for certificate", studentsReadyForCertificate],
+                        ["left", "Lectures left", allStudents.filter(hasLecturesLeft).length],
                         ["active", "Learning", adminStats.activeStudents],
                         ["completed", "Finished", adminStats.completedStudents],
                         ["rejected", "Homework sent back"],
@@ -5049,6 +5073,9 @@ export default function PortalPage() {
                     </div>
                   </div>
 
+                  {adminFilter === "left" && isReminderOpen() && filteredStudents.length > 0 && (
+                    <p className="rounded-2xl bg-[#e5f6ec] p-4 text-base text-[#0c5a2f]">Press &quot;Send lecture reminder&quot; on a student. WhatsApp opens with the Urdu message ready, with their name and lectures left. Read it, then press send.</p>
+                  )}
                   {filteredStudents.length === 0 && <p className={`${card} p-6 text-center text-base text-[#51617a]`}>No student matches. Change the search or choose All.</p>}
                   {paginatedStudents.map((s) => (
                     <StudentCard
@@ -5070,6 +5097,7 @@ export default function PortalPage() {
                       onResetPassword={() => handleAdminPasswordReset(s.email)}
                       onStatus={(status) => handleStudentStatus(s, status)}
                       onDelete={() => handleDeleteStudent(s)}
+                      reminder={getLectureReminder(s)}
                     />
                   ))}
                   {studentPaginationControls}
