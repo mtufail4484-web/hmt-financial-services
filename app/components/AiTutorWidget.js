@@ -138,7 +138,7 @@ export default function AiTutorWidget() {
   if (pathname === "/calculator") return null;
 
   return (
-    <div className={`fixed right-5 font-sans print:hidden ${isOpen ? "bottom-5 z-[60]" : isHome ? "bottom-28 z-50" : "bottom-5 z-50"}`}>
+    <div className={`fixed font-sans ${pathname === "/portal" && !isOpen ? "right-2 lg:right-5" : "right-5"} print:hidden ${isOpen ? "bottom-5 z-[60]" : isHome ? "bottom-28 z-50" : pathname === "/portal" ? "bottom-[4.75rem] z-30 origin-bottom-right scale-75 lg:bottom-5 lg:scale-100" : "bottom-5 z-50"}`}>
       {/* FLOATING TRIGGER BUTTON */}
       {!isOpen && (
         <button

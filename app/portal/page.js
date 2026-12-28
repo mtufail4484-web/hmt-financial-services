@@ -57,8 +57,11 @@ import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import { applyAdminReview, getAdminReview } from "../../lib/adminReview";
 import { getLectureQuiz } from "../../lib/lectureQuizzes";
 import CertificateModal from "./CertificateModal";
-import LectureQuiz, { QUIZ_PASS_RATIO } from "./LectureQuiz";
+import { AdminHome, AdminShell, PersonRow, StudentCard } from "./AdminPanel";
+import { QUIZ_PASS_RATIO } from "./LectureQuiz";
 import PortalWelcome from "./PortalWelcome";
+import StudentPortal from "./StudentPortal";
+import { card, primaryButton, quietButton, shortDate, shortTitle } from "./ui";
 
 const HMT_LOGO = "/hmt-logo-new.png?v=30";
 const WATCH_REQUIRED_RATIO = 0.6;
@@ -222,26 +225,6 @@ const StatusBadge = ({ done }) =>
     <span className="bg-amber-100 text-amber-700 text-[10px] font-black px-2 py-1 rounded-full">Pending</span>
   );
 
-const StudentAvatar = ({ user, size = "w-20 h-20" }) => {
-  const photoSrc = user?.photoURL || user?.photoDataURL;
-
-  if (photoSrc) {
-    return (
-      <img
-        src={photoSrc}
-        alt={user.name || "Student"}
-        className={`${size} rounded-full object-cover border-4 border-white shadow-lg`}
-      />
-    );
-  }
-
-  return (
-    <div className={`${size} rounded-full bg-gradient-to-br from-blue-100 to-amber-100 border-4 border-white shadow-lg flex items-center justify-center text-sm font-black text-blue-800`}>
-      HMT
-    </div>
-  );
-};
-
 const YoutubeIcon = ({ className = "" }) => (
   <svg viewBox="0 0 48 34" className={className} aria-hidden="true">
     <rect width="48" height="34" rx="8" fill="#ff0000" />
@@ -298,10 +281,9 @@ const MiniIcon = ({ type }) => {
 export default function PortalPage() {
   const [isSignUp, setIsSignUp] = useState(false);
   const [activeTab, setActiveTab] = useState("dashboard");
-  const [adminSubTab, setAdminSubTab] = useState("students");
-  const [studentTab, setStudentTab] = useState("learn");
-  const [lectureFilter, setLectureFilter] = useState("all");
-  const [showAllLectures, setShowAllLectures] = useState(false); // phones start with a short list
+  const [adminSubTab, setAdminSubTab] = useState("home");
+  const [studentTab, setStudentTab] = useState("home");
+  const [lecturesOpened, setLecturesOpened] = useState(false); // the video loads with the first visit to Lectures
   const lecturePickedRef = useRef(false); // the student chose or started a lecture
 
   const [email, setEmail] = useState("");
@@ -629,18 +611,9 @@ export default function PortalPage() {
 
   const progressPercent = Math.round((completedCount / courseVideos.length) * 100);
   const incompleteCourseVideos = courseVideos.filter((video) => !isLectureCompleted(lectureProgress, completedVideos, video));
-  const completedCourseVideos = courseVideos.filter((video) => isLectureCompleted(lectureProgress, completedVideos, video));
-  const visibleCourseVideos = lectureFilter === "completed"
-    ? completedCourseVideos
-    : lectureFilter === "todo"
-    ? incompleteCourseVideos
-    : courseVideos;
   const activeLectureIndex = courseVideos.findIndex((video) => video.id === activeVideo.id);
   const nextLecture = courseVideos[activeLectureIndex + 1];
   const lectureQuiz = getLectureQuiz(activeVideo.videoId);
-  // The short list on a phone starts at the open lecture
-  const shortListStart = Math.max(0, Math.min(visibleCourseVideos.findIndex((video) => video.id === activeVideo.id), visibleCourseVideos.length - 4));
-  const isCourseFullyCompleted = completedCount >= courseVideos.length;
   const hasCertificate = user?.certificateIssued === true;
   const canOpenCertificate = hasCertificate && CERTIFICATES_RELEASED;
   const certificateRecordId = user?.certificateId || `HMT-CERT-${user?.rollNo}`;
@@ -649,6 +622,7 @@ export default function PortalPage() {
   const activeUserRole = getEffectiveRole(user);
   const isOwner = activeUserRole === ROLES.OWNER;
   const isAdmin = activeUserRole === ROLES.OWNER || activeUserRole === ROLES.ADMIN;
+  const inAdminPanel = activeTab === "admin" && isAdmin;
   const isTeacher = activeUserRole === ROLES.OWNER || activeUserRole === ROLES.ADMIN || activeUserRole === ROLES.TEACHER;
 
   // Listen for Past Papers in Admin
@@ -2903,7 +2877,7 @@ export default function PortalPage() {
         youtubePlayerRef.current = null;
       }
     };
-  }, [activeVideo.id, activeVideo.videoId, user?.uid]);
+  }, [activeVideo.id, activeVideo.videoId, user?.uid, lecturesOpened, inAdminPanel]);
 
   useEffect(() => {
     if (!user || isLectureDone) return;
@@ -3016,24 +2990,13 @@ export default function PortalPage() {
   const openLecture = (video) => {
     lecturePickedRef.current = true;
     setActiveVideo(video);
-    // On a phone the list is far below the video
-    if (window.innerWidth < 1024) document.getElementById("current-lecture")?.scrollIntoView({ behavior: "smooth" });
+    setLecturesOpened(true);
+    setStudentTab("learn");
+    window.scrollTo({ top: 0 });
   };
 
   const openYouTube = () => {
     window.open(`https://www.youtube.com/watch?v=${activeVideo.videoId}`, "_blank");
-  };
-
-  const openFacebook = () => {
-    window.open(FACEBOOK_PAGE_URL, "_blank");
-  };
-
-  const openWhatsAppChannel = () => {
-    window.open(WHATSAPP_CHANNEL_URL, "_blank");
-  };
-
-  const openWhatsAppContact = () => {
-    window.open(WHATSAPP_CONTACT_URL, "_blank");
   };
 
   const handleDownloadFullBackup = async () => {
@@ -4633,6 +4596,9 @@ export default function PortalPage() {
     return { completed, submitted, pendingReview, approved, rejected, confirmed, quizzesPassed };
   };
 
+  const isReadyForCertificate = (student, stats = getStudentLectureStats(student)) =>
+    selectedCourseId === DEFAULT_COURSE.id && !student.certificateIssued && courseVideos.length > 0 && stats.completed >= courseVideos.length;
+
   const adminStats = allStudents.reduce(
     (stats, student) => {
       const studentStats = getStudentLectureStats(student);
@@ -4659,6 +4625,7 @@ export default function PortalPage() {
     }
   );
   const averageProgress = adminStats.totalStudents ? Math.round(adminStats.totalProgress / adminStats.totalStudents) : 0;
+  const studentsReadyForCertificate = allStudents.filter((student) => isReadyForCertificate(student)).length;
   const unansweredQuestions = allQuestions.filter((q) => !q.reply).length;
 
   const normalizeCityName = (city) => (city || "").trim().replace(/\s+/g, " ");
@@ -4695,42 +4662,39 @@ export default function PortalPage() {
   const currentAiInterest = allAiInterests.find((item) => item.studentId === user?.uid || item.id === user?.uid);
   const pendingAiInterests = allAiInterests.filter((item) => !item.contacted).length;
   const unreadAnnouncements = allAnnouncements.filter((announcement) => !readAnnouncementIds.includes(announcement.id));
+  const newReply = studentQuestions.find((q) => q.reply && !readAnnouncementIds.includes(`reply-${q.id}`));
   const studentNotifications = [
     ...unreadAnnouncements.slice(0, 3).map((announcement) => ({
       id: announcement.id,
+      go: "messages",
       tone: "amber",
       title: announcement.title || "New academy announcement",
       text: announcement.message || "A new update has been posted by HMT Success Academy.",
     })),
     currentProgress.homeworkRejected && {
+      go: "learn",
       tone: "red",
-      title: "Assignment needs revision",
-      text: currentProgress.homeworkFeedback || "Please upload the corrected assignment file.",
+      title: "Homework needs a correction",
+      text: currentProgress.homeworkFeedback || "Please send the corrected file.",
     },
     currentProgress.homeworkApproved && {
+      go: "learn",
       tone: "green",
-      title: "Assignment approved",
-      text: currentProgress.homeworkFeedback || "Your instructor has approved this lecture assignment.",
+      title: "Homework approved",
+      text: currentProgress.homeworkFeedback || "Your teacher approved your homework.",
     },
-    studentQuestions.some((q) => q.reply) && {
+    newReply && {
+      id: `reply-${newReply.id}`,
+      go: "messages",
       tone: "blue",
-      title: "Admin replied",
-      text: "A response is available in your forum questions section.",
+      title: "The academy answered you",
+      text: "Read the answer in Messages.",
     },
     canMarkLectureDone && {
+      go: "learn",
       tone: "green",
-      title: "Ready to finalize",
-      text: "You watched the required 60%. You can now mark this lecture as completed.",
-    },
-    hasCertificate && {
-      tone: "green",
-      title: "Your certificate is issued",
-      text: `Anyone can check it online with the number ${certificateRecordId}.`,
-    },
-    isCourseFullyCompleted && !hasCertificate && {
-      tone: "amber",
-      title: "All lectures done",
-      text: "The academy will check your work and issue your certificate.",
+      title: "You can complete your lecture",
+      text: "You watched enough of it. Mark it as completed now.",
     },
   ].filter(Boolean);
 
@@ -4742,6 +4706,7 @@ export default function PortalPage() {
         adminFilter === "all" ||
         (adminFilter === "pending" && studentStats.pendingReview > 0) ||
         (adminFilter === "completed" && studentStats.completed >= courseVideos.length && courseVideos.length > 0) ||
+        (adminFilter === "ready" && isReadyForCertificate(s, studentStats)) ||
         (adminFilter === "rejected" && studentStats.rejected > 0) ||
         (adminFilter === "active" && (studentStats.completed > 0 || studentStats.submitted > 0)) ||
         (adminFilter === "deactivated" && s.accountStatus === "deactivated") ||
@@ -4767,17 +4732,17 @@ export default function PortalPage() {
     : filteredStudents.slice(studentStartIndex, studentStartIndex + pageSize);
   const studentPaginationControls = (
     <div className="flex flex-col gap-3 border-t border-slate-200 pt-3 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-xs font-semibold text-slate-500">
+      <p className="text-sm font-semibold text-slate-500">
         Showing {filteredStudents.length ? studentStartIndex + 1 : 0}-{Math.min(studentStartIndex + paginatedStudents.length, filteredStudents.length)} of {filteredStudents.length} students
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <label className="flex items-center gap-2 text-xs font-bold text-slate-600">
+        <label className="flex items-center gap-2 text-sm font-bold text-slate-600">
           Rows per page
         <select
           aria-label="Rows per page"
           value={studentPageSize}
           onChange={(event) => setStudentPageSize(event.target.value)}
-          className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700"
+          className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-bold text-slate-700"
         >
           <option value="10">10</option>
           <option value="20">20</option>
@@ -4789,16 +4754,16 @@ export default function PortalPage() {
           type="button"
           onClick={() => setStudentPage((page) => Math.max(1, page - 1))}
           disabled={currentStudentPage <= 1}
-          className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Previous
         </button>
-        <span className="min-w-16 text-center text-xs font-bold text-slate-600">{currentStudentPage} / {totalStudentPages}</span>
+        <span className="min-w-16 text-center text-sm font-bold text-slate-600">{currentStudentPage} / {totalStudentPages}</span>
         <button
           type="button"
           onClick={() => setStudentPage((page) => Math.min(totalStudentPages, page + 1))}
           disabled={currentStudentPage >= totalStudentPages}
-          className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Next
         </button>
@@ -4903,969 +4868,234 @@ export default function PortalPage() {
     );
   }
 
+  const goToStudentTab = (tab) => {
+    if (tab === "learn") setLecturesOpened(true);
+    else youtubePlayerRef.current?.pauseVideo?.(); // time counts only while the lecture is on the screen
+    if (tab === "messages") {
+      allAnnouncements.forEach((post) => markAnnouncementRead(post.id));
+      studentQuestions.filter((q) => q.reply).forEach((q) => markAnnouncementRead(`reply-${q.id}`));
+    }
+    setStudentTab(tab);
+  };
+  const signOutOfPortal = () => {
+    auth.signOut();
+    setUser(null);
+    setPendingUserSession(null);
+    setTwoFactorRequired(false);
+    setTwoFactorVerified(false);
+    setTwoFactorInput("");
+    setUseBackupCodeMode(false);
+  };
+  const showStudents = (filter) => {
+    setAdminFilter(filter);
+    setAdminSubTab("students");
+    window.scrollTo({ top: 0 });
+  };
+  const openNewAnnouncement = () => {
+    setEditingAnnouncementId("");
+    setAnnouncementTitle("");
+    setAnnouncementText("");
+    setAnnouncementImageFile(null);
+    setShowAnnouncementModal(true);
+  };
+
   if (user) {
     return (
-      <div className="min-h-screen bg-[linear-gradient(135deg,#eef6ff_0%,#f8fbff_42%,#fff7ed_100%)]">
+      <div className="min-h-screen bg-[#f4f7fb]">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(portalStructuredData) }}
         />
-        <div className={`bg-gradient-to-r from-slate-950 via-blue-950 to-indigo-950 text-white px-4 shadow-xl shadow-blue-950/20 ${isAdmin ? "py-5" : "py-3 md:py-5"}`}>
-          <div className={`max-w-7xl mx-auto flex gap-3 md:flex-row md:items-center md:justify-between md:gap-4 ${isAdmin ? "flex-col" : "items-center justify-between"}`}>
-            <div className="flex min-w-0 items-center gap-3">
-              <img src={HMT_LOGO} alt="HMT" className={`object-contain md:w-16 md:h-16 ${isAdmin ? "w-12 h-12" : "hidden sm:block w-12 h-12"}`} />
-              <div className="min-w-0">
-                <h1 className="text-base md:text-2xl font-black leading-tight">HMT Success Academy</h1>
-                <p className="text-xs text-blue-100">{isAdmin ? "Professional Student Learning Portal" : `Welcome back, ${user.name || "Student"}`}</p>
-              </div>
-            </div>
-
-            <div className={isAdmin ? "portal-action-grid" : "flex shrink-0 gap-2"}>
-              {isAdmin && (
-                <button
-                  type="button"
-                  onClick={() => setActiveTab(activeTab === "admin" ? "dashboard" : "admin")}
-                  className="bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] md:text-xs font-black px-3 py-2 rounded-xl transition"
-                >
-                  {activeTab === "admin" ? "◀ Portal View" : "🛠️ Admin Panel"}
-                </button>
-              )}
-
-              {isAdmin ? (
-                <span className="inline-flex items-center justify-center rounded-xl border border-amber-300/40 bg-amber-400/15 px-3 py-2 text-[11px] font-black text-amber-200 md:text-xs">
-                  {isOwner ? "👑 Master Owner Account" : "🛡️ Verified Admin Account"}
-                </span>
-              ) : (
-                <button type="button" onClick={openProfileEditor} className="bg-white/10 hover:bg-white/20 text-white text-[11px] md:text-xs font-bold px-3 py-2 rounded-xl transition">
-                  Edit Profile
-                </button>
-              )}
-
-              {isAdmin && (
-                <button
-                  type="button"
-                  onClick={handleDownloadFullBackup}
-                  disabled={backupGenerating}
-                  className="bg-violet-600 hover:bg-violet-700 text-white text-[11px] md:text-xs font-bold px-3 py-2 rounded-xl transition disabled:bg-slate-200 disabled:text-slate-500"
-                >
-                  {backupGenerating ? "Preparing Backup..." : "Download Backup"}
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => {
-                  auth.signOut();
-                  setUser(null);
-                  setPendingUserSession(null);
-                  setTwoFactorRequired(false);
-                  setTwoFactorVerified(false);
-                  setTwoFactorInput("");
-                  setUseBackupCodeMode(false);
-                }}
-                className="bg-white/10 hover:bg-white/20 text-white text-[11px] md:text-xs font-bold px-3 py-2 rounded-xl transition sm:col-span-2 md:col-span-1"
-              >
-                Logout
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {activeTab !== "admin" && (
-          <div className="sticky top-0 z-30 border-b border-white/70 bg-white/90 px-3 py-2 backdrop-blur lg:hidden">
-            <div className="grid grid-cols-4 gap-1 rounded-2xl bg-slate-100 p-1">
-              {[
-                ["learn", "Learn"],
-                ["community", "Community"],
-                ["resources", "Resources"],
-                ["help", "Help & Links"],
-              ].map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setStudentTab(value)}
-                  className={`rounded-xl px-2 py-2 text-[11px] font-black transition ${
-                    studentTab === value ? "bg-slate-950 text-white shadow" : "text-slate-600"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {activeTab !== "admin" && (
-          <section className="mx-auto max-w-7xl px-3 pt-3 md:px-6 md:pt-6">
-            <div className="rounded-3xl bg-gradient-to-br from-[#0b1f3a] via-[#123c66] to-[#176b70] px-4 py-3 text-white shadow-lg shadow-cyan-950/10 md:px-7 md:py-5">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="min-w-0 truncate text-base font-black tracking-tight md:text-2xl">Assalam o Alaikum, {user.name?.split(" ")[0] || "student"}</h2>
-                <p className="shrink-0 text-xs font-black text-amber-300 md:text-base">{completedCount} of {courseVideos.length} lectures done</p>
-              </div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20" role="progressbar" aria-label="Course progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent}>
-                <div className="h-full rounded-full bg-amber-300" style={{ width: `${progressPercent}%` }} />
-              </div>
-            </div>
-          </section>
-        )}
-
-        <div className="max-w-7xl mx-auto p-3 md:p-6 grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-6">
-          <aside className={`lg:col-span-1 space-y-4 ${activeTab !== "admin" && !["resources", "help"].includes(studentTab) ? "hidden lg:block" : ""}`}>
-            <div className="overflow-hidden rounded-3xl border border-blue-100 bg-white shadow-sm">
-              <div className="bg-gradient-to-r from-blue-50 to-cyan-50 px-4 pb-4 pt-5 md:px-5">
-              <div className="text-center flex flex-col items-center">
-                <StudentAvatar user={user} size="w-20 h-20 md:w-24 md:h-24" />
-                <h2 className="font-black text-gray-900 mt-3 text-base md:text-lg">{user.name}</h2>
-                <p className="text-xs text-gray-500">{user.education || "Registered Student"}</p>
-                <p className="text-xs font-mono text-blue-700 font-bold mt-1">{user.rollNo}</p>
-              </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-2.5 p-4 sm:grid-cols-3 lg:grid-cols-1 md:p-5">
-                <div className="rounded-2xl bg-blue-50 p-3">
-                  <p className="text-[10px] uppercase font-bold text-blue-500">Learning Hours</p>
-                  <p className="text-lg md:text-xl font-black text-blue-900">{selectedCourseProgress.watchTimeMinutes} mins</p>
-                </div>
-
-                <div className="rounded-2xl bg-green-50 p-3">
-                  <p className="text-[10px] uppercase font-bold text-green-600">Course Progress</p>
-                  <p className="text-lg md:text-xl font-black text-green-800">{progressPercent}%</p>
-                  <div className="w-full h-1.5 bg-green-200 rounded-full mt-1.5 overflow-hidden">
-                    <div className="h-full bg-green-600" style={{ width: `${progressPercent}%` }} />
-                  </div>
-                </div>
-
-                {isAdmin && (
-                  <div className="rounded-2xl bg-slate-900 p-3 text-white">
-                    <p className="text-[10px] uppercase font-bold text-slate-300">Total Students</p>
-                    <p className="text-lg md:text-xl font-black">{totalStudents}</p>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="bg-gradient-to-br from-red-600 via-red-500 to-slate-950 text-white rounded-3xl shadow-md p-4 space-y-3">
-              <h4 className="font-black text-xs md:text-sm tracking-wide uppercase">🎁 Complete Tasks & Win!</h4>
-              <p className="text-[11px] leading-relaxed text-amber-50 opacity-95">
-                Get lecture updates, practice tasks, and course announcements directly from the academy.
-              </p>
-              <button onClick={openYouTube} className="w-full bg-slate-950 text-white font-black py-2 rounded-xl text-xs hover:bg-slate-900 transition">
-                🔔 Subscribe Channel Now
-              </button>
-            </div>
-
-            <div className="rounded-3xl border border-purple-200 bg-gradient-to-br from-slate-950 via-purple-950 to-indigo-900 p-4 text-white shadow-lg">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <span className="rounded-full bg-purple-400/20 text-purple-200 border border-purple-400/30 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
-                    📖 Official Digital Library
-                  </span>
-                  <h3 className="mt-2 text-base font-black text-white">HMT Digital Library</h3>
-                </div>
-                <span className="text-xl">📚</span>
-              </div>
-              <p className="mt-2 text-[11px] font-semibold leading-relaxed text-purple-100">
-                Access computer course textbooks, MS Office guides, ETEA & KPPSC solved books, and IT e-books.
-              </p>
-              <a
-                href="https://library.hmtfinancialservices.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 flex items-center justify-center gap-1.5 w-full rounded-2xl bg-amber-400 hover:bg-amber-300 py-2.5 text-xs font-black text-slate-950 transition shadow-md"
-              >
-                <span>🚀 Open Digital Library</span>
-                <span className="text-xs">↗</span>
-              </a>
-            </div>
-
-            <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
-              <p className="text-[10px] font-black uppercase tracking-wide text-blue-600">Help & Links</p>
-              <h3 className="mt-1 text-base font-black text-slate-900">Stay connected with HMT</h3>
-              <div className="mt-3 grid gap-2">
-                <a
-                  href="https://library.hmtfinancialservices.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-purple-700 py-2.5 text-xs font-black text-white transition hover:bg-purple-800 shadow-sm"
-                >
-                  📚 HMT Digital Library
-                </a>
-                <button type="button" onClick={openYouTube} className="w-full rounded-xl bg-red-600 py-2.5 text-xs font-black text-white transition hover:bg-red-700">
-                  YouTube Channel
-                </button>
-                <button type="button" onClick={openFacebook} className="w-full rounded-xl bg-blue-700 py-2.5 text-xs font-black text-white transition hover:bg-blue-800">
-                  Facebook Page
-                </button>
-                <button type="button" onClick={openWhatsAppContact} className="w-full rounded-xl bg-green-600 py-2.5 text-xs font-black text-white transition hover:bg-green-700">
-                  Contact Admin on WhatsApp
-                </button>
-                <button type="button" onClick={openWhatsAppChannel} className="w-full rounded-xl bg-emerald-600 py-2.5 text-xs font-black text-white transition hover:bg-emerald-700">
-                  WhatsApp Channel
-                </button>
-              </div>
-            </div>
-
-            <div className="rounded-3xl border border-cyan-200 bg-gradient-to-br from-slate-950 via-cyan-950 to-slate-900 p-4 text-white shadow-md">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-wide text-cyan-200">Next Course</p>
-                  <h3 className="mt-1 text-base font-black">{NEXT_COURSE.title}</h3>
-                </div>
-                <span className="rounded-full bg-cyan-300 px-2.5 py-1 text-[10px] font-black text-slate-950">
-                  {NEXT_COURSE.status}
-                </span>
-              </div>
-              <p className="mt-3 text-[11px] font-semibold leading-relaxed text-slate-200">{NEXT_COURSE.description}</p>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {NEXT_COURSE.topics.map((topic) => (
-                  <span key={topic} className="rounded-full bg-white/10 px-2 py-1 text-[10px] font-bold text-cyan-100">
-                    {topic}
-                  </span>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={handleRegisterAiInterest}
-                disabled={Boolean(currentAiInterest) || aiInterestSubmitting}
-                className="mt-4 w-full rounded-2xl bg-cyan-300 py-2.5 text-xs font-black text-slate-950 transition hover:bg-cyan-200 disabled:bg-white/20 disabled:text-cyan-100"
-              >
-                {aiInterestSubmitting ? "Registering..." : currentAiInterest ? "Interest Registered" : "Register Interest"}
-              </button>
-              {currentAiInterest && (
-                <p className="mt-2 text-center text-[10px] font-bold text-cyan-100">
-                  Status: {currentAiInterest.contacted ? "Admin contacted you" : "Waiting for admin contact"}
-                </p>
-              )}
-              <button
-                type="button"
-                onClick={openWhatsAppContact}
-                className="mt-2 w-full rounded-2xl bg-white/10 py-2 text-xs font-black text-cyan-100 transition hover:bg-white/15"
-              >
-                Ask on WhatsApp
-              </button>
-            </div>
-
-            <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5 space-y-2">
-              <h3 className="text-xs md:text-sm font-black text-gray-800">Academic Documents & Links</h3>
-
-              <button type="button" onClick={() => setShowCardModal(true)} className="w-full bg-slate-900 hover:bg-slate-800 text-white rounded-2xl py-2.5 text-xs font-bold transition">
-                Student ID Card
-              </button>
-
-              {canOpenCertificate && (
-                <button type="button" onClick={() => setShowCertModal(true)} className="w-full rounded-2xl bg-amber-600 hover:bg-amber-700 py-2.5 text-xs font-bold text-white transition">
-                  My Certificate
-                </button>
-              )}
-              {hasCertificate ? (
-                <a href={`/verify/${encodeURIComponent(certificateRecordId)}`} target="_blank" rel="noreferrer" className="block w-full rounded-2xl border border-amber-300 bg-amber-50 py-2.5 text-center text-xs font-bold text-amber-900 transition hover:bg-amber-100">
-                  Check My Certificate Online
-                </a>
-              ) : (
-                <p className="w-full rounded-2xl bg-gray-100 px-3 py-2.5 text-center text-xs font-bold text-gray-600">
-                  Certificate: finish all {courseVideos.length} lectures ({completedCount} done)
-                </p>
-              )}
-
-              <button
-                type="button"
-                onClick={handleInstallPortal}
-                className="w-full rounded-2xl bg-emerald-600 hover:bg-emerald-700 py-2.5 text-xs font-bold text-white transition"
-              >
-                Add Portal to Mobile
-              </button>
-
-              <a
-                href="https://library.hmtfinancialservices.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block w-full rounded-2xl bg-gradient-to-r from-purple-700 to-indigo-800 hover:from-purple-800 hover:to-indigo-900 py-2.5 text-center text-xs font-black text-white shadow-sm transition"
-              >
-                📚 HMT Digital Library
-              </a>
-
-              <a
-                href="/mock-test"
-                target="_blank"
-                rel="noreferrer"
-                className="block w-full rounded-2xl bg-cyan-700 hover:bg-cyan-800 py-2.5 text-center text-xs font-black text-white shadow-sm transition"
-              >
-                🎯 Mock Test Portal
-              </a>
-
-              <a
-                href="/tools"
-                className="block w-full rounded-2xl bg-slate-800 hover:bg-slate-900 py-2.5 text-center text-xs font-bold text-white transition"
-              >
-                Free Student Tools
-              </a>
-
-              <a
-                href={OFFICE_2021_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="block w-full rounded-2xl bg-blue-600 hover:bg-blue-700 py-2.5 text-center text-xs font-bold text-white transition"
-              >
-                Download Office 2021
-              </a>
-            </div>
-          </aside>
-
-          {activeTab === "admin" && isAdmin ? (
-            <main className="lg:col-span-3 space-y-4">
-              <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5 space-y-4">
-                <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 border-b pb-4">
-                  <div>
-                    <h2 className="text-xl md:text-2xl font-black text-slate-900">🛡️ Protected Admin Panel</h2>
-                    <p className="text-xs text-slate-500 mt-0.5">Control hub parameters for academy databases.</p>
-                    <p className="mt-1 text-[10px] font-mono text-slate-400">Admin UID: {user.uid}</p>
-                  </div>
-                  <div className="flex flex-wrap gap-2 w-full lg:w-auto">
-                    <button
-                      type="button"
-                      onClick={handleDownloadFullBackup}
-                      disabled={backupGenerating}
-                      className="px-3 py-2 text-xs font-bold rounded-xl border bg-violet-600 text-white border-violet-600 hover:bg-violet-700 disabled:bg-slate-200 disabled:text-slate-500 shadow-xs"
-                    >
-                      {backupGenerating ? "Preparing Backup..." : "Download Full Backup"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleSyncVerificationRecords}
-                      disabled={syncingVerificationRecords}
-                      className="px-3 py-2 text-xs font-bold rounded-xl border bg-amber-500 text-slate-950 border-amber-500 hover:bg-amber-400 disabled:bg-slate-200 disabled:text-slate-500 shadow-xs"
-                    >
-                      {syncingVerificationRecords ? "Syncing..." : "Sync Verify"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowAnnouncementModal(true)}
-                      className="px-3 py-2 text-xs font-bold rounded-xl border bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700 shadow-xs"
-                    >
-                      + New Announcement
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleStart2FaSetup}
-                      className={`px-3 py-2 text-xs font-bold rounded-xl border shadow-xs transition ${
-                        user?.twoFactorEnabled
-                          ? "bg-emerald-100 text-emerald-900 border-emerald-300 hover:bg-emerald-200"
-                          : "bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700 font-black"
-                      }`}
-                    >
-                      {user?.twoFactorEnabled ? "✅ 2FA Active" : "🔐 Setup Google 2FA"}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setAdminSubTab("announcements")}
-                    className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition ${adminSubTab === "announcements" ? "bg-amber-500 text-slate-950 border-amber-500 font-black shadow-xs" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}`}
-                  >
-                    Announcements ({allAnnouncements.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAdminSubTab("students")}
-                    className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition ${adminSubTab === "students" ? "bg-blue-600 text-white border-blue-600 font-black shadow-xs" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}`}
-                  >
-                    Students List
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAdminSubTab("lectures")}
-                    className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition ${adminSubTab === "lectures" ? "bg-blue-600 text-white border-blue-600 font-black shadow-xs" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}`}
-                  >
-                    Lectures ({courseVideos.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAdminSubTab("ai")}
-                    className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition ${adminSubTab === "ai" ? "bg-blue-600 text-white border-blue-600 font-black shadow-xs" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}`}
-                  >
-                    AI Interest ({pendingAiInterests})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAdminSubTab("mock_test")}
-                    className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition ${adminSubTab === "mock_test" ? "bg-purple-600 text-white border-purple-600 font-black shadow-xs" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}`}
-                  >
-                    🎯 Mock Test Candidates ({mockTestCandidates.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAdminSubTab("questions")}
-                    className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition relative ${adminSubTab === "questions" ? "bg-blue-600 text-white border-blue-600 font-black shadow-xs" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}`}
-                  >
-                    Forum Board ({allQuestions.filter(q => !q.reply).length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAdminSubTab("staff")}
-                    className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition ${adminSubTab === "staff" ? "bg-amber-500 text-slate-950 border-amber-500 font-black shadow-xs" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}`}
-                  >
-                    👑 Staff & Roles ({allStudents.filter(s => getEffectiveRole(s) !== ROLES.STUDENT).length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAdminSubTab("daily_quiz")}
-                    className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition ${adminSubTab === "daily_quiz" ? "bg-orange-500 text-white border-orange-500 font-black shadow-xs" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}`}
-                  >
-                    ⚡ Daily Quiz ({allDailyQuizzes.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAdminSubTab("rollno_slips")}
-                    className={`px-3.5 py-2 text-xs font-bold rounded-xl border transition ${adminSubTab === "rollno_slips" ? "bg-indigo-600 text-white border-indigo-600 font-black shadow-xs" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}`}
-                  >
-                    📇 Roll No Slips ({allRollNoSlips.length})
-                  </button>
-                </div>
-              </div>
-
-              <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4 shadow-sm space-y-3">
-                <div className="flex flex-col gap-3 md:flex-row md:items-end">
-                  <div className="flex-1">
-                    <label className="mb-1 block text-[11px] font-black uppercase text-slate-600">Active Course</label>
-                    <select
-                      value={selectedCourseId}
-                      onChange={(e) => {
-                        const nextCourseId = e.target.value;
-                        if (!nextCourseId) return;
-                        setSelectedCourseId(nextCourseId);
-                        loadCourseVideosForSelection(nextCourseId);
-                      }}
-                      className="input bg-white"
-                    >
-                      {courseCatalog.map((course) => (
-                        <option key={course.id} value={course.id}>{course.name}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="flex-1">
-                    <label className="mb-1 block text-[11px] font-black uppercase text-slate-600">Course Name</label>
-                    <input
-                      type="text"
-                      value={newCourseName}
-                      onChange={(e) => setNewCourseName(e.target.value)}
-                      className="input bg-white"
-                      placeholder="Excel Course"
-                    />
-                  </div>
-
-                  <div className="flex-[1.4]">
-                    <label className="mb-1 block text-[11px] font-black uppercase text-slate-600">YouTube Playlist Link</label>
-                    <input
-                      type="url"
-                      value={newCoursePlaylistUrl}
-                      onChange={(e) => setNewCoursePlaylistUrl(e.target.value)}
-                      className="input bg-white"
-                      placeholder="https://www.youtube.com/playlist?list=..."
-                    />
-                  </div>
-
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={handleAddCoursePlaylist}
-                      disabled={courseSaving}
-                      className="rounded-2xl bg-blue-600 px-4 py-3 text-[10px] font-black text-white hover:bg-blue-700 disabled:bg-slate-300 shadow-xs"
-                    >
-                      {courseSaving ? "Loading..." : "Add Playlist"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("dashboard")}
-                      className="rounded-2xl bg-slate-900 px-3 py-3 text-[10px] font-black text-white hover:bg-black shadow-xs"
-                    >
-                      👁️ Preview Player
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
-                {[
-                  ["Total Students", adminStats.totalStudents, "bg-slate-900 text-white", "Registered accounts", "all"],
-                  ["Active Learners", adminStats.activeStudents, "bg-blue-50 text-blue-900 border-blue-100", `${averageProgress}% average progress`, "active"],
-                  ["Pending Reviews", adminStats.pendingAssignments, "bg-amber-50 text-amber-900 border-amber-100", "Assignments waiting", "pending"],
-                  ["Course Completed", adminStats.completedStudents, "bg-emerald-50 text-emerald-900 border-emerald-100", "Ready for certificate", "completed"],
-                  ["Portal Visits", allStudents.reduce((sum, student) => sum + (student.visitCount || 0), 0), "bg-indigo-50 text-indigo-900 border-indigo-100", "Total student logins", "all"],
-                  ["Cities Covered", uniqueCities.length, "bg-cyan-50 text-cyan-900 border-cyan-100", "Student locations", "all"],
-                  ["Deactivated", inactiveStudents, "bg-slate-100 text-slate-800 border-slate-200", "Temporarily disabled", "deactivated"],
-                  ["Struck Off", struckOffStudents, "bg-red-50 text-red-900 border-red-100", "Removed from active list", "struckOff"],
-                ].map(([label, value, tone, detail, filterKey]) => (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={() => {
-                      setAdminSubTab("students");
-                      setAdminFilter(filterKey);
+        {inAdminPanel ? (
+          <AdminShell
+            section={adminSubTab}
+            onSection={setAdminSubTab}
+            counts={{ students: adminStats.pendingAssignments, questions: unansweredQuestions, ai: pendingAiInterests }}
+            onPortalView={() => setActiveTab("dashboard")}
+            onSignOut={signOutOfPortal}
+          >
+              {["students", "lectures"].includes(adminSubTab) && courseCatalog.length > 1 && (
+                <div className="flex items-center gap-3">
+                  <label htmlFor="admin-course" className="shrink-0 text-base font-bold">Course</label>
+                  <select
+                    id="admin-course"
+                    value={selectedCourseId}
+                    onChange={(e) => {
+                      if (!e.target.value) return;
+                      setSelectedCourseId(e.target.value);
+                      loadCourseVideosForSelection(e.target.value);
                     }}
-                    className={`rounded-3xl border p-4 shadow-sm text-left transition hover:scale-[1.02] cursor-pointer ${tone}`}
+                    className="input min-w-0 flex-1 bg-white font-bold sm:max-w-md"
                   >
-                    <p className="text-[10px] font-black uppercase opacity-75">{label}</p>
-                    <p className="mt-1 text-2xl font-black">{value}</p>
-                    <p className="mt-1 text-[11px] font-bold opacity-75">{detail}</p>
-                  </button>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className="bg-white rounded-3xl border p-4 shadow-sm">
-                  <p className="text-[10px] font-black uppercase text-slate-500">Assignment Quality</p>
-                  <div className="mt-3 grid grid-cols-2 gap-2 text-center">
-                    <div className="rounded-2xl bg-green-50 p-3">
-                      <p className="text-xl font-black text-green-700">{adminStats.approvedAssignments}</p>
-                      <p className="text-[10px] font-bold text-green-700">Approved</p>
-                    </div>
-                    <div className="rounded-2xl bg-red-50 p-3">
-                      <p className="text-xl font-black text-red-700">{adminStats.rejectedAssignments}</p>
-                      <p className="text-[10px] font-bold text-red-700">Rejected</p>
-                    </div>
-                  </div>
+                    {courseCatalog.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}
+                  </select>
                 </div>
-
-                <div className="bg-white rounded-3xl border p-4 shadow-sm">
-                  <p className="text-[10px] font-black uppercase text-slate-500">Support Queue</p>
-                  <p className="mt-2 text-3xl font-black text-indigo-700">{unansweredQuestions}</p>
-                  <p className="text-[11px] font-bold text-slate-500">Forum questions awaiting admin reply</p>
-                </div>
-
-                <div className="bg-white rounded-3xl border p-4 shadow-sm">
-                  <p className="text-[10px] font-black uppercase text-slate-500">Quick Filters</p>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {[
-                      ["all", "All"],
-                      ["active", "Active"],
-                      ["pending", "Pending Review"],
-                      ["rejected", "Needs Fix"],
-                      ["completed", "Completed"],
-                      ["deactivated", "Deactivated"],
-                      ["struckOff", "Struck Off"],
-                    ].map(([value, label]) => (
-                      <button
-                        key={value}
-                        type="button"
-                        onClick={() => setAdminFilter(value)}
-                        className={`rounded-xl px-2.5 py-1.5 text-[10px] font-black transition ${
-                          adminFilter === value ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white rounded-3xl border p-4 shadow-sm">
-                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-                  <div>
-                    <p className="text-[10px] font-black uppercase text-slate-500">City Wise Students</p>
-                    <p className="text-xs font-semibold text-slate-500 mt-0.5">Filter the database by student city.</p>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setCityFilter("all")}
-                      className={`rounded-xl px-2.5 py-1.5 text-[10px] font-black transition ${cityFilter === "all" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
-                    >
-                      All Cities
-                    </button>
-                    {cityStats.map((item) => (
-                      <button
-                        key={item.city}
-                        type="button"
-                        onClick={() => setCityFilter(item.city)}
-                        className={`rounded-xl px-2.5 py-1.5 text-[10px] font-black transition ${cityFilter === item.city ? "bg-blue-600 text-white" : "bg-blue-50 text-blue-700 hover:bg-blue-100"}`}
-                      >
-                        {item.city} ({item.count})
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
+              )}
 
               {studentLoadError && (
-                <div className="rounded-3xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-700">
-                  Student database could not load: {studentLoadError}
+                <div role="alert" className="rounded-2xl bg-[#fdecec] p-4 text-base font-semibold text-[#8f1a1a]">
+                  The student list could not load: {studentLoadError}
                 </div>
               )}
 
-              {adminSubTab === "announcements" ? (
-                <div className="rounded-3xl border bg-white p-4 shadow-sm">
+              {adminSubTab === "home" ? (
+                <AdminHome
+                  counts={{ students: adminStats.pendingAssignments, questions: unansweredQuestions, ai: pendingAiInterests }}
+                  onSection={setAdminSubTab}
+                  todo={[
+                    { label: "Homework to check", count: adminStats.pendingAssignments, onOpen: () => showStudents("pending") },
+                    { label: "Questions to answer", count: unansweredQuestions, onOpen: () => { setForumFilter("unanswered"); setAdminSubTab("questions"); } },
+                    { label: "Ready for a certificate", count: studentsReadyForCertificate, onOpen: () => showStudents("ready") },
+                    { label: "New names for the AI course", count: pendingAiInterests, onOpen: () => setAdminSubTab("ai") },
+                  ]}
+                  numbers={[
+                    { label: "Students", value: adminStats.totalStudents, detail: `From ${uniqueCities.length} ${uniqueCities.length === 1 ? "city" : "cities"}`, onOpen: () => showStudents("all") },
+                    { label: "Learning", value: adminStats.activeStudents, detail: "Started the course", onOpen: () => showStudents("active") },
+                    { label: "Finished", value: adminStats.completedStudents, detail: "All lectures done", onOpen: () => showStudents("completed") },
+                    { label: "Average progress", value: `${averageProgress}%`, detail: `${allStudents.reduce((sum, student) => sum + (student.visitCount || 0), 0)} visits in total`, onOpen: () => showStudents("all") },
+                  ]}
+                />
+              ) : adminSubTab === "safety" ? (
+                <div className="grid gap-4 md:grid-cols-3">
+                  <section className={`${card} flex flex-col p-5`}>
+                    <h3 className="text-lg font-extrabold">Full backup</h3>
+                    <p className="mt-1 flex-1 text-base text-[#43536c]">Saves all academy records in one file. Keep it in a safe place.</p>
+                    <button type="button" onClick={handleDownloadFullBackup} disabled={backupGenerating} className={`${primaryButton} mt-4`}>{backupGenerating ? "Preparing..." : "Download backup"}</button>
+                  </section>
+                  <section className={`${card} flex flex-col p-5`}>
+                    <h3 className="text-lg font-extrabold">Google 2FA</h3>
+                    <p className="mt-1 flex-1 text-base text-[#43536c]">{user?.twoFactorEnabled ? "On. A code from your phone is needed to sign in." : "Off. Turn it on so that the password alone is not enough."}</p>
+                    <button type="button" onClick={handleStart2FaSetup} className={`${primaryButton} mt-4`}>{user?.twoFactorEnabled ? "2FA settings" : "Turn on 2FA"}</button>
+                  </section>
+                  <section className={`${card} flex flex-col p-5`}>
+                    <h3 className="text-lg font-extrabold">Online verification</h3>
+                    <p className="mt-1 flex-1 text-base text-[#43536c]">Writes the public records again if a student card does not verify online.</p>
+                    <button type="button" onClick={handleSyncVerificationRecords} disabled={syncingVerificationRecords} className={`${primaryButton} mt-4`}>{syncingVerificationRecords ? "Updating..." : "Update records"}</button>
+                  </section>
+                </div>
+              ) : adminSubTab === "announcements" ? (
+                <div className="rounded-2xl border bg-white p-4 shadow-sm border-[#d3deec]">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <h3 className="text-sm font-black text-slate-900">Manage Announcements</h3>
-                      <p className="mt-0.5 text-xs font-semibold text-slate-500">Edit or remove updates shown to all students.</p>
+                      <h3 className="text-sm font-bold text-[#10203a]">All announcements</h3>
+                      <p className="mt-0.5 text-sm font-semibold text-[#51617a]">Every student sees these in Messages.</p>
                     </div>
-                    <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-black text-amber-700">{allAnnouncements.length} total</span>
+                    <button type="button" onClick={openNewAnnouncement} className={primaryButton}>New announcement</button>
                   </div>
                   {allAnnouncements.length > 0 ? (
                     <div className="mt-3 space-y-2">
                       {allAnnouncements.map((announcement) => (
-                        <div key={announcement.id} className="flex flex-col gap-2 rounded-2xl border bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div key={announcement.id} className="flex flex-col gap-2 rounded-2xl border bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between border-[#d3deec]">
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-black text-slate-900">{announcement.title || "Untitled announcement"}</p>
-                            <p className="mt-0.5 line-clamp-1 text-xs font-medium text-slate-500">{announcement.message}</p>
+                            <p className="truncate text-sm font-bold text-[#10203a]">{announcement.title || "Untitled announcement"}</p>
+                            <p className="mt-0.5 line-clamp-1 text-sm font-medium text-[#51617a]">{announcement.message}</p>
                           </div>
                           <div className="flex shrink-0 gap-2">
-                            <button type="button" onClick={() => handleEditAnnouncement(announcement)} className="rounded-xl bg-blue-100 px-3 py-2 text-xs font-black text-blue-700 hover:bg-blue-200">Edit</button>
-                            <button type="button" onClick={() => handleDeleteAnnouncement(announcement)} className="rounded-xl bg-red-100 px-3 py-2 text-xs font-black text-red-700 hover:bg-red-200">Delete</button>
+                            <button type="button" onClick={() => handleEditAnnouncement(announcement)} className="rounded-xl bg-blue-100 px-3 py-2 text-sm font-bold text-blue-700 hover:bg-blue-200">Edit</button>
+                            <button type="button" onClick={() => handleDeleteAnnouncement(announcement)} className="rounded-xl bg-red-100 px-3 py-2 text-sm font-bold text-red-700 hover:bg-red-200">Delete</button>
                           </div>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="mt-3 rounded-2xl bg-slate-50 p-4 text-center text-xs font-semibold text-slate-400">No announcements posted yet.</p>
+                    <p className="mt-3 rounded-2xl bg-slate-50 p-4 text-center text-sm font-semibold text-[#51617a]">No announcements posted yet.</p>
                   )}
                 </div>
               ) : adminSubTab === "students" ? (
                 <>
-                  <div className="bg-white rounded-3xl shadow-sm border p-4">
-                    <div className="relative">
-                      <label htmlFor="student-record-search" className="sr-only">Search student records</label>
-                      <span className="absolute left-3.5 top-3 text-gray-400 text-sm">🔍</span>
+                  <div className={`${card} space-y-3 p-4`}>
+                    <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_13rem]">
                       <input
                         id="student-record-search"
-                        type="text"
-                        placeholder="Search student records dynamically by Name, Roll No, or City..."
+                        type="search"
+                        aria-label="Search students"
+                        placeholder="Search by name, roll no, phone or city"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="input pl-10 w-full"
+                        className="input bg-white"
                       />
+                      <select aria-label="City" value={cityFilter} onChange={(e) => setCityFilter(e.target.value)} className="input bg-white">
+                        <option value="all">All cities</option>
+                        {cityStats.map((item) => <option key={item.city} value={item.city}>{item.city} ({item.count})</option>)}
+                      </select>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        ["all", "All", adminStats.totalStudents],
+                        ["pending", "Homework to check"],
+                        ["ready", "Ready for certificate", studentsReadyForCertificate],
+                        ["active", "Learning", adminStats.activeStudents],
+                        ["completed", "Finished", adminStats.completedStudents],
+                        ["rejected", "Homework sent back"],
+                        ["deactivated", "Deactivated", inactiveStudents],
+                        ["struckOff", "Struck off", struckOffStudents],
+                      ].map(([value, label, count]) => (
+                        <button
+                          key={value}
+                          type="button"
+                          aria-pressed={adminFilter === value}
+                          onClick={() => setAdminFilter(value)}
+                          className={`rounded-full px-3.5 py-2 text-sm font-bold transition ${adminFilter === value ? "bg-[#0b4fb3] text-white" : "bg-[#e3ebf6] text-[#2b3b54] hover:bg-[#d5e1f1]"}`}
+                        >
+                          {label}{count === undefined ? "" : ` (${count})`}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                      <span className="font-bold">Download this list:</span>
+                      <button type="button" onClick={downloadStudentReportPdf} className="rounded-lg px-2 py-1.5 font-bold text-[#0b4fb3] hover:bg-[#eef4fc]">PDF</button>
+                      <button type="button" onClick={downloadStudentReportExcel} className="rounded-lg px-2 py-1.5 font-bold text-[#0b4fb3] hover:bg-[#eef4fc]">Excel</button>
+                      <button type="button" onClick={downloadStudentReportCsv} className="rounded-lg px-2 py-1.5 font-bold text-[#0b4fb3] hover:bg-[#eef4fc]">CSV</button>
                     </div>
                   </div>
 
-                  <div className="bg-white rounded-3xl shadow-sm border p-4 overflow-hidden">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3">
-                      <h3 className="font-black text-gray-900 text-sm">Complete Student Database ({filteredStudents.length})</h3>
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={downloadStudentReportPdf}
-                          className="bg-slate-900 hover:bg-black text-white text-[10px] font-black px-3 py-2 rounded-xl transition"
-                        >
-                          PDF Report
-                        </button>
-                        <button
-                          type="button"
-                          onClick={downloadStudentReportCsv}
-                          className="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black px-3 py-2 rounded-xl transition"
-                        >
-                          CSV Report
-                        </button>
-                        <button
-                          type="button"
-                          onClick={downloadStudentReportExcel}
-                          className="bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black px-3 py-2 rounded-xl transition"
-                        >
-                          Excel Report
-                        </button>
-                      </div>
-                    </div>
-                    {studentPaginationControls}
-                    <div className="table-scroll-container">
-                      <table className="w-full text-xs min-w-[1440px] text-left border-collapse">
-                        <thead>
-                          <tr className="bg-slate-100 text-slate-700 font-bold">
-                            <th className="p-3 rounded-l-xl">Student Name</th>
-                            <th className="p-3">Roll No</th>
-                            <th className="p-3">Login Details</th>
-                            <th className="p-3">City</th>
-                            <th className="p-3">Phone / WhatsApp</th>
-                            <th className="p-3">Lectures Done</th>
-                            <th className="p-3">Visits</th>
-                            <th className="p-3">Status</th>
-                            <th className="p-3">System Role</th>
-                            <th className="p-3">Assignments</th>
-                            <th className="p-3 animate-pulse text-amber-700">Certificate</th>
-                            <th className="p-3 rounded-r-xl">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {paginatedStudents.map((s) => {
-                            const selectedStudentCourseProgress = getStudentCourseProgress(s);
-                            const lp = selectedStudentCourseProgress.lectureProgress;
-                            const studentStats = getStudentLectureStats(s);
-                            const certificateDate = certificateIssueDates[s.uid] || getCertificateDateInputValue(s.certificateIssuedAt);
-                            const studentProgressPercent = courseVideos.length ? Math.round((studentStats.completed / courseVideos.length) * 100) : 0;
-                            const firstSubmittedWork = courseVideos
-                              .map((lecture) => lp[lecture.id])
-                              .find((progress) => isValidSubmissionUrl(progress?.homeworkFileURL));
-                            return (
-                              <tr key={s.uid} className="border-b hover:bg-slate-50 transition">
-                                <td className="p-3 font-bold text-gray-900 flex items-center gap-2">
-                                  {s.photoURL || s.photoDataURL ? (
-                                    <img src={s.photoURL || s.photoDataURL} alt="" className="w-6 h-6 rounded-full object-cover" />
-                                  ) : (
-                                    <span className="text-sm">🎓</span>
-                                  )}
-                                  {s.name}
-                                </td>
-                                <td className="p-3 font-mono text-blue-700 font-bold">{s.rollNo}</td>
-                                <td className="p-3">
-                                  <div className="space-y-1.5">
-                                    <div className="font-mono text-[11px] text-slate-800">{s.email || "No email saved"}</div>
-                                    <div className="flex flex-wrap gap-1">
-                                      <button
-                                        type="button"
-                                        onClick={() => handleAdminPasswordReset(s.email)}
-                                        className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-[9px] px-2 py-1 rounded transition"
-                                      >
-                                        Reset Email
-                                      </button>
-                                    </div>
-                                  </div>
-                                </td>
-                                <td className="p-3 text-gray-700">{s.city || "N/A"}</td>
-                                <td className="p-3 text-gray-700">{s.phoneNumber || "N/A"}</td>
-                                <td className="p-3">
-                                  <div className="space-y-1">
-                                    <span className="bg-slate-100 text-slate-800 font-bold px-2 py-0.5 rounded-full">
-                                      {studentStats.completed} / {courseVideos.length}
-                                    </span>
-                                    <div className="h-1.5 w-24 rounded-full bg-slate-200 overflow-hidden">
-                                      <div className="h-full bg-blue-600" style={{ width: `${studentProgressPercent}%` }} />
-                                    </div>
-                                    <p className="text-[10px] font-bold text-slate-500">{studentProgressPercent}% progress</p>
-                                  </div>
-                                </td>
-                                <td className="p-3">
-                                  <div className="font-black text-slate-900">{s.visitCount || 0}</div>
-                                  <div className="text-[10px] font-semibold text-slate-400">{s.lastVisitedAt ? s.lastVisitedAt.split("T")[0] : "No visit"}</div>
-                                </td>
-                                <td className="p-3">
-                                  <span className={`rounded-full px-2 py-1 text-[10px] font-black ${
-                                    s.accountStatus === "deactivated"
-                                      ? "bg-slate-100 text-slate-700"
-                                      : s.accountStatus === "struckOff"
-                                      ? "bg-red-100 text-red-700"
-                                      : "bg-green-100 text-green-700"
-                                  }`}>
-                                    {s.accountStatus === "deactivated" ? "Deactivated" : s.accountStatus === "struckOff" ? "Struck Off" : "Active"}
-                                  </span>
-                                </td>
-                                 <td className="p-3">
-                                   {isOwner && s.uid !== OWNER_UID && s.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase() ? (
-                                     <select
-                                       aria-label={`Change role for ${s.name || "student"}`}
-                                       value={getEffectiveRole(s)}
-                                       onChange={(e) => handleAssignUserRole(s, e.target.value)}
-                                       className="input bg-white text-[11px] py-1 px-2 font-bold border-amber-300 rounded-lg shadow-xs"
-                                     >
-                                       <option value={ROLES.STUDENT}>📚 Student</option>
-                                       <option value={ROLES.TEACHER}>🎓 Teacher</option>
-                                       <option value={ROLES.ADMIN}>🛠️ Admin</option>
-                                     </select>
-                                   ) : (
-                                     <span className={`rounded-full px-2.5 py-1 text-[10px] font-black ${
-                                       getEffectiveRole(s) === ROLES.OWNER
-                                         ? "bg-amber-100 text-amber-900 border border-amber-300"
-                                         : getEffectiveRole(s) === ROLES.ADMIN
-                                         ? "bg-purple-100 text-purple-800"
-                                         : getEffectiveRole(s) === ROLES.TEACHER
-                                         ? "bg-blue-100 text-blue-800"
-                                         : "bg-slate-100 text-slate-700"
-                                     }`}>
-                                       {getEffectiveRole(s) === ROLES.OWNER ? "👑 Owner" : getEffectiveRole(s) === ROLES.ADMIN ? "🛠️ Admin" : getEffectiveRole(s) === ROLES.TEACHER ? "🎓 Teacher" : "📚 Student"}
-                                     </span>
-                                   )}
-                                 </td>
-                                <td className="p-3">
-                                  <div className="flex flex-col gap-2">
-                                    {firstSubmittedWork ? (
-                                      <a
-                                        href={firstSubmittedWork.homeworkFileURL}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="bg-blue-600 text-white px-3 py-1 rounded text-sm font-semibold hover:bg-blue-700 text-center"
-                                      >
-                                        👁️ View Work
-                                      </a>
-                                    ) : (
-                                      <span className="text-gray-400 text-sm">Pending Submission</span>
-                                    )}
-                                    <button
-                                      type="button"
-                                      onClick={() => setAdminAssignmentStudent({
-                                        ...s,
-                                        ...getStudentCourseProgress(s, selectedCourseId),
-                                        courseId: selectedCourseId,
-                                      })}
-                                      className={`rounded-xl px-3 py-2 text-[10px] font-black transition ${
-                                        studentStats.submitted > 0
-                                          ? "bg-slate-900 text-white hover:bg-black"
-                                          : "bg-slate-100 text-slate-500"
-                                      }`}
-                                    >
-                                      Check Assignments ({studentStats.submitted})
-                                    </button>
-                                  </div>
-                                  {studentStats.pendingReview > 0 && (
-                                    <p className="mt-1 text-[10px] font-black text-amber-600">{studentStats.pendingReview} pending review</p>
-                                  )}
-                                </td>
-                                <td className="p-3">
-                                  {selectedCourseId !== DEFAULT_COURSE.id ? (
-                                    <span className="block w-36 text-center text-[10px] font-semibold text-slate-500">
-                                      Computer course certificates are managed separately.
-                                    </span>
-                                  ) : s.certificateIssued || studentStats.completed >= courseVideos.length ? (
-                                    <div className="flex flex-col gap-1.5 w-40 text-center">
-                                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded border uppercase tracking-wider ${s.certificateIssued ? "text-green-700 bg-green-50 border-green-200" : "text-slate-600 bg-slate-50 border-slate-200"}`}>
-                                        {s.certificateIssued ? "Issued & Verifiable" : "Course Complete"}
-                                      </span>
-                                      <span className="text-[9px] font-semibold text-slate-600">
-                                        Confirmed by you: {studentStats.confirmed}/{courseVideos.length} lectures, {studentStats.approved} homework. Quizzes passed: {studentStats.quizzesPassed}
-                                      </span>
-                                      {s.certificateIssued ? (
-                                        <>
-                                          <span className="font-mono text-[9px] text-blue-800 break-all">
-                                            {s.certificateId || `HMT-CERT-${normalizeRollNo(s.rollNo)}`}
-                                          </span>
-                                          <span className="text-[9px] text-slate-500">
-                                            Issued {new Date(s.certificateIssuedAt).toLocaleDateString()}
-                                          </span>
-                                        </>
-                                      ) : (
-                                        <>
-                                          <label className="text-left text-[9px] font-bold text-slate-600" htmlFor={`certificate-date-${s.uid}`}>Issue date</label>
-                                          <input
-                                            id={`certificate-date-${s.uid}`}
-                                            type="date"
-                                            value={certificateDate}
-                                            onChange={(event) => setCertificateIssueDates((previous) => ({ ...previous, [s.uid]: event.target.value }))}
-                                            className="w-full rounded border border-slate-300 px-2 py-1 text-[10px] font-semibold"
-                                          />
-                                        <button
-                                          type="button"
-                                          onClick={() => handleIssueCertificate(s, certificateDate)}
-                                          className="bg-amber-500 hover:bg-amber-600 text-slate-950 px-2 py-1.5 rounded text-[10px] font-black"
-                                        >
-                                          Mark Issued &amp; Verify
-                                        </button>
-                                        </>
-                                      )}
-                                      {s.certificateIssued && (
-                                        <button
-                                          type="button"
-                                          onClick={() => setSelectedAdminCertStudent(s)}
-                                          className="bg-amber-500 hover:bg-amber-600 text-slate-950 px-2 py-1.5 rounded text-[10px] font-black"
-                                        >
-                                          Open Certificate
-                                        </button>
-                                      )}
-                                      {s.certificateIssued && (
-                                        <button
-                                          type="button"
-                                          onClick={() => handleRevokeCertificate(s)}
-                                          className="bg-red-50 hover:bg-red-100 text-red-600 px-2 py-0.5 rounded text-[9px] font-bold"
-                                        >
-                                          Revoke Verification
-                                        </button>
-                                      )}
-                                    </div>
-                                  ) : (
-                                    <div className="text-center">
-                                      <span className="text-[10px] font-semibold text-slate-400 bg-slate-100/50 px-2 py-0.5 rounded">
-                                        {studentStats.completed}/{courseVideos.length} lectures
-                                      </span>
-                                    </div>
-                                  )}
-                                </td>
-                                <td className="p-3">
-                                  <div className="flex flex-wrap gap-1">
-                                    <button type="button" onClick={() => handleStudentStatus(s, "active")} className="rounded-lg bg-green-50 px-2 py-1 text-[9px] font-black text-green-700">Active</button>
-                                    <button type="button" onClick={() => handleStudentStatus(s, "deactivated")} className="rounded-lg bg-slate-100 px-2 py-1 text-[9px] font-black text-slate-700">Deactivate</button>
-                                    <button type="button" onClick={() => handleStudentStatus(s, "struckOff")} className="rounded-lg bg-red-50 px-2 py-1 text-[9px] font-black text-red-700">Struck Off</button>
-                                    <button type="button" onClick={() => handleDeleteStudent(s)} className="rounded-lg bg-red-600 px-2 py-1 text-[9px] font-black text-white">Delete</button>
-                                  </div>
-                                </td>
-                                <td className="hidden">
-                                  {courseVideos.map((lec) => {
-                                    const progress = getReviewedProgress(s, selectedCourseId, lec);
-                                    const hasSubmission = progress.homeworkDone || progress.homeworkFileURL || progress.homeworkNeedsManualReview;
-                                    const feedbackKey = `${s.uid}-${lec.id}`;
-                                    if (!hasSubmission) return null;
-                                    return (
-                                      <div key={lec.id} className="bg-slate-50 p-2 rounded-xl border flex flex-col gap-1.5">
-                                        <div className="flex justify-between items-center">
-                                          <span className="font-bold text-[10px] text-slate-600">Lec {lec.id} Upload:</span>
-                                          {progress.homeworkConfirmed && <span className="text-green-600 font-black text-[9px] bg-green-50 px-1.5 rounded">APPROVED</span>}
-                                          {progress.homeworkRejected && <span className="text-red-600 font-black text-[9px] bg-red-50 px-1.5 rounded">REJECTED</span>}
-                                          {!progress.homeworkConfirmed && !progress.homeworkRejected && <span className="text-amber-600 font-black text-[9px] bg-amber-50 px-1.5 rounded">PENDING REVIEWS</span>}
-                                        </div>
-                                        {isValidSubmissionUrl(progress.homeworkFileURL) ? (
-                                          <a
-                                            href={progress.homeworkFileURL}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="bg-blue-600 text-white px-3 py-1 rounded text-sm font-semibold hover:bg-blue-700 text-center"
-                                          >
-                                            👁️ View Work
-                                          </a>
-                                        ) : (
-                                          <span className="text-gray-400 text-sm">Pending Submission</span>
-                                        )}
-                                        {progress.homeworkFeedback && (
-                                          <p className="rounded-lg bg-white border px-2 py-1 text-[10px] font-semibold text-slate-600">
-                                            Feedback: {progress.homeworkFeedback}
-                                          </p>
-                                        )}
-                                        <input
-                                          type="text"
-                                          placeholder="Optional feedback for student..."
-                                          value={adminFeedbackTexts[feedbackKey] || ""}
-                                          onChange={(e) => setAdminFeedbackTexts((prev) => ({ ...prev, [feedbackKey]: e.target.value }))}
-                                          className="input py-1.5 text-[11px] bg-white"
-                                        />
-                                        <div className="flex gap-1 mt-0.5">
-                                          <button
-                                            type="button"
-                                            onClick={() => handleEvaluateAssignment(s.uid, lec.id, "approve")}
-                                            className="bg-green-600 hover:bg-green-700 text-white font-bold text-[9px] px-2 py-1 rounded transition"
-                                          >
-                                            Approve ✅
-                                          </button>
-                                          <button
-                                            type="button"
-                                            onClick={() => handleEvaluateAssignment(s.uid, lec.id, "reject")}
-                                            className="bg-red-600 hover:bg-red-700 text-white font-bold text-[9px] px-2 py-1 rounded transition"
-                                          >
-                                            Reject ❌
-                                          </button>
-                                        </div>
-                                      </div>
-                                    );
-                                  })}
-                                  {studentStats.submitted === 0 && (
-                                    <span className="text-gray-400 italic text-[11px]">No uploads submitted</span>
-                                  )}
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                    {studentPaginationControls}
-                  </div>
+                  {filteredStudents.length === 0 && <p className={`${card} p-6 text-center text-base text-[#51617a]`}>No student matches. Change the search or choose All.</p>}
+                  {paginatedStudents.map((s) => (
+                    <StudentCard
+                      key={s.uid}
+                      student={s}
+                      role={getEffectiveRole(s)}
+                      canChangeRole={isOwner && s.uid !== OWNER_UID && s.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()}
+                      onRole={(role) => handleAssignUserRole(s, role)}
+                      stats={getStudentLectureStats(s)}
+                      total={courseVideos.length}
+                      isMainCourse={selectedCourseId === DEFAULT_COURSE.id}
+                      certificateId={s.certificateId || `HMT-CERT-${normalizeRollNo(s.rollNo)}`}
+                      certificateDate={certificateIssueDates[s.uid] || getCertificateDateInputValue(s.certificateIssuedAt)}
+                      onCertificateDate={(date) => setCertificateIssueDates((previous) => ({ ...previous, [s.uid]: date }))}
+                      onIssue={() => handleIssueCertificate(s, certificateIssueDates[s.uid] || getCertificateDateInputValue(s.certificateIssuedAt))}
+                      onOpenCertificate={() => setSelectedAdminCertStudent(s)}
+                      onRevoke={() => handleRevokeCertificate(s)}
+                      onHomework={() => setAdminAssignmentStudent({ ...s, ...getStudentCourseProgress(s, selectedCourseId), courseId: selectedCourseId })}
+                      onResetPassword={() => handleAdminPasswordReset(s.email)}
+                      onStatus={(status) => handleStudentStatus(s, status)}
+                      onDelete={() => handleDeleteStudent(s)}
+                    />
+                  ))}
+                  {studentPaginationControls}
                 </>
               ) : adminSubTab === "lectures" ? (
                 <div className="grid grid-cols-1 xl:grid-cols-[0.9fr_1.4fr] gap-4">
-                  <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5">
+                  <details className={`${card} p-4 xl:col-span-2`}>
+                    <summary className="cursor-pointer text-base font-bold text-[#0b4fb3]">Add a new course from a YouTube playlist</summary>
+                    <div className="mt-3 grid gap-3 md:grid-cols-[1fr_1.4fr_auto] md:items-end">
+                      <label className="text-sm font-bold">Course name
+                        <input type="text" value={newCourseName} onChange={(e) => setNewCourseName(e.target.value)} className="input mt-1 bg-white" placeholder="Excel Course" />
+                      </label>
+                      <label className="text-sm font-bold">YouTube playlist link
+                        <input type="url" value={newCoursePlaylistUrl} onChange={(e) => setNewCoursePlaylistUrl(e.target.value)} className="input mt-1 bg-white" placeholder="https://www.youtube.com/playlist?list=..." />
+                      </label>
+                      <button type="button" onClick={handleAddCoursePlaylist} disabled={courseSaving} className={primaryButton}>{courseSaving ? "Loading..." : "Add course"}</button>
+                    </div>
+                  </details>
+                  <div className="bg-white rounded-2xl border p-4 md:p-5 border-[#d3deec]">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h3 className="font-black text-gray-900 text-base">{editingLectureId ? "Edit Lecture" : "Add New Lecture"}</h3>
-                        <p className="mt-0.5 text-xs font-semibold text-slate-500">Paste a YouTube link or video id. Students will see it in the course player.</p>
+                        <h3 className="font-bold text-[#10203a] text-base">{editingLectureId ? "Edit Lecture" : "Add New Lecture"}</h3>
+                        <p className="mt-0.5 text-sm font-semibold text-[#51617a]">Paste a YouTube link or video id. Students will see it in the course player.</p>
                       </div>
                       {editingLectureId && (
-                        <button type="button" onClick={resetLectureForm} className="rounded-xl bg-slate-100 px-3 py-1.5 text-[10px] font-black text-slate-600">
+                        <button type="button" onClick={resetLectureForm} className="rounded-xl bg-slate-100 px-3 py-1.5 text-sm font-bold text-slate-600">
                           Clear
                         </button>
                       )}
@@ -5911,25 +5141,25 @@ export default function PortalPage() {
                         type="button"
                         onClick={handleSaveLecture}
                         disabled={lectureSaving}
-                        className="w-full rounded-2xl bg-blue-600 px-4 py-3 text-xs font-black text-white shadow-sm transition hover:bg-blue-700 disabled:bg-slate-300"
+                        className="w-full rounded-2xl bg-[#0b4fb3] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#093f90] disabled:bg-slate-300"
                       >
                         {lectureSaving ? "Saving..." : editingLectureId ? "Update Lecture" : "Add Lecture"}
                       </button>
                     </div>
                   </div>
 
-                  <div className="rounded-3xl border border-orange-200 bg-orange-50 p-4 shadow-sm">
+                  <div className="self-start rounded-2xl border border-[#ecd48a] bg-[#fffaea] p-4 shadow-sm">
                     <div>
-                      <h3 className="text-base font-black text-slate-900">📁 Distribute Class Practice Materials</h3>
-                      <p className="mt-0.5 text-xs font-semibold text-orange-800">
+                      <h3 className="text-base font-bold text-[#10203a]">Send a practice file</h3>
+                      <p className="mt-0.5 text-sm font-semibold text-[#5f4700]">
                         Upload Excel, Word, or PDF practice files for a selected lecture module. Students will see a download alert on that lecture.
                       </p>
                     </div>
 
                     <div className="mt-4 space-y-3">
                       <div>
-                        <label className="mb-1 block text-[11px] font-black uppercase text-slate-600">
-                          Select Target Lecture Module
+                        <label className="mb-1 block text-sm font-bold text-slate-600">
+                          Lecture
                         </label>
                         <select
                           value={practiceLectureId}
@@ -5938,15 +5168,15 @@ export default function PortalPage() {
                         >
                           {courseVideos.map((lecture, index) => (
                             <option key={lecture.id} value={lecture.id}>
-                              Lecture {index + 1}: {lecture.title}
+                              Lecture {index + 1}: {shortTitle(lecture.title)}
                             </option>
                           ))}
                         </select>
                       </div>
 
                       <div>
-                        <label className="mb-1 block text-[11px] font-black uppercase text-slate-600">
-                          Upload Excel/Word/PDF File
+                        <label className="mb-1 block text-sm font-bold text-slate-600">
+                          Excel, Word or PDF file
                         </label>
                         <input
                           type="file"
@@ -5955,7 +5185,7 @@ export default function PortalPage() {
                           className="input bg-white"
                         />
                         {practiceFile && (
-                          <p className="mt-1 text-[11px] font-bold text-orange-800">
+                          <p className="mt-1 text-sm font-bold text-[#5f4700]">
                             Selected: {practiceFile.name}
                           </p>
                         )}
@@ -5965,55 +5195,55 @@ export default function PortalPage() {
                         type="button"
                         onClick={handleUploadPracticeFile}
                         disabled={practiceUploading || !practiceFile || !practiceLectureId}
-                        className="w-full rounded-2xl bg-orange-500 px-4 py-3 text-xs font-black text-slate-950 shadow-sm transition hover:bg-orange-400 disabled:bg-orange-100 disabled:text-orange-300"
+                        className="w-full rounded-2xl bg-[#0b4fb3] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#093f90] disabled:bg-[#dbe3ee] disabled:text-[#51617a]"
                       >
-                        {practiceUploading ? "Uploading Practice File..." : "Upload & Notify Students"}
+                        {practiceUploading ? "Uploading..." : "Send to students"}
                       </button>
                     </div>
                   </div>
 
-                  <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5">
+                  <div className="xl:col-span-2 bg-white rounded-2xl border p-4 md:p-5 border-[#d3deec]">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                       <div>
-                        <h3 className="font-black text-gray-900 text-base">Course Lecture Manager</h3>
-                        <p className="mt-0.5 text-xs font-semibold text-slate-500">Firestore lectures override the coded playlist after import or first save.</p>
+                        <h3 className="font-bold text-[#10203a] text-base">All lectures</h3>
+                        <p className="mt-0.5 text-sm font-semibold text-[#51617a]">Students see the lectures in this order.</p>
                       </div>
                       <button
                         type="button"
                         onClick={handleImportCurrentLectures}
                         disabled={lectureSaving}
-                        className="rounded-xl bg-slate-900 px-3 py-2 text-[10px] font-black text-white hover:bg-black disabled:bg-slate-300"
+                        className="rounded-xl bg-slate-900 px-3 py-2 text-sm font-bold text-white hover:bg-black disabled:bg-slate-300"
                       >
-                        Import Current Playlist
+                        Import playlist
                       </button>
                     </div>
 
                     <div className="mt-4 space-y-3">
                       {courseVideos.map((lecture, index) => (
-                        <div key={lecture.id} className="rounded-2xl border bg-slate-50 p-3">
+                        <div key={lecture.id} className="rounded-2xl border bg-slate-50 p-3 border-[#d3deec]">
                           <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-black text-blue-700">Lecture {index + 1}</span>
-                                <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-black text-slate-700">{lecture.duration} min</span>
+                                <span className="rounded-full bg-blue-100 px-2 py-0.5 text-sm font-bold text-blue-700">Lecture {index + 1}</span>
+                                <span className="rounded-full bg-slate-200 px-2 py-0.5 text-sm font-bold text-slate-700">{lecture.duration} min</span>
                               </div>
-                              <h4 className="mt-2 text-sm font-black text-slate-900">{lecture.title}</h4>
-                              <p className="mt-1 text-[11px] font-mono text-blue-700">{lecture.videoId}</p>
-                              {lecture.notes && <p className="mt-2 text-xs font-semibold text-slate-600">{lecture.notes}</p>}
-                              {lecture.assignment && <p className="mt-1 text-[11px] font-semibold text-amber-700">Assignment: {lecture.assignment}</p>}
+                              <h4 className="mt-2 text-sm font-bold text-[#10203a]">{lecture.title}</h4>
+                              <p className="mt-1 text-sm font-mono text-blue-700">{lecture.videoId}</p>
+                              {lecture.notes && <p className="mt-2 text-sm font-semibold text-slate-600">{lecture.notes}</p>}
+                              {lecture.assignment && <p className="mt-1 text-sm font-semibold text-amber-700">Assignment: {lecture.assignment}</p>}
                             </div>
                             <div className="flex shrink-0 gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => handleEditLecture(lecture)}
-                                className="rounded-xl bg-amber-500 px-3 py-2 text-[10px] font-black text-slate-950 hover:bg-amber-600"
+                                className="rounded-xl bg-amber-500 px-3 py-2 text-sm font-bold text-slate-950 hover:bg-amber-600"
                               >
                                 Edit
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleDeleteLecture(lecture)}
-                                className="rounded-xl bg-red-600 px-3 py-2 text-[10px] font-black text-white hover:bg-red-700"
+                                className="rounded-xl bg-[#fdecec] px-3 py-2 text-sm font-bold text-[#8f1a1a] hover:bg-[#fbdada]"
                               >
                                 Delete
                               </button>
@@ -6025,203 +5255,76 @@ export default function PortalPage() {
                   </div>
                 </div>
               ) : adminSubTab === "ai" ? (
-                <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div>
-                      <h3 className="font-black text-gray-900 text-base">AI Course Interest List</h3>
-                      <p className="mt-0.5 text-xs font-semibold text-slate-500">
-                        Students who registered interest for the upcoming Artificial Intelligence course.
-                      </p>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 text-center">
-                      <div className="rounded-2xl bg-cyan-50 px-4 py-2">
-                        <p className="text-lg font-black text-cyan-800">{allAiInterests.length}</p>
-                        <p className="text-[10px] font-bold text-cyan-700">Total</p>
-                      </div>
-                      <div className="rounded-2xl bg-amber-50 px-4 py-2">
-                        <p className="text-lg font-black text-amber-800">{pendingAiInterests}</p>
-                        <p className="text-[10px] font-bold text-amber-700">Pending</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {allAiInterests.length === 0 ? (
-                    <p className="rounded-2xl bg-slate-50 py-8 text-center text-xs font-semibold text-slate-400">
-                      No students have registered interest for the AI course yet.
-                    </p>
-                  ) : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full min-w-[980px] text-left text-xs">
-                        <thead>
-                          <tr className="bg-slate-100 text-slate-700">
-                            <th className="rounded-l-xl p-3">Student</th>
-                            <th className="p-3">Roll No</th>
-                            <th className="p-3">City</th>
-                            <th className="p-3">Phone / WhatsApp</th>
-                            <th className="p-3">Education</th>
-                            <th className="p-3">Registered</th>
-                            <th className="rounded-r-xl p-3">Status</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {allAiInterests.map((interest) => (
-                            <tr key={interest.id} className="border-b hover:bg-slate-50">
-                              <td className="p-3">
-                                <div className="font-black text-slate-900">{interest.studentName || "Student"}</div>
-                                <div className="mt-0.5 font-mono text-[10px] text-blue-700">{interest.email || "No email"}</div>
-                              </td>
-                              <td className="p-3 font-mono font-bold text-blue-700">{interest.studentRollNo || "N/A"}</td>
-                              <td className="p-3 font-semibold text-slate-600">{interest.city || "N/A"}</td>
-                              <td className="p-3">
-                                {interest.phoneNumber ? (
-                                  <a
-                                    href={`https://wa.me/${String(interest.phoneNumber).replace(/\D/g, "")}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="font-bold text-emerald-700 underline"
-                                  >
-                                    {interest.phoneNumber}
-                                  </a>
-                                ) : (
-                                  <span className="text-slate-400">No phone</span>
-                                )}
-                              </td>
-                              <td className="p-3 text-slate-600">{interest.education || "N/A"}</td>
-                              <td className="p-3 text-slate-500">{interest.createdAt ? interest.createdAt.split("T")[0] : "N/A"}</td>
-                              <td className="p-3">
-                                <button
-                                  type="button"
-                                  onClick={() => handleAiInterestContacted(interest, !interest.contacted)}
-                                  className={`rounded-xl px-3 py-2 text-[10px] font-black transition ${
-                                    interest.contacted
-                                      ? "bg-green-100 text-green-700 hover:bg-green-200"
-                                      : "bg-amber-100 text-amber-700 hover:bg-amber-200"
-                                  }`}
-                                >
-                                  {interest.contacted ? "Contacted" : "Mark Contacted"}
-                                </button>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
+                <div className={`${card} p-4 sm:p-5`}>
+                  <p className="text-base text-[#43536c]">{allAiInterests.length} students want to join the AI course. {pendingAiInterests} are not contacted yet.</p>
+                  <ul className="mt-2 divide-y divide-[#e3ebf6]">
+                    {allAiInterests.map((interest) => (
+                      <PersonRow
+                        key={interest.id}
+                        name={interest.studentName || "Student"}
+                        id={interest.studentRollNo}
+                        phone={interest.phoneNumber}
+                        details={[interest.city, interest.education, interest.email, shortDate(interest.createdAt)]}
+                      >
+                        <button type="button" onClick={() => handleAiInterestContacted(interest, !interest.contacted)} className={quietButton}>
+                          {interest.contacted ? "Contacted ✓" : "Mark contacted"}
+                        </button>
+                      </PersonRow>
+                    ))}
+                  </ul>
                 </div>
               ) : adminSubTab === "mock_test" ? (
-                <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b pb-4">
-                    <div>
-                      <h3 className="font-black text-slate-900 text-base flex items-center gap-2">
-                        🎯 Competitive Exam Mock Test Candidates ({mockTestCandidates.length})
-                      </h3>
-                      <p className="mt-0.5 text-xs font-semibold text-slate-500">
-                        Students who registered & entered the Mock Test Portal (ETEA, KPPSC, PPSC, FPSC, CSS).
-                      </p>
-                    </div>
-
-                    <a
-                      href="/mock-test"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="px-4 py-2.5 text-xs font-black rounded-xl bg-gradient-to-r from-purple-700 to-indigo-800 text-white shadow-sm hover:opacity-90 transition"
-                    >
-                      🚀 Open Mock Test Portal →
-                    </a>
+                <div className={`${card} p-4 sm:p-5`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-base text-[#43536c]">{mockTestCandidates.length} people registered for the mock test.</p>
+                    <a href="/mock-test" target="_blank" rel="noreferrer" className={quietButton}>Open the mock test page</a>
                   </div>
-
-                  {mockTestCandidates.length === 0 ? (
-                    <p className="rounded-2xl bg-slate-50 py-8 text-center text-xs font-semibold text-slate-400">
-                      No candidate registrations recorded in Firestore database yet.
-                    </p>
-                  ) : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full min-w-[980px] text-left text-xs">
-                        <thead>
-                          <tr className="bg-slate-100 text-slate-700 font-bold">
-                            <th className="rounded-l-xl p-3">Roll No & Student Name</th>
-                            <th className="p-3">Phone / WhatsApp</th>
-                            <th className="p-3">City & Province</th>
-                            <th className="p-3">Target Exam</th>
-                            <th className="p-3">Qualification</th>
-                            <th className="rounded-r-xl p-3">Registration Date</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                          {mockTestCandidates.map((c) => (
-                            <tr key={c.id} className="hover:bg-slate-50">
-                              <td className="p-3">
-                                <div className="font-black text-slate-900">{c.fullName || c.name || "Candidate"}</div>
-                                <div className="mt-0.5 font-mono text-[10px] text-purple-700 font-bold">{c.rollNumber || "N/A"}</div>
-                              </td>
-                              <td className="p-3">
-                                {c.phone ? (
-                                  <a
-                                    href={`https://wa.me/${String(c.phone).replace(/\D/g, "")}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="font-bold text-emerald-700 underline flex items-center gap-1"
-                                  >
-                                    <span>💬 {c.phone}</span>
-                                  </a>
-                                ) : (
-                                  <span className="text-slate-400">No phone</span>
-                                )}
-                                {c.email && <div className="text-[10px] text-slate-400 font-mono">{c.email}</div>}
-                              </td>
-                              <td className="p-3 font-semibold text-slate-700">
-                                {c.city || "N/A"}, <span className="text-slate-500">{c.province || "KP"}</span>
-                              </td>
-                              <td className="p-3">
-                                <span className="px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300">
-                                  {c.targetCommission || "General"}
-                                </span>
-                              </td>
-                              <td className="p-3 text-slate-600">{c.qualification || "N/A"}</td>
-                              <td className="p-3 font-mono text-slate-500 text-[10px]">
-                                {c.createdAt?.toDate ? c.createdAt.toDate().toLocaleDateString() : c.registeredAt ? c.registeredAt.split("T")[0] : "Recent"}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
+                  <ul className="mt-2 divide-y divide-[#e3ebf6]">
+                    {mockTestCandidates.map((c) => (
+                      <PersonRow
+                        key={c.id}
+                        name={c.fullName || c.name || "Candidate"}
+                        id={c.rollNumber}
+                        phone={c.phone}
+                        details={[[c.city, c.province].filter(Boolean).join(", "), c.targetCommission, c.qualification, c.email, shortDate(c.createdAt?.toDate ? c.createdAt.toDate() : c.registeredAt)]}
+                      />
+                    ))}
+                  </ul>
                 </div>
               ) : adminSubTab === "staff" ? (
-                <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5 space-y-4">
+                <div className="bg-white rounded-2xl border p-4 md:p-5 space-y-4 border-[#d3deec]">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
-                      <h3 className="font-black text-slate-900 text-base">👑 Academy Staff & Role Management</h3>
-                      <p className="mt-0.5 text-xs font-semibold text-slate-500">
-                        Assign system permissions to staff members. Changes update Firestore security rules instantly.
+                      <h3 className="font-bold text-[#10203a] text-base">Who can manage the portal</h3>
+                      <p className="mt-0.5 text-sm font-semibold text-[#51617a]">
+                        Choose who is a teacher or an admin. Changes work at once.
                       </p>
                     </div>
                     <div className="flex gap-2">
-                      <span className="bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black px-3 py-1.5 rounded-xl">
+                      <span className="bg-amber-100 text-amber-900 border border-amber-300 text-sm font-bold px-3 py-1.5 rounded-xl">
                         👑 1 Owner
                       </span>
-                      <span className="bg-purple-100 text-purple-800 text-[10px] font-black px-3 py-1.5 rounded-xl">
+                      <span className="bg-purple-100 text-purple-800 text-sm font-bold px-3 py-1.5 rounded-xl">
                         🛠️ {allStudents.filter(s => getEffectiveRole(s) === ROLES.ADMIN).length} Admins
                       </span>
-                      <span className="bg-blue-100 text-blue-800 text-[10px] font-black px-3 py-1.5 rounded-xl">
+                      <span className="bg-blue-100 text-blue-800 text-sm font-bold px-3 py-1.5 rounded-xl">
                         🎓 {allStudents.filter(s => getEffectiveRole(s) === ROLES.TEACHER).length} Teachers
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row gap-2">
+                  <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_15rem]">
                     <input
                       type="text"
                       placeholder="Search staff by Name, Email, or Roll No..."
                       value={staffSearchQuery}
                       onChange={(e) => setStaffSearchQuery(e.target.value)}
-                      className="input py-2 text-xs flex-1 bg-slate-50 border-slate-200"
+                      className="input py-2 text-sm flex-1 bg-slate-50 border-slate-200"
                     />
                     <select
                       value={staffFilterRole}
                       onChange={(e) => setStaffFilterRole(e.target.value)}
-                      className="input py-2 text-xs bg-slate-50 sm:w-52 font-bold border-slate-200"
+                      className="input py-2 text-sm bg-slate-50 sm:w-52 font-bold border-slate-200"
                     >
                       <option value="all">All Users ({allStudents.length})</option>
                       <option value="staffOnly">Staff Members Only</option>
@@ -6231,111 +5334,84 @@ export default function PortalPage() {
                     </select>
                   </div>
 
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs min-w-[800px] text-left border-collapse">
-                      <thead>
-                        <tr className="bg-slate-100 text-slate-700 font-bold">
-                          <th className="p-3 rounded-l-xl">User / Staff Name</th>
-                          <th className="p-3">Email Address</th>
-                          <th className="p-3">Roll No</th>
-                          <th className="p-3">Current Role</th>
-                          <th className="p-3 rounded-r-xl">Assign Permission Level</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {allStudents
-                          .filter((staffMember) => {
-                            const role = getEffectiveRole(staffMember);
-                            const q = staffSearchQuery.toLowerCase().trim();
-                            const matchesSearch =
-                              !q ||
-                              (staffMember.name || "").toLowerCase().includes(q) ||
-                              (staffMember.email || "").toLowerCase().includes(q) ||
-                              (staffMember.rollNo || "").toLowerCase().includes(q);
+                  <ul className="divide-y divide-[#e3ebf6]">
+                    {allStudents
+                      .filter((staffMember) => {
+                        const role = getEffectiveRole(staffMember);
+                        const q = staffSearchQuery.toLowerCase().trim();
+                        const matchesSearch =
+                          !q ||
+                          (staffMember.name || "").toLowerCase().includes(q) ||
+                          (staffMember.email || "").toLowerCase().includes(q) ||
+                          (staffMember.rollNo || "").toLowerCase().includes(q);
 
-                            const matchesRole =
-                              staffFilterRole === "all" ||
-                              (staffFilterRole === "staffOnly" && role !== ROLES.STUDENT) ||
-                              role === staffFilterRole;
+                        const matchesRole =
+                          staffFilterRole === "all" ||
+                          (staffFilterRole === "staffOnly" && role !== ROLES.STUDENT) ||
+                          role === staffFilterRole;
 
-                            return matchesSearch && matchesRole;
-                          })
-                          .map((staffMember) => {
-                            const role = getEffectiveRole(staffMember);
-                            return (
-                            <tr key={staffMember.uid || staffMember.docId} className="border-b hover:bg-slate-50">
-                              <td className="p-3 font-bold text-slate-900">{staffMember.name || "N/A"}</td>
-                              <td className="p-3 font-mono text-blue-700">{staffMember.email || "No email"}</td>
-                              <td className="p-3 font-mono font-bold text-slate-700">{staffMember.rollNo || "N/A"}</td>
-                              <td className="p-3">
-                                <span className={`rounded-full px-2.5 py-1 text-[10px] font-black ${
-                                  role === ROLES.OWNER
-                                    ? "bg-amber-100 text-amber-900 border border-amber-300"
-                                    : role === ROLES.ADMIN
-                                    ? "bg-purple-100 text-purple-800"
-                                    : role === ROLES.TEACHER
-                                    ? "bg-blue-100 text-blue-800"
-                                    : "bg-slate-100 text-slate-700"
-                                }`}>
-                                  {role === ROLES.OWNER ? "👑 Owner" : role === ROLES.ADMIN ? "🛠️ Admin" : role === ROLES.TEACHER ? "🎓 Teacher" : "📚 Student"}
-                                </span>
-                              </td>
-                              <td className="p-3">
-                                {staffMember.uid === OWNER_UID || staffMember.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase() ? (
-                                  <span className="text-[10px] font-bold text-amber-800">Master Owner Locked</span>
-                                ) : (
-                                  <select
-                                    aria-label={`Assign role to ${staffMember.name || "user"}`}
-                                    value={role}
-                                    onChange={(e) => handleAssignUserRole(staffMember, e.target.value)}
-                                    className="input bg-white text-xs font-bold border-amber-300 rounded-xl py-1.5 px-3"
-                                  >
-                                    <option value={ROLES.STUDENT}>📚 Student (Level 1)</option>
-                                    <option value={ROLES.TEACHER}>🎓 Teacher (Level 2 - Homework & Forum)</option>
-                                    <option value={ROLES.ADMIN}>🛠️ Admin (Level 3 - Lectures & Posts)</option>
-                                  </select>
-                                )}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
+                        return matchesSearch && matchesRole;
+                      })
+                      .map((staffMember) => {
+                        const role = getEffectiveRole(staffMember);
+                        const locked = staffMember.uid === OWNER_UID || staffMember.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+                        return (
+                          <PersonRow
+                            key={staffMember.uid || staffMember.docId}
+                            name={staffMember.name || "No name"}
+                            id={staffMember.rollNo}
+                            details={[staffMember.email]}
+                          >
+                            {locked ? <span className="text-base font-bold text-[#5f4700]">Owner</span> : (
+                              <select
+                                aria-label={`Role of ${staffMember.name || "user"}`}
+                                value={role}
+                                onChange={(e) => handleAssignUserRole(staffMember, e.target.value)}
+                                className="input bg-white font-bold"
+                              >
+                                <option value={ROLES.STUDENT}>Student</option>
+                                <option value={ROLES.TEACHER}>Teacher: homework and questions</option>
+                                <option value={ROLES.ADMIN}>Admin: lectures and posts too</option>
+                              </select>
+                            )}
+                          </PersonRow>
+                        );
+                      })}
+                  </ul>
                 </div>
               ) : adminSubTab === "past_papers" ? (
-                <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5 space-y-5">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
+                <div className="bg-white rounded-2xl border p-4 md:p-5 space-y-5 border-[#d3deec]">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3 border-[#d3deec]">
                     <div>
-                      <h3 className="font-black text-slate-900 text-base">📚 Past Papers & Study Notes Repository</h3>
-                      <p className="text-xs text-slate-500 mt-0.5">Upload new PDF study notes or past paper links for students.</p>
+                      <h3 className="font-bold text-[#10203a] text-base">📚 Past Papers & Study Notes Repository</h3>
+                      <p className="text-sm text-[#51617a] mt-0.5">Upload new PDF study notes or past paper links for students.</p>
                     </div>
-                    <span className="bg-amber-100 text-amber-900 px-3 py-1 rounded-full text-xs font-black">
+                    <span className="bg-amber-100 text-amber-900 px-3 py-1 rounded-full text-sm font-bold">
                       {allPastPapers.length} Papers Active
                     </span>
                   </div>
 
                   {/* ADD NEW PAPER FORM */}
-                  <form onSubmit={handleAddPastPaper} className="bg-slate-50 p-4 rounded-2xl border space-y-3">
-                    <h4 className="text-xs font-black text-slate-900 uppercase tracking-wide">+ Add New Past Paper / Study Note</h4>
+                  <form onSubmit={handleAddPastPaper} className="bg-slate-50 p-4 rounded-2xl border space-y-3 border-[#d3deec]">
+                    <h4 className="text-sm font-bold text-[#10203a]">+ Add New Past Paper / Study Note</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Paper Title *</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Paper Title *</label>
                         <input
                           type="text"
                           placeholder="e.g. ETEA PST Solved Paper 2024"
                           value={newPaperTitle}
                           onChange={(e) => setNewPaperTitle(e.target.value)}
-                          className="input bg-white text-xs"
+                          className="input bg-white text-sm"
                           required
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Category *</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Category *</label>
                         <select
                           value={newPaperCategory}
                           onChange={(e) => setNewPaperCategory(e.target.value)}
-                          className="input bg-white text-xs font-bold"
+                          className="input bg-white text-sm font-bold"
                         >
                           <option value="ETEA KP">ETEA KP</option>
                           <option value="KPPSC">KPPSC</option>
@@ -6347,54 +5423,54 @@ export default function PortalPage() {
                         </select>
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Exam Type / Post</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Exam Type / Post</label>
                         <input
                           type="text"
                           placeholder="e.g. Primary School Teacher (PST)"
                           value={newPaperExamType}
                           onChange={(e) => setNewPaperExamType(e.target.value)}
-                          className="input bg-white text-xs"
+                          className="input bg-white text-sm"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Year</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Year</label>
                         <input
                           type="text"
                           placeholder="2026"
                           value={newPaperYear}
                           onChange={(e) => setNewPaperYear(e.target.value)}
-                          className="input bg-white text-xs"
+                          className="input bg-white text-sm"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-bold text-slate-600 block mb-1">PDF / Download URL *</label>
+                      <label className="text-sm font-bold text-slate-600 block mb-1">PDF / Download URL *</label>
                       <input
                         type="url"
                         placeholder="https://drive.google.com/file/d/... or direct PDF link"
                         value={newPaperUrl}
                         onChange={(e) => setNewPaperUrl(e.target.value)}
-                        className="input bg-white text-xs font-mono"
+                        className="input bg-white text-sm font-mono"
                         required
                       />
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-bold text-slate-600 block mb-1">Description & Topics Covered</label>
+                      <label className="text-sm font-bold text-slate-600 block mb-1">Description & Topics Covered</label>
                       <textarea
                         rows={2}
                         placeholder="Brief summary of what is included in this PDF paper..."
                         value={newPaperDesc}
                         onChange={(e) => setNewPaperDesc(e.target.value)}
-                        className="input bg-white text-xs"
+                        className="input bg-white text-sm"
                       />
                     </div>
 
                     <button
                       type="submit"
                       disabled={paperSubmitting}
-                      className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-xs transition"
+                      className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-xl shadow-xs transition"
                     >
                       {paperSubmitting ? "Publishing..." : "➕ Publish Past Paper to Website"}
                     </button>
@@ -6402,29 +5478,29 @@ export default function PortalPage() {
 
                   {/* LIST OF PAST PAPERS */}
                   <div className="space-y-3">
-                    <h4 className="text-xs font-black text-slate-900 uppercase">Uploaded Papers Database ({allPastPapers.length})</h4>
+                    <h4 className="text-sm font-bold text-[#10203a]">Uploaded Papers Database ({allPastPapers.length})</h4>
                     {allPastPapers.length === 0 ? (
-                      <p className="text-xs text-slate-400 italic py-4 text-center bg-slate-50 rounded-2xl">
+                      <p className="text-sm text-[#51617a] italic py-4 text-center bg-slate-50 rounded-2xl">
                         No custom past papers uploaded yet. Initial seed papers are active on /past-papers page.
                       </p>
                     ) : (
                       <div className="grid grid-cols-1 gap-2">
                         {allPastPapers.map((paper) => (
-                          <div key={paper.id} className="p-3 bg-slate-50 border rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                          <div key={paper.id} className="p-3 bg-slate-50 border rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-[#d3deec]">
                             <div>
-                              <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-amber-100 text-amber-900">
+                              <span className="text-sm font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900">
                                 {paper.category}
                               </span>
-                              <h5 className="font-black text-sm text-slate-900 mt-1">{paper.title}</h5>
-                              <p className="text-xs text-slate-500 mt-0.5">{paper.description}</p>
-                              <a href={paper.fileUrl} target="_blank" rel="noreferrer" className="text-[11px] font-mono text-blue-600 underline font-bold mt-1 block">
+                              <h5 className="font-bold text-sm text-[#10203a] mt-1">{paper.title}</h5>
+                              <p className="text-sm text-[#51617a] mt-0.5">{paper.description}</p>
+                              <a href={paper.fileUrl} target="_blank" rel="noreferrer" className="text-sm font-mono text-blue-600 underline font-bold mt-1 block">
                                 🔗 Open PDF Link
                               </a>
                             </div>
                             <button
                               type="button"
                               onClick={() => handleDeletePastPaper(paper.id)}
-                              className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl transition shrink-0"
+                              className="px-3 py-1.5 bg-[#fdecec] hover:bg-[#fbdada] text-[#8f1a1a] font-bold text-sm rounded-xl transition shrink-0"
                             >
                               🗑️ Delete
                             </button>
@@ -6435,57 +5511,57 @@ export default function PortalPage() {
                   </div>
                 </div>
               ) : adminSubTab === "daily_quiz" ? (
-                <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5 space-y-5">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
+                <div className="bg-white rounded-2xl border p-4 md:p-5 space-y-5 border-[#d3deec]">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3 border-[#d3deec]">
                     <div>
-                      <h3 className="font-black text-slate-900 text-base">⚡ Daily MCQ Quiz Manager</h3>
-                      <p className="text-xs text-slate-500 mt-0.5">Set 5 fresh daily MCQs for any date to power the student daily streak engine.</p>
+                      <h3 className="font-bold text-[#10203a] text-base">Questions for a day</h3>
+                      <p className="text-sm text-[#51617a] mt-0.5">Write 5 questions for any date. On other days students get ready-made questions.</p>
                     </div>
-                    <span className="bg-orange-100 text-orange-900 px-3 py-1 rounded-full text-xs font-black">
+                    <span className="bg-orange-100 text-orange-900 px-3 py-1 rounded-full text-sm font-bold">
                       {allDailyQuizzes.length} Quizzes Saved
                     </span>
                   </div>
 
                   {/* SET DAILY QUIZ FORM */}
-                  <form onSubmit={handleSaveDailyQuiz} className="bg-slate-50 p-4 rounded-2xl border space-y-4">
+                  <form onSubmit={handleSaveDailyQuiz} className="bg-slate-50 p-4 rounded-2xl border space-y-4 border-[#d3deec]">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Target Date *</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Date</label>
                         <input
                           type="date"
                           value={quizDate}
                           onChange={(e) => setQuizDate(e.target.value)}
-                          className="input bg-white text-xs font-bold"
+                          className="input bg-white text-sm font-bold"
                           required
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Quiz Title *</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Quiz title</label>
                         <input
                           type="text"
                           value={quizTitle}
                           onChange={(e) => setQuizTitle(e.target.value)}
-                          className="input bg-white text-xs"
+                          className="input bg-white text-sm"
                           required
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Category</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Category</label>
                         <input
                           type="text"
                           value={quizCategory}
                           onChange={(e) => setQuizCategory(e.target.value)}
-                          className="input bg-white text-xs"
+                          className="input bg-white text-sm"
                         />
                       </div>
                     </div>
 
                     {/* 5 QUESTIONS EDITOR */}
                     <div className="space-y-4 pt-2">
-                      <h4 className="text-xs font-black text-slate-900 uppercase tracking-wide">Enter 5 MCQs for {quizDate}:</h4>
+                      <h4 className="text-sm font-bold text-[#10203a]">Enter 5 MCQs for {quizDate}:</h4>
                       {quizQuestions.map((q, qIdx) => (
-                        <div key={qIdx} className="p-3 bg-white border rounded-2xl space-y-2">
-                          <span className="text-xs font-black text-orange-600 bg-orange-50 px-2 py-0.5 rounded-md">
+                        <div key={qIdx} className="p-3 bg-white border rounded-2xl space-y-2 border-[#d3deec]">
+                          <span className="text-sm font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-md">
                             Question #{qIdx + 1}
                           </span>
                           <input
@@ -6493,19 +5569,19 @@ export default function PortalPage() {
                             placeholder={`Enter question #${qIdx + 1}...`}
                             value={q.question}
                             onChange={(e) => handleQuestionChange(qIdx, "question", e.target.value)}
-                            className="input bg-slate-50 text-xs font-bold w-full"
+                            className="input bg-slate-50 text-sm font-bold w-full"
                           />
 
                           <div className="grid grid-cols-2 gap-2">
                             {q.options.map((opt, optIdx) => (
                               <div key={optIdx} className="flex items-center gap-1.5">
-                                <span className="text-[10px] font-bold text-slate-500 w-4">{String.fromCharCode(65 + optIdx)}:</span>
+                                <span className="text-sm font-bold text-[#51617a] w-4">{String.fromCharCode(65 + optIdx)}:</span>
                                 <input
                                   type="text"
                                   placeholder={`Option ${String.fromCharCode(65 + optIdx)}`}
                                   value={opt}
                                   onChange={(e) => handleOptionChange(qIdx, optIdx, e.target.value)}
-                                  className="input bg-slate-50 text-xs flex-1"
+                                  className="input bg-slate-50 text-sm flex-1"
                                 />
                               </div>
                             ))}
@@ -6513,11 +5589,11 @@ export default function PortalPage() {
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1">
                             <div>
-                              <label className="text-[10px] font-bold text-slate-500 block mb-0.5">Correct Option:</label>
+                              <label className="text-sm font-bold text-[#51617a] block mb-0.5">Correct Option:</label>
                               <select
                                 value={q.answer}
                                 onChange={(e) => handleQuestionChange(qIdx, "answer", e.target.value)}
-                                className="input bg-slate-50 text-xs font-bold"
+                                className="input bg-slate-50 text-sm font-bold"
                               >
                                 <option value={0}>Option A</option>
                                 <option value={1}>Option B</option>
@@ -6526,13 +5602,13 @@ export default function PortalPage() {
                               </select>
                             </div>
                             <div>
-                              <label className="text-[10px] font-bold text-slate-500 block mb-0.5">Explanation:</label>
+                              <label className="text-sm font-bold text-[#51617a] block mb-0.5">Explanation:</label>
                               <input
                                 type="text"
                                 placeholder="Why is this answer correct?"
                                 value={q.explanation}
                                 onChange={(e) => handleQuestionChange(qIdx, "explanation", e.target.value)}
-                                className="input bg-slate-50 text-xs"
+                                className="input bg-slate-50 text-sm"
                               />
                             </div>
                           </div>
@@ -6543,34 +5619,34 @@ export default function PortalPage() {
                     <button
                       type="submit"
                       disabled={quizSubmitting}
-                      className="w-full py-3.5 bg-orange-500 hover:bg-orange-400 text-white font-black text-xs rounded-xl shadow-xs transition"
+                      className="w-full py-3.5 bg-[#0b4fb3] hover:bg-[#093f90] text-white font-bold text-sm rounded-xl shadow-xs transition"
                     >
-                      {quizSubmitting ? "Saving Quiz..." : `🔥 Save & Publish Daily Quiz for ${quizDate}`}
+                      {quizSubmitting ? "Saving Quiz..." : `Save quiz for ${quizDate}`}
                     </button>
                   </form>
 
                   {/* LIST OF SAVED QUIZZES */}
                   <div className="space-y-3">
-                    <h4 className="text-xs font-black text-slate-900 uppercase">Scheduled / Past Daily Quizzes ({allDailyQuizzes.length})</h4>
+                    <h4 className="text-sm font-bold text-[#10203a]">Saved quizzes ({allDailyQuizzes.length})</h4>
                     {allDailyQuizzes.length === 0 ? (
-                      <p className="text-xs text-slate-400 italic py-4 text-center bg-slate-50 rounded-2xl">
-                        No custom daily quizzes set yet. Default ETEA past paper quiz is active on /daily-quiz page.
+                      <p className="text-sm text-[#51617a] italic py-4 text-center bg-slate-50 rounded-2xl">
+                        No quiz saved yet. Students get ready-made questions every day.
                       </p>
                     ) : (
                       <div className="grid grid-cols-1 gap-2">
                         {allDailyQuizzes.map((quiz) => (
-                          <div key={quiz.id} className="p-3 bg-slate-50 border rounded-2xl flex items-center justify-between gap-3">
+                          <div key={quiz.id} className="p-3 bg-slate-50 border rounded-2xl flex items-center justify-between gap-3 border-[#d3deec]">
                             <div>
-                              <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-orange-100 text-orange-900">
+                              <span className="text-sm font-bold px-2 py-0.5 rounded-md bg-orange-100 text-orange-900">
                                 📅 {quiz.date || quiz.id}
                               </span>
-                              <h5 className="font-black text-sm text-slate-900 mt-1">{quiz.title}</h5>
-                              <p className="text-xs text-slate-500">{quiz.questions?.length || 0} Questions • Category: {quiz.category}</p>
+                              <h5 className="font-bold text-sm text-[#10203a] mt-1">{quiz.title}</h5>
+                              <p className="text-sm text-[#51617a]">{quiz.questions?.length || 0} Questions • Category: {quiz.category}</p>
                             </div>
                             <button
                               type="button"
                               onClick={() => handleDeleteDailyQuiz(quiz.id)}
-                              className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl transition shrink-0"
+                              className="px-3 py-1.5 bg-[#fdecec] hover:bg-[#fbdada] text-[#8f1a1a] font-bold text-sm rounded-xl transition shrink-0"
                             >
                               🗑️ Delete
                             </button>
@@ -6581,36 +5657,36 @@ export default function PortalPage() {
                   </div>
                 </div>
               ) : adminSubTab === "job_alerts" ? (
-                <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5 space-y-5">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
+                <div className="bg-white rounded-2xl border p-4 md:p-5 space-y-5 border-[#d3deec]">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3 border-[#d3deec]">
                     <div>
-                      <h3 className="font-black text-slate-900 text-base">📢 Govt & ETEA Job Alerts Manager</h3>
-                      <p className="text-xs text-slate-500 mt-0.5">Publish new active job advertisements directly to the /job-alerts page.</p>
+                      <h3 className="font-bold text-[#10203a] text-base">📢 Govt & ETEA Job Alerts Manager</h3>
+                      <p className="text-sm text-[#51617a] mt-0.5">Publish new active job advertisements directly to the /job-alerts page.</p>
                     </div>
-                    <span className="bg-blue-100 text-blue-900 px-3 py-1 rounded-full text-xs font-black">
+                    <span className="bg-blue-100 text-blue-900 px-3 py-1 rounded-full text-sm font-bold">
                       {allJobAlerts.length} Job Alerts Published
                     </span>
                   </div>
 
-                  <form onSubmit={handleAddJobAlert} className="bg-slate-50 p-4 rounded-2xl border space-y-3">
+                  <form onSubmit={handleAddJobAlert} className="bg-slate-50 p-4 rounded-2xl border space-y-3 border-[#d3deec]">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Job Title *</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Job Title *</label>
                         <input
                           type="text"
                           placeholder="e.g. ETEA PST & CT Teacher Jobs 2026"
                           value={jobTitle}
                           onChange={(e) => setJobTitle(e.target.value)}
-                          className="input bg-white text-xs font-bold"
+                          className="input bg-white text-sm font-bold"
                           required
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Testing Agency / Dept *</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Testing Agency / Dept *</label>
                         <select
                           value={jobAgency}
                           onChange={(e) => setJobAgency(e.target.value)}
-                          className="input bg-white text-xs font-bold"
+                          className="input bg-white text-sm font-bold"
                         >
                           <option value="ETEA KP">ETEA KP</option>
                           <option value="KPPSC">KPPSC</option>
@@ -6621,108 +5697,108 @@ export default function PortalPage() {
                         </select>
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Post Name(s)</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Post Name(s)</label>
                         <input
                           type="text"
                           placeholder="e.g. PST, CT, Computer Operator"
                           value={jobPostName}
                           onChange={(e) => setJobPostName(e.target.value)}
-                          className="input bg-white text-xs"
+                          className="input bg-white text-sm"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Total Posts / Vacancies</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Total Posts / Vacancies</label>
                         <input
                           type="text"
                           placeholder="e.g. 4,500+ Posts"
                           value={jobTotalPosts}
                           onChange={(e) => setJobTotalPosts(e.target.value)}
-                          className="input bg-white text-xs"
+                          className="input bg-white text-sm"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Location / Cadre</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Location / Cadre</label>
                         <input
                           type="text"
                           placeholder="e.g. KPK (All Districts)"
                           value={jobLocation}
                           onChange={(e) => setJobLocation(e.target.value)}
-                          className="input bg-white text-xs"
+                          className="input bg-white text-sm"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Application Deadline</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Application Deadline</label>
                         <input
                           type="date"
                           value={jobDeadline}
                           onChange={(e) => setJobDeadline(e.target.value)}
-                          className="input bg-white text-xs font-bold"
+                          className="input bg-white text-sm font-bold"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">PDF Advertisement URL *</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">PDF Advertisement URL *</label>
                         <input
                           type="url"
                           placeholder="https://..."
                           value={jobPdfUrl}
                           onChange={(e) => setJobPdfUrl(e.target.value)}
-                          className="input bg-white text-xs font-mono"
+                          className="input bg-white text-sm font-mono"
                           required
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Online Apply URL</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Online Apply URL</label>
                         <input
                           type="url"
                           placeholder="https://..."
                           value={jobApplyUrl}
                           onChange={(e) => setJobApplyUrl(e.target.value)}
-                          className="input bg-white text-xs font-mono"
+                          className="input bg-white text-sm font-mono"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-bold text-slate-600 block mb-1">Job Description</label>
+                      <label className="text-sm font-bold text-slate-600 block mb-1">Job Description</label>
                       <textarea
                         rows={2}
                         placeholder="Brief summary of eligibility criteria, age limit, and application process..."
                         value={jobDesc}
                         onChange={(e) => setJobDesc(e.target.value)}
-                        className="input bg-white text-xs"
+                        className="input bg-white text-sm"
                       />
                     </div>
 
                     <button
                       type="submit"
                       disabled={jobSubmitting}
-                      className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs rounded-xl shadow-xs transition"
+                      className="w-full py-3 bg-[#0b4fb3] hover:bg-blue-500 text-white font-bold text-sm rounded-xl shadow-xs transition"
                     >
                       {jobSubmitting ? "Publishing..." : "📢 Publish Job Alert to Website"}
                     </button>
                   </form>
 
                   <div className="space-y-3">
-                    <h4 className="text-xs font-black text-slate-900 uppercase">Active Job Announcements ({allJobAlerts.length})</h4>
+                    <h4 className="text-sm font-bold text-[#10203a]">Active Job Announcements ({allJobAlerts.length})</h4>
                     {allJobAlerts.length === 0 ? (
-                      <p className="text-xs text-slate-400 italic py-4 text-center bg-slate-50 rounded-2xl">
+                      <p className="text-sm text-[#51617a] italic py-4 text-center bg-slate-50 rounded-2xl">
                         No custom job alerts added yet. Default ETEA & KPPSC listings active on /job-alerts.
                       </p>
                     ) : (
                       <div className="grid grid-cols-1 gap-2">
                         {allJobAlerts.map((job) => (
-                          <div key={job.id} className="p-3 bg-slate-50 border rounded-2xl flex items-center justify-between gap-3">
+                          <div key={job.id} className="p-3 bg-slate-50 border rounded-2xl flex items-center justify-between gap-3 border-[#d3deec]">
                             <div>
-                              <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-blue-100 text-blue-900">
+                              <span className="text-sm font-bold px-2 py-0.5 rounded-md bg-blue-100 text-blue-900">
                                 {job.agency} • {job.deadline || "Open"}
                               </span>
-                              <h5 className="font-black text-sm text-slate-900 mt-1">{job.title}</h5>
-                              <p className="text-xs text-slate-500">{job.postName} ({job.totalPosts}) • {job.location}</p>
+                              <h5 className="font-bold text-sm text-[#10203a] mt-1">{job.title}</h5>
+                              <p className="text-sm text-[#51617a]">{job.postName} ({job.totalPosts}) • {job.location}</p>
                             </div>
                             <button
                               type="button"
                               onClick={() => handleDeleteJobAlert(job.id)}
-                              className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl transition shrink-0"
+                              className="px-3 py-1.5 bg-[#fdecec] hover:bg-[#fbdada] text-[#8f1a1a] font-bold text-sm rounded-xl transition shrink-0"
                             >
                               🗑️ Delete
                             </button>
@@ -6733,114 +5809,114 @@ export default function PortalPage() {
                   </div>
                 </div>
               ) : adminSubTab === "whatsapp_groups" ? (
-                <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5 space-y-5">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
+                <div className="bg-white rounded-2xl border p-4 md:p-5 space-y-5 border-[#d3deec]">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3 border-[#d3deec]">
                     <div>
-                      <h3 className="font-black text-slate-900 text-base">💬 WhatsApp & Telegram Groups Manager</h3>
-                      <p className="text-xs text-slate-500 mt-0.5">Add official WhatsApp study group and broadcast channel invite links.</p>
+                      <h3 className="font-bold text-[#10203a] text-base">💬 WhatsApp & Telegram Groups Manager</h3>
+                      <p className="text-sm text-[#51617a] mt-0.5">Add official WhatsApp study group and broadcast channel invite links.</p>
                     </div>
-                    <span className="bg-emerald-100 text-emerald-900 px-3 py-1 rounded-full text-xs font-black">
+                    <span className="bg-emerald-100 text-emerald-900 px-3 py-1 rounded-full text-sm font-bold">
                       {allWhatsappGroups.length} Groups Active
                     </span>
                   </div>
 
-                  <form onSubmit={handleAddWhatsappGroup} className="bg-slate-50 p-4 rounded-2xl border space-y-3">
+                  <form onSubmit={handleAddWhatsappGroup} className="bg-slate-50 p-4 rounded-2xl border space-y-3 border-[#d3deec]">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Group Title *</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Group Title *</label>
                         <input
                           type="text"
                           placeholder="e.g. ETEA KP PST / CT Official Group 03"
                           value={groupTitle}
                           onChange={(e) => setGroupTitle(e.target.value)}
-                          className="input bg-white text-xs font-bold"
+                          className="input bg-white text-sm font-bold"
                           required
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Category</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Category</label>
                         <input
                           type="text"
                           placeholder="e.g. ETEA KP / KPPSC / Computer Course"
                           value={groupCategory}
                           onChange={(e) => setGroupCategory(e.target.value)}
-                          className="input bg-white text-xs"
+                          className="input bg-white text-sm"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Members Count Label</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Members Count Label</label>
                         <input
                           type="text"
                           placeholder="e.g. 1,500+ Members"
                           value={groupMembers}
                           onChange={(e) => setGroupMembers(e.target.value)}
-                          className="input bg-white text-xs"
+                          className="input bg-white text-sm"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Badge Label</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Badge Label</label>
                         <input
                           type="text"
                           placeholder="e.g. 🔥 ACTIVE GROUP"
                           value={groupBadge}
                           onChange={(e) => setGroupBadge(e.target.value)}
-                          className="input bg-white text-xs"
+                          className="input bg-white text-sm"
                         />
                       </div>
                       <div className="md:col-span-2">
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">WhatsApp Invite Link *</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">WhatsApp Invite Link *</label>
                         <input
                           type="url"
                           placeholder="https://chat.whatsapp.com/invite/..."
                           value={groupLink}
                           onChange={(e) => setGroupLink(e.target.value)}
-                          className="input bg-white text-xs font-mono"
+                          className="input bg-white text-sm font-mono"
                           required
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-bold text-slate-600 block mb-1">Group Description</label>
+                      <label className="text-sm font-bold text-slate-600 block mb-1">Group Description</label>
                       <textarea
                         rows={2}
                         placeholder="Brief summary of who should join this group..."
                         value={groupDesc}
                         onChange={(e) => setGroupDesc(e.target.value)}
-                        className="input bg-white text-xs"
+                        className="input bg-white text-sm"
                       />
                     </div>
 
                     <button
                       type="submit"
                       disabled={groupSubmitting}
-                      className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-xl shadow-xs transition"
+                      className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-xl shadow-xs transition"
                     >
                       {groupSubmitting ? "Publishing..." : "💬 Add WhatsApp Group Link"}
                     </button>
                   </form>
 
                   <div className="space-y-3">
-                    <h4 className="text-xs font-black text-slate-900 uppercase">Active Study Groups ({allWhatsappGroups.length})</h4>
+                    <h4 className="text-sm font-bold text-[#10203a]">Active Study Groups ({allWhatsappGroups.length})</h4>
                     {allWhatsappGroups.length === 0 ? (
-                      <p className="text-xs text-slate-400 italic py-4 text-center bg-slate-50 rounded-2xl">
+                      <p className="text-sm text-[#51617a] italic py-4 text-center bg-slate-50 rounded-2xl">
                         No custom WhatsApp groups added yet. Default groups active on /whatsapp-groups.
                       </p>
                     ) : (
                       <div className="grid grid-cols-1 gap-2">
                         {allWhatsappGroups.map((group) => (
-                          <div key={group.id} className="p-3 bg-slate-50 border rounded-2xl flex items-center justify-between gap-3">
+                          <div key={group.id} className="p-3 bg-slate-50 border rounded-2xl flex items-center justify-between gap-3 border-[#d3deec]">
                             <div>
-                              <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900">
+                              <span className="text-sm font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900">
                                 {group.badge} • {group.members}
                               </span>
-                              <h5 className="font-black text-sm text-slate-900 mt-1">{group.title}</h5>
-                              <p className="text-xs text-slate-500">{group.desc}</p>
+                              <h5 className="font-bold text-sm text-[#10203a] mt-1">{group.title}</h5>
+                              <p className="text-sm text-[#51617a]">{group.desc}</p>
                             </div>
                             <button
                               type="button"
                               onClick={() => handleDeleteWhatsappGroup(group.id)}
-                              className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl transition shrink-0"
+                              className="px-3 py-1.5 bg-[#fdecec] hover:bg-[#fbdada] text-[#8f1a1a] font-bold text-sm rounded-xl transition shrink-0"
                             >
                               🗑️ Delete
                             </button>
@@ -6851,25 +5927,25 @@ export default function PortalPage() {
                   </div>
                 </div>
               ) : adminSubTab === "rollno_slips" ? (
-                <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5 space-y-5">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
+                <div className="bg-white rounded-2xl border p-4 md:p-5 space-y-5 border-[#d3deec]">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3 border-[#d3deec]">
                     <div>
-                      <h3 className="font-black text-slate-900 text-base">📇 Roll No Slips & Exam Center Manager</h3>
-                      <p className="text-xs text-slate-500 mt-0.5">Manage official Roll No Slip download links for ETEA, KPPSC, FPSC, NTS.</p>
+                      <h3 className="font-bold text-[#10203a] text-base">Add a slip link</h3>
+                      <p className="text-sm text-[#51617a] mt-0.5">Students open these official links to download their slips.</p>
                     </div>
-                    <span className="bg-indigo-100 text-indigo-900 px-3 py-1 rounded-full text-xs font-black">
+                    <span className="bg-indigo-100 text-indigo-900 px-3 py-1 rounded-full text-sm font-bold">
                       {allRollNoSlips.length} Links Active
                     </span>
                   </div>
 
-                  <form onSubmit={handleAddRollNoSlip} className="bg-slate-50 p-4 rounded-2xl border space-y-3">
+                  <form onSubmit={handleAddRollNoSlip} className="bg-slate-50 p-4 rounded-2xl border space-y-3 border-[#d3deec]">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Testing Agency *</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Testing Agency *</label>
                         <select
                           value={slipAgency}
                           onChange={(e) => setSlipAgency(e.target.value)}
-                          className="input bg-white text-xs font-bold"
+                          className="input bg-white text-sm font-bold"
                         >
                           <option value="ETEA KP">ETEA KP</option>
                           <option value="KPPSC">KPPSC</option>
@@ -6879,80 +5955,80 @@ export default function PortalPage() {
                         </select>
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Title *</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Title *</label>
                         <input
                           type="text"
                           placeholder="e.g. ETEA PST & CT Test Roll No Slips 2026"
                           value={slipTitle}
                           onChange={(e) => setSlipTitle(e.target.value)}
-                          className="input bg-white text-xs font-bold"
+                          className="input bg-white text-sm font-bold"
                           required
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Badge Label</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Badge Label</label>
                         <input
                           type="text"
                           placeholder="e.g. ETEA OFFICIAL"
                           value={slipBadge}
                           onChange={(e) => setSlipBadge(e.target.value)}
-                          className="input bg-white text-xs"
+                          className="input bg-white text-sm"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">Official Download URL *</label>
+                        <label className="text-sm font-bold text-slate-600 block mb-1">Official Download URL *</label>
                         <input
                           type="url"
                           placeholder="https://etea.edu.pk/applicants or direct slip link"
                           value={slipLink}
                           onChange={(e) => setSlipLink(e.target.value)}
-                          className="input bg-white text-xs font-mono"
+                          className="input bg-white text-sm font-mono"
                           required
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-bold text-slate-600 block mb-1">Description / Instructions</label>
+                      <label className="text-sm font-bold text-slate-600 block mb-1">Description / Instructions</label>
                       <textarea
                         rows={2}
                         placeholder="Brief guide on how candidates should enter CNIC to get slip..."
                         value={slipDesc}
                         onChange={(e) => setSlipDesc(e.target.value)}
-                        className="input bg-white text-xs"
+                        className="input bg-white text-sm"
                       />
                     </div>
 
                     <button
                       type="submit"
                       disabled={slipSubmitting}
-                      className="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs rounded-xl shadow-xs transition"
+                      className="w-full py-3 bg-[#0b4fb3] hover:bg-[#093f90] text-white font-bold text-sm rounded-xl shadow-xs transition"
                     >
-                      {slipSubmitting ? "Publishing..." : "📇 Publish Roll No Slip Link"}
+                      {slipSubmitting ? "Publishing..." : "Add slip link"}
                     </button>
                   </form>
 
                   <div className="space-y-3">
-                    <h4 className="text-xs font-black text-slate-900 uppercase">Roll No Slip Links ({allRollNoSlips.length})</h4>
+                    <h4 className="text-sm font-bold text-[#10203a]">Roll No Slip Links ({allRollNoSlips.length})</h4>
                     {allRollNoSlips.length === 0 ? (
-                      <p className="text-xs text-slate-400 italic py-4 text-center bg-slate-50 rounded-2xl">
+                      <p className="text-sm text-[#51617a] italic py-4 text-center bg-slate-50 rounded-2xl">
                         No custom Roll No Slip links added yet. Default listings active on /rollno-slips.
                       </p>
                     ) : (
                       <div className="grid grid-cols-1 gap-2">
                         {allRollNoSlips.map((slip) => (
-                          <div key={slip.id} className="p-3 bg-slate-50 border rounded-2xl flex items-center justify-between gap-3">
+                          <div key={slip.id} className="p-3 bg-slate-50 border rounded-2xl flex items-center justify-between gap-3 border-[#d3deec]">
                             <div>
-                              <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-900">
+                              <span className="text-sm font-bold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-900">
                                 {slip.agency} • {slip.badge}
                               </span>
-                              <h5 className="font-black text-sm text-slate-900 mt-1">{slip.title}</h5>
-                              <p className="text-xs text-slate-500">{slip.desc}</p>
+                              <h5 className="font-bold text-sm text-[#10203a] mt-1">{slip.title}</h5>
+                              <p className="text-sm text-[#51617a]">{slip.desc}</p>
                             </div>
                             <button
                               type="button"
                               onClick={() => handleDeleteRollNoSlip(slip.id)}
-                              className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl transition shrink-0"
+                              className="px-3 py-1.5 bg-[#fdecec] hover:bg-[#fbdada] text-[#8f1a1a] font-bold text-sm rounded-xl transition shrink-0"
                             >
                               🗑️ Delete
                             </button>
@@ -6963,28 +6039,28 @@ export default function PortalPage() {
                   </div>
                 </div>
               ) : (
-                <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
-                    <h3 className="font-black text-gray-900 text-base">Student Forum Inquiries</h3>
+                <div className="bg-white rounded-2xl border p-4 md:p-5 space-y-4 border-[#d3deec]">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3 border-[#d3deec]">
+                    <h3 className="font-bold text-[#10203a] text-base">Questions</h3>
                     <div className="flex gap-1 bg-slate-100 p-1 rounded-xl">
                       <button
                         type="button"
                         onClick={() => setForumFilter("unanswered")}
-                        className={`px-3 py-1 text-xs font-bold rounded-lg transition ${forumFilter === "unanswered" ? "bg-white text-blue-700 shadow-xs" : "text-slate-600 hover:text-slate-900"}`}
+                        className={`px-3 py-1 text-sm font-bold rounded-lg transition ${forumFilter === "unanswered" ? "bg-white text-blue-700 shadow-xs" : "text-slate-600 hover:text-[#10203a]"}`}
                       >
                         Unanswered ({allQuestions.filter(q => !q.reply).length})
                       </button>
                       <button
                         type="button"
                         onClick={() => setForumFilter("answered")}
-                        className={`px-3 py-1 text-xs font-bold rounded-lg transition ${forumFilter === "answered" ? "bg-white text-emerald-700 shadow-xs" : "text-slate-600 hover:text-slate-900"}`}
+                        className={`px-3 py-1 text-sm font-bold rounded-lg transition ${forumFilter === "answered" ? "bg-white text-emerald-700 shadow-xs" : "text-slate-600 hover:text-[#10203a]"}`}
                       >
                         Answered ({allQuestions.filter(q => Boolean(q.reply)).length})
                       </button>
                       <button
                         type="button"
                         onClick={() => setForumFilter("all")}
-                        className={`px-3 py-1 text-xs font-bold rounded-lg transition ${forumFilter === "all" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"}`}
+                        className={`px-3 py-1 text-sm font-bold rounded-lg transition ${forumFilter === "all" ? "bg-white text-[#10203a] shadow-xs" : "text-slate-600 hover:text-[#10203a]"}`}
                       >
                         All ({allQuestions.length})
                       </button>
@@ -6996,7 +6072,7 @@ export default function PortalPage() {
                     if (forumFilter === "answered") return Boolean(q.reply);
                     return true;
                   }).length === 0 ? (
-                    <p className="text-xs text-gray-400 italic py-6 text-center">No questions matching "{forumFilter}" filter.</p>
+                    <p className="text-sm text-[#51617a] italic py-6 text-center">No questions here.</p>
                   ) : (
                     <div className="space-y-3">
                       {allQuestions
@@ -7006,36 +6082,36 @@ export default function PortalPage() {
                           return true;
                         })
                         .map((q) => (
-                        <div key={q.id} className="border p-4 rounded-2xl bg-slate-50 space-y-2">
+                        <div key={q.id} className="border p-4 rounded-2xl bg-slate-50 space-y-2 border-[#d3deec]">
                           <div className="flex justify-between items-start flex-wrap gap-1">
                             <div>
-                              <span className="font-black text-xs text-slate-900">{q.studentName} </span>
-                              <span className="text-[10px] font-mono text-blue-700 font-bold">({q.studentRollNo})</span>
+                              <span className="font-bold text-sm text-[#10203a]">{q.studentName} </span>
+                              <span className="text-sm font-mono text-blue-700 font-bold">({q.studentRollNo})</span>
                             </div>
-                            <span className="text-[10px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-bold">{q.lectureTitle}</span>
+                            <span className="text-sm bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-bold">{q.lectureTitle}</span>
                           </div>
-                          <p className="text-xs text-gray-700 font-medium bg-white p-2.5 rounded-xl border">❓ {q.question}</p>
+                          <p className="text-sm text-gray-700 font-medium bg-white p-2.5 rounded-xl border border-[#d3deec]">❓ {q.question}</p>
 
                           {q.reply ? (
-                            <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 p-2.5 rounded-xl text-xs">
-                              <span className="font-bold block text-[10px] text-emerald-700 uppercase tracking-wide">✓ Academy Official Answer:</span>
+                            <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 p-2.5 rounded-xl text-sm">
+                              <span className="font-bold block text-sm text-emerald-700">Your answer</span>
                               <p className="mt-0.5 font-medium">{q.reply}</p>
                             </div>
                           ) : (
                             <div className="pt-2 flex gap-2 items-center">
                               <input
                                 type="text"
-                                placeholder="Type answer response..."
+                                placeholder="Write your answer"
                                 value={adminReplyTexts[q.id] || ""}
                                 onChange={(e) => setAdminReplyTexts(prev => ({ ...prev, [q.id]: e.target.value }))}
-                                className="input py-2 text-xs flex-1 bg-white"
+                                className="input py-2 text-sm flex-1 bg-white"
                               />
                               <button
                                 type="button"
                                 onClick={() => handleAdminReply(q.id)}
-                                className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-2 rounded-xl transition whitespace-nowrap"
+                                className="bg-[#0b4fb3] hover:bg-[#093f90] text-white font-bold text-sm px-3 py-2 rounded-xl transition whitespace-nowrap"
                               >
-                                Post Reply
+                                Send answer
                               </button>
                             </div>
                           )}
@@ -7045,420 +6121,83 @@ export default function PortalPage() {
                   )}
                 </div>
               )}
-            </main>
-          ) : (
-            <>
-              <main className="lg:col-span-2 space-y-4">
-                <div className={`space-y-4 ${studentTab === "learn" ? "block" : "hidden lg:block"}`}>
-                {courseCatalog.length > 1 && (
-                <section className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
-                  <label htmlFor="student-course-selector" className="shrink-0 text-xs font-black text-blue-700">My course</label>
-                  <div className="min-w-0 flex-1">
-                    <select
-                      id="student-course-selector"
-                      value={selectedCourseId}
-                      onChange={(event) => {
-                        const nextCourseId = event.target.value;
-                        lecturePickedRef.current = false;
-                        setSelectedCourseId(nextCourseId);
-                        setLectureFilter("all");
-                        setSelectedFile(null);
-                        loadCourseVideosForSelection(nextCourseId);
-                      }}
-                      className="input bg-white text-sm font-bold"
-                    >
-                      {courseCatalog.map((course) => (
-                        <option key={course.id} value={course.id}>{course.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                </section>
-                )}
-                <div id="current-lecture" className="scroll-mt-16 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-md shadow-slate-200/60">
-                  <div className="border-b border-blue-100 bg-gradient-to-r from-blue-50 via-white to-amber-50 px-4 py-3 md:p-6">
-                    <p className="text-[11px] font-black uppercase tracking-wide text-blue-700">
-                      Lecture {activeLectureIndex + 1} of {courseVideos.length}{isLectureDone ? " · Completed" : ""}
-                    </p>
-                    <h2 className="mt-0.5 text-base font-black leading-tight text-slate-950 md:text-2xl">{activeVideo.title}</h2>
-                    {activeVideo.practiceFileURL && (
-                      <div className="mt-3 rounded-2xl border border-orange-200 bg-orange-50 p-3 text-orange-900">
-                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                          <p className="text-xs font-black">🆕 New Practice Materials available for this lecture!</p>
-                          <a
-                            href={activeVideo.practiceFileURL}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center justify-center rounded-xl bg-orange-500 px-3 py-2 text-[11px] font-black text-slate-950 transition hover:bg-orange-400"
-                          >
-                            📥 Download Practice File
-                          </a>
-                        </div>
-                        {activeVideo.practiceFileName && (
-                          <p className="mt-1 text-[11px] font-semibold text-orange-800">{activeVideo.practiceFileName}</p>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="video-wrapper portal-video-container">
-                    <iframe
-                      key={activeVideo.id}
-                      id="hmt-youtube-player"
-                      src={youtubeEmbedUrl}
-                      title={activeVideo.title}
-                      frameBorder="0"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
-                  </div>
-
-                  <div className="space-y-3 p-4">
-                    {!isLectureDone && (
-                      <div>
-                        <div className="flex flex-wrap justify-between gap-x-3 text-xs font-bold text-slate-600">
-                          <span>{watchDone ? "You can complete this lecture now" : `Watch ${formatTime(requiredWatchSeconds)} to complete this lecture`}</span>
-                          <span className="font-black text-slate-900">{formatTime(watchSeconds)} watched ({watchPercent}%)</span>
-                        </div>
-                        <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-200">
-                          <div className={`h-full rounded-full ${watchDone ? "bg-green-500" : "bg-amber-400"}`} style={{ width: `${watchPercent}%` }} />
-                        </div>
-                      </div>
-                    )}
-                    {isLectureDone && nextLecture ? (
-                      <button type="button" onClick={() => openLecture(nextLecture)} className="w-full rounded-2xl bg-green-600 py-3.5 text-sm font-black text-white transition hover:bg-green-700">
-                        Next lecture →
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={handleMarkAsCompleted}
-                        disabled={!canMarkLectureDone || updatingVideo}
-                        className="w-full rounded-2xl bg-green-600 py-3.5 text-sm font-black text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
-                      >
-                        {updatingVideo ? "Saving..." : isLectureDone ? "Lecture completed" : watchDone ? "Complete this lecture" : "Watch 60% to complete"}
-                      </button>
-                    )}
-                    <div className="grid grid-cols-2 gap-2">
-                      <button type="button" onClick={() => setShowQuestionModal(true)} className="rounded-2xl bg-blue-600 py-2.5 text-xs font-black text-white transition hover:bg-blue-700">
-                        Ask a question
-                      </button>
-                      <button type="button" onClick={openYouTube} className="rounded-2xl border border-red-200 bg-red-50 py-2.5 text-xs font-black text-red-700 transition hover:bg-red-100">
-                        Open in YouTube
-                      </button>
-                    </div>
-                    {!isLectureDone && !watchDone && (
-                      <p className="text-center text-[11px] font-semibold text-slate-500">Watch here, not in the YouTube app, so your time is counted.</p>
-                    )}
-                  </div>
-                </div>
-
-                {lectureQuiz && (
-                  <LectureQuiz
-                    key={activeVideo.id}
-                    questions={lectureQuiz}
-                    bestScore={currentProgress.quizTotal ? currentProgress.quizScore : null}
-                    onFinish={handleQuizFinished}
-                  />
-                )}
-
-                {studentNotifications.length > 0 && (
-                  <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5">
-                    <div className="flex items-center justify-between gap-3 mb-3">
-                      <h3 className="font-black text-gray-900 text-sm">Student Notifications</h3>
-                      <span className="bg-slate-100 text-slate-600 rounded-full px-2 py-0.5 text-[10px] font-black">
-                        {studentNotifications.length} update{studentNotifications.length > 1 ? "s" : ""}
-                      </span>
-                    </div>
-                    <div className="space-y-2">
-                      {studentNotifications.slice(0, 3).map((item) => (
-                        <div
-                          key={`${item.id || item.title}-${item.text}`}
-                          className={`rounded-2xl border p-3 ${
-                            item.tone === "green"
-                              ? "bg-green-50 border-green-100 text-green-800"
-                              : item.tone === "red"
-                              ? "bg-red-50 border-red-100 text-red-800"
-                              : item.tone === "amber"
-                              ? "bg-amber-50 border-amber-100 text-amber-800"
-                              : "bg-blue-50 border-blue-100 text-blue-800"
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <div>
-                              <p className="text-sm font-black">{item.title}</p>
-                              <p className="mt-0.5 text-xs font-semibold opacity-85">{item.text}</p>
-                            </div>
-                            {item.id && (
-                              <button
-                                type="button"
-                                onClick={() => markAnnouncementRead(item.id)}
-                                className="shrink-0 rounded-lg bg-white/70 px-2 py-1 text-[11px] font-black text-slate-700 hover:bg-white"
-                              >
-                                Mark read
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                </div>
-
-                <div className={`space-y-4 ${studentTab === "community" ? "block" : "hidden lg:block"}`}>
-                {allQuestions.filter(q => q.studentId === user.uid).length > 0 && (
-                  <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5 space-y-3">
-                    <h3 className="font-black text-gray-900 text-sm">Your Forum Questions & Responses</h3>
-                    <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1">
-                      {allQuestions.filter(q => q.studentId === user.uid).map((q) => (
-                        <div key={q.id} className="p-3 bg-slate-50 border rounded-2xl text-xs space-y-1">
-                          <div className="flex justify-between text-[10px] font-bold text-gray-500">
-                            <span>{q.lectureTitle}</span>
-                            <span>{q.createdAt ? q.createdAt.split("T")[0] : ""}</span>
-                          </div>
-                          <p className="font-medium text-gray-800">❓ {q.question}</p>
-                          {q.reply ? (
-                            <div className="mt-2 p-2 bg-emerald-50 text-emerald-800 rounded-xl border border-emerald-200">
-                              <span className="font-bold text-[9px] text-emerald-600 block">ADMIN REPLY:</span>
-                              <p className="font-medium">{q.reply}</p>
-                            </div>
-                          ) : (
-                            <span className="text-[10px] text-amber-600 font-bold block pt-1">⏳ Awaiting Response...</span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5">
-                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-                    <div>
-                      <p className="text-[10px] font-black uppercase text-blue-600">Community</p>
-                      <h3 className="mt-1 font-black text-gray-900 text-base">Academy Feed</h3>
-                      <p className="mt-1 text-xs font-semibold text-slate-500">Announcements, quiz pictures, and student responses from HMT Success Academy.</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowQuestionModal(true)}
-                      className="rounded-2xl bg-slate-900 px-4 py-2.5 text-xs font-black text-white hover:bg-slate-800"
-                    >
-                      Ask Admin
-                    </button>
-                  </div>
-
-                  <div className="mt-3 rounded-2xl border bg-slate-50 p-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-[10px] font-black uppercase text-slate-600">Academy Announcements</p>
-                      {isAdmin && (
-                        <button type="button" onClick={() => setShowAnnouncementModal(true)} className="rounded-xl bg-emerald-600 px-3 py-1.5 text-[10px] font-black text-white">
-                          Post
-                        </button>
-                      )}
-                    </div>
-                    {allAnnouncements.length > 0 ? (
-                      <div className="mt-3 space-y-2">
-                        {allAnnouncements.slice(0, 3).map((post) => (
-                          <div key={post.id} className="rounded-xl bg-white border p-3">
-                            {(post.imageURL || post.imageDataURL) && (
-                              <img
-                                src={post.imageURL || post.imageDataURL}
-                                alt={post.title || "Academy announcement"}
-                                className="mb-3 max-h-56 w-full rounded-xl object-cover"
-                              />
-                            )}
-                            <div className="flex justify-between gap-2">
-                              <p className="text-xs font-black text-slate-900">{post.title}</p>
-                              <span className="text-[10px] font-bold text-slate-400">{post.createdAt ? post.createdAt.split("T")[0] : ""}</span>
-                            </div>
-                            <p className="mt-1 text-[11px] font-medium leading-relaxed text-slate-600">{post.message}</p>
-                            <div className="mt-3 rounded-xl bg-slate-50 border p-2">
-                              {studentQuestions.filter((item) => item.announcementId === post.id).map((item) => (
-                                <div key={item.id} className="mb-1.5 rounded-lg bg-white border px-2 py-1.5">
-                                  <p className="text-[11px] font-medium text-slate-700"><span className="font-black">You:</span> {item.question}</p>
-                                  {item.reply && <p className="mt-1 text-[11px] font-semibold text-emerald-800"><span className="font-black">Academy:</span> {item.reply}</p>}
-                                </div>
-                              ))}
-                              <div className="mt-2 flex gap-2">
-                                <input
-                                  type="text"
-                                  aria-label={`Reply to ${post.title || "announcement"}`}
-                                  value={announcementResponseTexts[post.id] || ""}
-                                  onChange={(e) => setAnnouncementResponseTexts((prev) => ({ ...prev, [post.id]: e.target.value }))}
-                                  placeholder="Write your answer..."
-                                  className="input py-2 text-xs bg-white"
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() => handleAnnouncementResponse(post)}
-                                  disabled={!announcementResponseTexts[post.id]?.trim()}
-                                  className="rounded-xl bg-blue-600 px-3 py-2 text-[10px] font-black text-white disabled:bg-slate-300"
-                                >
-                                  Reply
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="mt-3 text-xs font-semibold text-slate-500">No academy announcements yet.</p>
-                    )}
-                  </div>
-                </div>
-                </div>
-
-                <div className={`space-y-4 ${studentTab === "learn" ? "block" : "hidden lg:block"}`}>
-                <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5">
-                  <div className="flex items-center justify-between gap-3 mb-2.5">
-                    <h3 className="font-black text-gray-900 text-sm">Homework for this lecture</h3>
-                    <span className="bg-amber-50 text-amber-700 border border-amber-100 rounded-full px-2.5 py-1 text-[10px] font-black">Optional</span>
-                  </div>
-                  <div className="bg-gradient-to-r from-amber-50 to-orange-50 text-amber-950 rounded-2xl p-3.5 border border-amber-200 mb-4 text-xs font-medium leading-relaxed">
-                    {activeVideo.assignment}
-                  </div>
-
-                  {currentProgress.homeworkRejected && (
-                    <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-2xl mb-3 text-xs font-bold">
-                      ⚠️ Your previous homework submission was rejected by the instructor. Please review and re-upload the correct work.
-                    </div>
-                  )}
-
-                  {currentProgress.homeworkFeedback && (
-                    <div className={`border p-3 rounded-2xl mb-3 text-xs font-bold ${
-                      currentProgress.homeworkApproved
-                        ? "bg-green-50 border-green-200 text-green-700"
-                        : currentProgress.homeworkRejected
-                        ? "bg-red-50 border-red-200 text-red-700"
-                        : "bg-blue-50 border-blue-200 text-blue-700"
-                    }`}>
-                      Instructor feedback: {currentProgress.homeworkFeedback}
-                    </div>
-                  )}
-
-                  <label
-                    className={`inline-flex items-center justify-center rounded-2xl px-4 py-2.5 text-xs font-black transition ${
-                        homeworkDone
-                        ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                        : "bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
-                    }`}
-                  >
-                    <span>Choose file (PDF, Word or photo)</span>
-                    <input
-                        type="file"
-                        disabled={homeworkDone}
-                      onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-                      className="hidden"
-                      accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                    />
-                  </label>
-
-                  {selectedFile && (
-                    <p className="mt-2.5 text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-100 inline-block">Selected File: {selectedFile.name}</p>
-                  )}
-
-                  <div className="flex flex-col gap-2.5 mt-4">
-                    <button
-                      type="button"
-                      onClick={handleUploadWork}
-                      disabled={homeworkDone || uploading || !selectedFile}
-                      className="bg-amber-600 hover:bg-amber-700 text-white rounded-2xl px-5 py-2.5 text-xs font-black shadow-sm shadow-amber-900/10 disabled:bg-gray-300 transition"
-                    >
-                      {uploading ? "Sending..." : currentProgress.homeworkApproved ? "Homework approved" : homeworkDone ? "Homework sent, waiting for review" : selectedFile ? "Send homework" : "Choose a file first"}
-                    </button>
-
-                  </div>
-                </div>
-                </div>
-              </main>
-
-              <aside className={`lg:col-span-1 ${studentTab === "learn" ? "block" : "hidden lg:block"}`}>
-                <div className="bg-white rounded-3xl shadow-sm border p-4 md:p-5 sticky top-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="text-sm font-black text-gray-900">All lectures</h3>
-                    </div>
-                    <span className="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-black text-slate-600">{completedCount}/{courseVideos.length}</span>
-                  </div>
-
-                  <div className="mt-3 grid grid-cols-3 gap-1 rounded-2xl bg-slate-100 p-1">
-                    {[
-                      ["all", "All", courseVideos.length],
-                      ["todo", "To do", incompleteCourseVideos.length],
-                      ["completed", "Done", completedCourseVideos.length],
-                    ].map(([value, label, count]) => (
-                      <button
-                        key={value}
-                        type="button"
-                        onClick={() => setLectureFilter(value)}
-                        className={`rounded-xl px-1.5 py-2 text-[10px] font-black transition ${
-                          lectureFilter === value ? "bg-slate-950 text-white shadow-sm" : "text-slate-600 hover:bg-white"
-                        }`}
-                      >
-                        {label} <span className="opacity-70">({count})</span>
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="mt-3 space-y-2 lg:max-h-[75vh] lg:overflow-y-auto lg:pr-1">
-                    {visibleCourseVideos.map((video, listIndex) => {
-                      const lp = getReviewedProgress(user, selectedCourseId, video);
-                      const done = isLectureCompleted(lectureProgress, completedVideos, video);
-                      const lectureNumber = courseVideos.findIndex((courseVideo) => courseVideo.id === video.id) + 1;
-
-                      return (
-                        <button
-                          key={video.id}
-                          type="button"
-                          onClick={() => openLecture(video)}
-                          className={`w-full text-left rounded-2xl p-3 border transition shadow-sm ${!showAllLectures && (listIndex < shortListStart || listIndex >= shortListStart + 4) ? "hidden lg:block" : ""} ${
-                            activeVideo.id === video.id
-                              ? "bg-gradient-to-br from-blue-600 to-indigo-700 text-white border-blue-600 shadow-blue-900/20"
-                              : done
-                              ? "bg-gradient-to-br from-emerald-50 to-white hover:bg-emerald-50 text-gray-700 border-emerald-100"
-                              : "bg-gradient-to-br from-white to-amber-50 hover:from-blue-50 hover:to-white text-gray-700 border-slate-200"
-                          }`}
-                        >
-                          <div className="flex justify-between gap-2">
-                            <span className="text-[11px] font-black">Lecture {lectureNumber}</span>
-                            <span className="text-[10px] opacity-90">{done ? "Complete" : `${video.duration || 30} mins`}</span>
-                          </div>
-                          <p className="text-xs mt-1 font-bold line-clamp-2">{video.title}</p>
-
-                          <div className="grid grid-cols-3 gap-1 mt-2 text-[10px] font-bold text-center">
-                            <span className={`rounded-full py-0.5 ${lp.watchDone ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}>Watch</span>
-                            <span className={`rounded-full py-0.5 ${lp.homeworkDone ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}>Homework</span>
-                            <span className={`rounded-full py-0.5 ${lp.quizTotal ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}>{lp.quizTotal ? `Quiz ${lp.quizScore}/${lp.quizTotal}` : "Quiz"}</span>
-                          </div>
-                        </button>
-                      );
-                    })}
-                    {!showAllLectures && visibleCourseVideos.length > 4 && (
-                      <button type="button" onClick={() => setShowAllLectures(true)} className="w-full rounded-2xl border border-slate-300 bg-white py-3 text-xs font-black text-slate-800 lg:hidden">
-                        Show all {visibleCourseVideos.length} lectures
-                      </button>
-                    )}
-                    {visibleCourseVideos.length === 0 && (
-                      <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-center">
-                        <p className="text-xs font-black text-emerald-800">Every lesson is complete.</p>
-                        <button type="button" onClick={() => setLectureFilter("all")} className="mt-2 text-[11px] font-black text-emerald-700 underline underline-offset-2">Show all lessons</button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </aside>
-            </>
-          )}
-        </div>
+          </AdminShell>
+        ) : (
+          <StudentPortal
+            user={user}
+            tab={studentTab}
+            onTab={goToStudentTab}
+            onSignOut={signOutOfPortal}
+            onBackToAdmin={isAdmin ? () => setActiveTab("admin") : undefined}
+            courseCatalog={courseCatalog}
+            selectedCourseId={selectedCourseId}
+            onChooseCourse={(courseId) => {
+              lecturePickedRef.current = false;
+              setSelectedCourseId(courseId);
+              setSelectedFile(null);
+              loadCourseVideosForSelection(courseId);
+            }}
+            courseVideos={courseVideos}
+            completedCount={completedCount}
+            progressPercent={progressPercent}
+            nextToWatch={incompleteCourseVideos[0]}
+            activeVideo={activeVideo}
+            activeLectureIndex={activeLectureIndex}
+            nextLecture={nextLecture}
+            openLecture={openLecture}
+            isDone={(video) => isLectureCompleted(lectureProgress, completedVideos, video)}
+            getProgress={(video) => getReviewedProgress(user, selectedCourseId, video)}
+            playerReady={lecturesOpened}
+            youtubeEmbedUrl={youtubeEmbedUrl}
+            isLectureDone={isLectureDone}
+            watchDone={watchDone}
+            watchSeconds={watchSeconds}
+            watchPercent={watchPercent}
+            requiredWatchSeconds={requiredWatchSeconds}
+            formatTime={formatTime}
+            onComplete={handleMarkAsCompleted}
+            canComplete={canMarkLectureDone}
+            saving={updatingVideo}
+            onAsk={() => setShowQuestionModal(true)}
+            openYouTube={openYouTube}
+            lectureQuiz={lectureQuiz}
+            currentProgress={currentProgress}
+            onQuizFinished={handleQuizFinished}
+            homeworkDone={homeworkDone}
+            selectedFile={selectedFile}
+            onChooseFile={setSelectedFile}
+            uploading={uploading}
+            onUpload={handleUploadWork}
+            notices={studentNotifications}
+            announcements={allAnnouncements}
+            questions={studentQuestions}
+            replyTexts={announcementResponseTexts}
+            onReplyText={(id, text) => setAnnouncementResponseTexts((prev) => ({ ...prev, [id]: text }))}
+            onReply={handleAnnouncementResponse}
+            watchMinutes={selectedCourseProgress.watchTimeMinutes}
+            hasCertificate={hasCertificate}
+            canOpenCertificate={canOpenCertificate}
+            certificateRecordId={certificateRecordId}
+            onOpenCertificate={() => setShowCertModal(true)}
+            onOpenCard={() => setShowCardModal(true)}
+            onEditProfile={openProfileEditor}
+            onInstall={handleInstallPortal}
+            nextCourse={NEXT_COURSE}
+            aiInterest={currentAiInterest}
+            aiSaving={aiInterestSubmitting}
+            onAiInterest={handleRegisterAiInterest}
+            officeUrl={OFFICE_2021_URL}
+            links={{ whatsApp: WHATSAPP_CONTACT_URL, channel: WHATSAPP_CHANNEL_URL, youtube: YOUTUBE_PLAYLIST_URL, facebook: FACEBOOK_PAGE_URL }}
+          />
+        )}
 
         {/* MODAL WRAPPERS */}
         {showAnnouncementModal && (
           <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+            <div className="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
               <div>
-                <h2 className="text-lg font-black text-slate-900">{editingAnnouncementId ? "Edit Announcement" : "Post Announcement"}</h2>
-                <p className="text-xs text-slate-500 mt-0.5">This message will appear inside every student portal.</p>
+                <h2 className="text-lg font-bold text-[#10203a]">{editingAnnouncementId ? "Edit announcement" : "New announcement"}</h2>
+                <p className="text-sm text-[#51617a] mt-0.5">This message will appear inside every student portal.</p>
               </div>
               <input
                 type="text"
@@ -7475,7 +6214,7 @@ export default function PortalPage() {
                 className="input w-full resize-none"
               />
               <div>
-                <label className="block text-[11px] font-black text-slate-700 mb-1 pl-1">Announcement Image (Optional)</label>
+                <label className="block text-sm font-bold text-slate-700 mb-1 pl-1">Announcement Image (Optional)</label>
                 <input
                   type="file"
                   accept="image/*,.jpg,.jpeg,.png,.webp"
@@ -7483,7 +6222,7 @@ export default function PortalPage() {
                   className="input"
                 />
                 {announcementImageFile && (
-                  <p className="mt-2 text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-100 inline-block">
+                  <p className="mt-2 text-sm font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-100 inline-block">
                     Selected Image: {announcementImageFile.name}
                   </p>
                 )}
@@ -7493,9 +6232,9 @@ export default function PortalPage() {
                   type="button"
                   onClick={handlePostAnnouncement}
                   disabled={postingAnnouncement}
-                  className="flex-1 rounded-xl bg-emerald-600 py-2.5 text-xs font-black text-white hover:bg-emerald-700 disabled:bg-slate-300"
+                  className="flex-1 rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:bg-slate-300"
                 >
-                  {postingAnnouncement ? "Saving..." : editingAnnouncementId ? "Save Changes" : "Publish Post"}
+                  {postingAnnouncement ? "Saving..." : editingAnnouncementId ? "Save changes" : "Send to students"}
                 </button>
                 <button
                   type="button"
@@ -7504,7 +6243,7 @@ export default function PortalPage() {
                     setAnnouncementImageFile(null);
                     setEditingAnnouncementId("");
                   }}
-                  className="flex-1 rounded-xl bg-slate-100 py-2.5 text-xs font-black text-slate-700 hover:bg-slate-200"
+                  className="flex-1 rounded-xl bg-slate-100 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-200"
                 >
                   Cancel
                 </button>
@@ -7515,19 +6254,19 @@ export default function PortalPage() {
 
         {showInstallHelp && (
           <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+            <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
               <div>
-                <h2 className="text-lg font-black text-slate-900">Add Portal to Mobile</h2>
-                <p className="text-xs text-slate-500 mt-0.5">Use your browser menu to create an HMT Success Academy shortcut.</p>
+                <h2 className="text-lg font-bold text-[#10203a]">Add the portal to your phone</h2>
+                <p className="text-sm text-[#51617a] mt-0.5">Use your browser menu to create an HMT Success Academy shortcut.</p>
               </div>
-              <div className="space-y-2 text-xs font-semibold text-slate-700">
+              <div className="space-y-2 text-sm font-semibold text-slate-700">
                 <p className="rounded-2xl bg-blue-50 border border-blue-100 p-3">Android Chrome: open menu, then tap Add to Home screen.</p>
-                <p className="rounded-2xl bg-slate-50 border p-3">iPhone Safari: tap Share, then Add to Home Screen.</p>
+                <p className="rounded-2xl bg-slate-50 border p-3 border-[#d3deec]">iPhone Safari: tap Share, then Add to Home Screen.</p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowInstallHelp(false)}
-                className="w-full rounded-xl bg-slate-900 py-2.5 text-xs font-black text-white hover:bg-slate-800"
+                className="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-bold text-white hover:bg-slate-800"
               >
                 Got it
               </button>
@@ -7537,26 +6276,26 @@ export default function PortalPage() {
 
         {adminAssignmentStudent && (
           <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-4xl w-full p-4 md:p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
-              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 border-b pb-3">
+            <div className="bg-white rounded-2xl max-w-4xl w-full p-4 md:p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 border-b pb-3 border-[#d3deec]">
                 <div>
-                  <h2 className="text-lg md:text-xl font-black text-slate-900">Assignment Review</h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <h2 className="text-lg md:text-xl font-bold text-[#10203a]">Homework review</h2>
+                  <p className="text-sm text-[#51617a] mt-0.5">
                     {adminAssignmentStudent.name} - {adminAssignmentStudent.rollNo}
                   </p>
-                  <p className="text-[11px] font-mono text-blue-700 mt-1">{adminAssignmentStudent.email || "No email saved"}</p>
+                  <p className="text-sm font-mono text-blue-700 mt-1">{adminAssignmentStudent.email || "No email saved"}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setAdminAssignmentStudent(null)}
-                  className="bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl px-4 py-2 text-xs font-black transition"
+                  className="bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl px-4 py-2 text-sm font-bold transition"
                 >
                   Close
                 </button>
               </div>
 
               <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
-                {courseVideos.map((lecture) => {
+                {courseVideos.map((lecture, lectureIndex) => {
                   const assignmentCourseProgress = getStudentCourseProgress(
                     adminAssignmentStudent,
                     adminAssignmentStudent.courseId || selectedCourseId
@@ -7576,13 +6315,13 @@ export default function PortalPage() {
                   const feedbackKey = `${adminAssignmentStudent.uid}-${lecture.id}`;
 
                   return (
-                    <div key={lecture.id} className="rounded-2xl border bg-slate-50 p-3">
+                    <div key={lecture.id} className="rounded-2xl border bg-slate-50 p-3 border-[#d3deec]">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="text-[10px] font-black uppercase text-slate-500">Lecture {lecture.id}</p>
-                          <h3 className="mt-1 text-xs font-black text-slate-900 line-clamp-2">{lecture.title}</h3>
+                          <p className="text-sm font-bold text-[#51617a]">Lecture {lectureIndex + 1}</p>
+                          <h3 className="mt-1 text-sm font-bold text-[#10203a] line-clamp-2">{shortTitle(lecture.title)}</h3>
                         </div>
-                        <span className={`rounded-full px-2 py-1 text-[9px] font-black ${
+                        <span className={`rounded-full px-2 py-1 text-sm font-bold ${
                           lectureConfirmed
                             ? "bg-green-100 text-green-700"
                             : lectureCompleted
@@ -7593,9 +6332,9 @@ export default function PortalPage() {
                             ? "bg-red-100 text-red-700"
                             : hasSubmission
                             ? "bg-amber-100 text-amber-700"
-                            : "bg-slate-200 text-slate-500"
+                            : "bg-slate-200 text-[#51617a]"
                         }`}>
-                          {lectureConfirmed ? "Lecture Confirmed" : lectureCompleted ? "Student Marked Complete" : progress.homeworkConfirmed ? "Approved" : progress.homeworkRejected ? "Rejected" : hasSubmission ? "Pending" : "No Upload"}
+                          {lectureConfirmed ? "Confirmed by you" : lectureCompleted ? "Marked done by student" : progress.homeworkConfirmed ? "Approved" : progress.homeworkRejected ? "Rejected" : hasSubmission ? "Pending" : "No homework"}
                         </span>
                       </div>
 
@@ -7603,10 +6342,10 @@ export default function PortalPage() {
                         type="button"
                         onClick={() => handleManualLectureCompletion(adminAssignmentStudent.uid, lecture)}
                         disabled={lectureConfirmed || manualCompletionSaving === `${adminAssignmentStudent.uid}-${lecture.id}`}
-                        className={`mt-3 w-full rounded-xl px-3 py-2 text-[10px] font-black transition ${
+                        className={`mt-3 w-full rounded-xl px-3 py-2 text-sm font-bold transition ${
                           lectureConfirmed
                             ? "cursor-not-allowed bg-green-100 text-green-700"
-                            : "bg-blue-600 text-white hover:bg-blue-700 disabled:bg-slate-300"
+                            : "bg-[#0b4fb3] text-white hover:bg-[#093f90] disabled:bg-slate-300"
                         }`}
                       >
                         {manualCompletionSaving === `${adminAssignmentStudent.uid}-${lecture.id}`
@@ -7614,8 +6353,8 @@ export default function PortalPage() {
                           : lectureConfirmed
                           ? "Confirmed by Admin"
                           : lectureCompleted
-                          ? "Confirm Lecture Complete"
-                          : "Mark Lecture Complete Manually"}
+                          ? "Confirm this lecture"
+                          : "Mark as done"}
                       </button>
 
                       {hasSubmission ? (
@@ -7625,16 +6364,16 @@ export default function PortalPage() {
                               href={progress.homeworkFileURL}
                               target="_blank"
                               rel="noreferrer"
-                              className="bg-blue-600 text-white px-3 py-1 rounded text-sm font-semibold hover:bg-blue-700 inline-flex"
+                              className="bg-[#0b4fb3] text-white px-3 py-1 rounded text-sm font-semibold hover:bg-[#093f90] inline-flex"
                             >
-                              👁️ View Work
+                              Open the homework
                             </a>
                           ) : (
-                            <span className="text-gray-400 text-sm">Pending Submission</span>
+                            <span className="text-[#51617a] text-sm">Pending Submission</span>
                           )}
 
                           {progress.homeworkFeedback && (
-                            <p className="rounded-xl bg-white border p-2 text-[11px] font-semibold text-slate-600">
+                            <p className="rounded-xl bg-white border p-2 text-sm font-semibold text-slate-600 border-[#d3deec]">
                               Previous feedback: {progress.homeworkFeedback}
                             </p>
                           )}
@@ -7644,32 +6383,32 @@ export default function PortalPage() {
                             placeholder="Feedback for student..."
                             value={adminFeedbackTexts[feedbackKey] || ""}
                             onChange={(e) => setAdminFeedbackTexts((prev) => ({ ...prev, [feedbackKey]: e.target.value }))}
-                            className="input py-2 text-xs bg-white"
+                            className="input py-2 text-sm bg-white"
                           />
 
                           {progress.homeworkApproved && !progress.homeworkConfirmed && (
-                            <p className="rounded-xl bg-amber-50 border border-amber-200 p-2 text-[11px] font-semibold text-amber-800">
+                            <p className="rounded-xl bg-amber-50 border border-amber-200 p-2 text-sm font-semibold text-amber-800">
                               Marked approved earlier, but there is no admin record of it. Please check the file and approve it again.
                             </p>
                           )}
 
                           {progress.homeworkConfirmed ? (
-                            <p className="rounded-xl bg-green-100 px-3 py-2 text-center text-[10px] font-black text-green-700">
-                              Assignment Approved
+                            <p className="rounded-xl bg-green-100 px-3 py-2 text-center text-sm font-bold text-green-700">
+                              Homework approved
                             </p>
                           ) : (
                             <div className="flex gap-2">
                               <button
                                 type="button"
                                 onClick={() => handleEvaluateAssignment(adminAssignmentStudent.uid, lecture.id, "approve")}
-                                className="flex-1 rounded-xl bg-green-600 px-3 py-2 text-[10px] font-black text-white hover:bg-green-700"
+                                className="flex-1 rounded-xl bg-green-600 px-3 py-2 text-sm font-bold text-white hover:bg-green-700"
                               >
                                 Approve
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleEvaluateAssignment(adminAssignmentStudent.uid, lecture.id, "reject")}
-                                className="flex-1 rounded-xl bg-red-600 px-3 py-2 text-[10px] font-black text-white hover:bg-red-700"
+                                className="flex-1 rounded-xl bg-[#fdecec] px-3 py-2 text-sm font-bold text-[#8f1a1a] hover:bg-[#fbdada]"
                               >
                                 Reject
                               </button>
@@ -7677,7 +6416,7 @@ export default function PortalPage() {
                           )}
                         </div>
                       ) : (
-                        <p className="mt-3 rounded-xl bg-white border p-3 text-xs font-semibold text-slate-500">No assignment uploaded for this lecture.</p>
+                        <p className="mt-3 rounded-xl bg-white border p-3 text-sm font-semibold text-[#51617a] border-[#d3deec]">No homework sent for this lecture.</p>
                       )}
                     </div>
                   );
@@ -7689,34 +6428,34 @@ export default function PortalPage() {
 
         {showQuestionModal && (
           <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+            <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
               <div>
-                <h2 className="text-lg font-black text-slate-900">Submit Inquiry to Admin Forum</h2>
-                <p className="text-xs text-gray-500 mt-0.5">Your inquiry will post instantly to the academy admin panel.</p>
+                <h2 className="text-lg font-bold text-[#10203a]">Ask a question</h2>
+                <p className="text-sm text-gray-500 mt-0.5">The academy will answer. You will see the answer in Messages.</p>
               </div>
-              <div className="bg-slate-50 border p-3 rounded-xl text-xs font-bold text-indigo-700">
-                Course: {activeVideo.title}
+              <div className="bg-slate-50 border p-3 rounded-xl text-sm font-bold text-indigo-700 border-[#d3deec]">
+                About: {activeVideo.title}
               </div>
               <textarea
                 rows={4}
                 value={studentQuestionText}
                 onChange={(e) => setStudentQuestionText(e.target.value)}
-                placeholder="Type your academic or technical question here in detail..."
-                className="input w-full resize-none font-medium text-xs md:text-sm"
+                placeholder="Write your question in English, Urdu or Roman Urdu"
+                className="input w-full resize-none font-medium text-sm md:text-sm"
               />
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={handleAskQuestion}
                   disabled={!studentQuestionText.trim()}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white rounded-xl py-2.5 text-xs font-black disabled:bg-gray-300 transition"
+                  className="flex-1 bg-[#0b4fb3] hover:bg-[#093f90] text-white rounded-xl py-2.5 text-sm font-bold disabled:bg-gray-300 transition"
                 >
                   Send Question
                 </button>
                 <button
                   type="button"
                   onClick={() => { setShowQuestionModal(false); setStudentQuestionText(""); }}
-                  className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl py-2.5 text-xs font-black transition"
+                  className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl py-2.5 text-sm font-bold transition"
                 >
                   Cancel
                 </button>
@@ -7727,46 +6466,48 @@ export default function PortalPage() {
 
         {showProfileModal && (
           <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-xl w-full p-4 md:p-5 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
+            <div className="bg-white rounded-2xl max-w-xl w-full p-4 md:p-5 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
               <div>
-                <h2 className="text-lg md:text-xl font-black text-slate-900">Modify Account Profile</h2>
-                <p className="text-xs text-slate-500 mt-0.5">Keep your parameters updated for certificate print logs.</p>
+                <h2 className="text-lg md:text-xl font-bold text-[#10203a]">Edit profile</h2>
+                <p className="text-sm text-[#51617a] mt-0.5">Your name and father name are printed on your certificate, so write them correctly.</p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="Full Name" className="input" />
-                <input value={editFatherName} onChange={(e) => setEditFatherName(e.target.value)} placeholder="Father Name" className="input" />
-                <input value={editPhone} onChange={(e) => setEditPhone(e.target.value)} placeholder="WhatsApp Number" className="input" />
-                <input value={editCity} onChange={(e) => setEditCity(e.target.value)} placeholder="City Location" className="input" />
-                <input value={editEducation} onChange={(e) => setEditEducation(e.target.value)} placeholder="Education Tier" className="input" />
-                <select value={editDevice} onChange={(e) => setEditDevice(e.target.value)} className="input bg-white">
-                  <option value="Mobile">Mobile</option>
-                  <option value="Laptop/PC">Laptop / PC</option>
-                </select>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-base font-bold">
+                <label>Full name<input value={editName} onChange={(e) => setEditName(e.target.value)} className="input mt-1" /></label>
+                <label>Father name<input value={editFatherName} onChange={(e) => setEditFatherName(e.target.value)} className="input mt-1" /></label>
+                <label>WhatsApp number<input value={editPhone} onChange={(e) => setEditPhone(e.target.value)} className="input mt-1" /></label>
+                <label>City or village<input value={editCity} onChange={(e) => setEditCity(e.target.value)} className="input mt-1" /></label>
+                <label>Education<input value={editEducation} onChange={(e) => setEditEducation(e.target.value)} className="input mt-1" /></label>
+                <label>I study on
+                  <select value={editDevice} onChange={(e) => setEditDevice(e.target.value)} className="input mt-1 bg-white">
+                    <option value="Mobile">Mobile</option>
+                    <option value="Laptop/PC">Laptop / PC</option>
+                  </select>
+                </label>
               </div>
 
               <div>
-                <label className="block text-[11px] font-black text-slate-700 mb-1.5">Change Avatar Image File (Optional)</label>
+                <label className="block text-sm font-bold text-slate-700 mb-1.5">New photo (optional)</label>
                 <input type="file" accept=".jpg,.jpeg,.png" onChange={(e) => setEditPhotoFile(e.target.files?.[0] || null)} className="input" />
                 {profileSaveMessage && (
-                  <p className="mt-2 text-[11px] font-black text-blue-700">{profileSaveMessage}</p>
+                  <p className="mt-2 text-sm font-bold text-blue-700">{profileSaveMessage}</p>
                 )}
               </div>
 
               <div className="bg-slate-50 rounded-2xl p-4 space-y-2.5">
-                <h3 className="text-xs md:text-sm font-black text-slate-800">Update Account Password</h3>
-                <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="New Password (Min 6 Characters)" className="input bg-white" />
-                <button type="button" onClick={handleChangePassword} className="bg-slate-900 hover:bg-slate-800 text-white rounded-xl px-4 py-2 text-xs font-bold transition">
-                  Execute Password Swap
+                <h3 className="text-sm md:text-sm font-bold text-slate-800">Change password</h3>
+                <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="New password, 6 or more characters" className="input bg-white" />
+                <button type="button" onClick={handleChangePassword} className="bg-slate-900 hover:bg-slate-800 text-white rounded-xl px-4 py-2 text-sm font-bold transition">
+                  Change password
                 </button>
               </div>
 
               <div className="flex gap-2">
-                <button type="button" onClick={handleUpdateProfile} disabled={loading} className="flex-1 bg-blue-600 hover:bg-blue-700 text-white rounded-xl py-2.5 text-xs font-black disabled:bg-gray-400 transition">
-                  {loading ? "Saving Records..." : "Save Profile Config"}
+                <button type="button" onClick={handleUpdateProfile} disabled={loading} className="flex-1 bg-[#0b4fb3] hover:bg-[#093f90] text-white rounded-xl py-2.5 text-sm font-bold disabled:bg-gray-400 transition">
+                  {loading ? "Saving..." : "Save"}
                 </button>
-                <button type="button" onClick={() => setShowProfileModal(false)} className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl py-2.5 text-xs font-black transition">
-                  Close Window
+                <button type="button" onClick={() => setShowProfileModal(false)} className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl py-2.5 text-sm font-bold transition">
+                  Close
                 </button>
               </div>
             </div>
@@ -8085,13 +6826,13 @@ export default function PortalPage() {
         <style dangerouslySetInnerHTML={{ __html: `
           .input {
             width: 100%;
-            border: 1px solid #d1d5db;
-            border-radius: 1rem;
-            padding: 0.75rem 1rem;
-            font-size: 0.85rem;
+            border: 1px solid #b8c6da;
+            border-radius: 0.75rem;
+            padding: 0.7rem 0.9rem;
+            font-size: 1rem;
             font-weight: 500;
             outline: none;
-            color: #1f2937;
+            color: #10203a;
           }
           .input:focus {
             border-color: #2563eb;
