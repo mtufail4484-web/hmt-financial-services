@@ -2,7 +2,7 @@ import TrainingVideo from "./TrainingVideo";
 
 const APK = "/gas-khata/Gas-Khata.apk";
 const VIDEO = "MfFBHV4MSLI";
-const VERSION = "3.4";
+const VERSION = "3.5";
 const SIZE = "7.4 MB";
 const BUY = "https://wa.me/923422981356?text=" + encodeURIComponent("السلام علیکم! مجھے گیس کھاتہ ایپ کے بارے میں معلومات چاہییں۔");
 const SHARE = "https://wa.me/?text=" + encodeURIComponent("گیس کھاتہ: ایل پی جی دکان کا پورا حساب موبائل میں\nhttps://www.hmtfinancialservices.com/gas-khata");
@@ -23,9 +23,9 @@ const features = [
   },
   {
     img: "customers",
-    alt: "گاہکوں کی فہرست اور ہر ایک کا بقایا",
+    alt: "گاہکوں کی نمبر وار فہرست، کل بقایا اور ہر قسم کے سلنڈر کا ٹوٹل",
     title: "ہر گاہک کا کھاتہ خود بنتا ہے",
-    text: "اُدھار اور وصولی ریٹ کے ساتھ لکھی جاتی ہے۔ کھاتہ PDF یا تصویر میں نکالیں، اور یاد دہانی یا رسید واٹس ایپ پر بھیجیں۔",
+    text: "اُدھار اور وصولی ریٹ کے ساتھ لکھی جاتی ہے۔ سب گاہکوں کا کل بقایا اور ان کے پاس ہر قسم کے سلنڈر ایک نظر میں۔ کھاتہ PDF یا تصویر میں نکالیں، اور یاد دہانی یا رسید واٹس ایپ پر بھیجیں۔",
   },
   {
     img: "profit",

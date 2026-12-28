@@ -531,7 +531,7 @@ const nf2 = v => num(v).toLocaleString('en-US',{maximumFractionDigits:2});
 /* ============ v2.3: license, staff, WhatsApp, backup, alerts, demo ============ */
 // ---- License: 15 day trial, then a key made for this phone's code ----
 const TRIAL_DAYS = 5;
-const APPVER = 'v3.4'+(IOS?' iPhone':'');
+const APPVER = 'v3.5'+(IOS?' iPhone':'');
 const MAKER = {name:'HMT Financial Services', web:'hmtfinancialservices.com', phone:'03422981356', show:'0342-2981356'};
 function makerHtml(){ return '<div class="maker"><div>'+t('Made by')+' <b>'+MAKER.name+'</b></div><div><a href="#" data-mk="web" class="ltr">'+MAKER.web+'</a> · <a href="#" data-mk="wa" class="ltr">💬 '+MAKER.show+'</a></div></div>'; }
 function bindMaker(){ $$('[data-mk]').forEach(a=>a.onclick=e=>{ e.preventDefault(); if(a.dataset.mk==='wa') waText(MAKER.phone, t('Assalam o Alaikum, I want to ask about the LPG app.')); else if(NATIVE&&Android.openUrl) Android.openUrl('https://'+MAKER.web); else window.open('https://'+MAKER.web,'_blank'); }); }
@@ -1461,12 +1461,24 @@ PAGES.openView = function(id){
 /* ---------- Customers ---------- */
 let custQ='';
 let custAct='all';
+// v3.5: totals above the list. They follow Active / Inactive / Both, not the search box.
+function custTotals(L){
+  const o={n:L.length, owe:0, adv:0, cyl:{}, cyls:0}; all('cyl').forEach(c=>o.cyl[c.id]=0);
+  L.forEach(({i})=>{ if(i.bal>0) o.owe+=i.bal; else o.adv-=i.bal; Object.entries(i.cyl).forEach(([k,v])=>{ o.cyl[k]=(o.cyl[k]||0)+v; o.cyls+=v; }); });
+  Object.keys(o.cyl).forEach(k=>{ if(!o.cyl[k] && !get('cyl',k)) delete o.cyl[k]; });
+  return o;
+}
+const custTotalsHtml = o => '<div class="grid ctot"><div class="stat"><div class="l">'+t('Customers')+'</div><div class="v">'+nf(o.n)+'</div></div>'+
+  '<div class="stat"><div class="l">'+t('Total balance due')+'</div><div class="v neg">'+M(o.owe)+'</div>'+(o.adv>.5?'<div class="s">'+t('Advance from customers')+': '+M(o.adv)+'</div>':'')+'</div>'+
+  '<div class="stat wide"><div class="l">'+t('Cylinders with customers')+'</div><div class="cty">'+Object.entries(o.cyl).map(([k,v])=>'<div data-ty="'+esc(k)+'"><span dir="auto">'+esc(cylName(k))+'</span><b class="ltr">'+nf(v)+'</b></div>').join('')+'<div class="sum"><span>'+t('Total')+'</span><b class="ltr">'+nf(o.cyls)+'</b></div></div></div></div>';
 PAGES.customers = function(){
   const hasOff=all('customers').some(c=>c.inactive); if(!hasOff) custAct='all';
-  const list = all('customers').filter(c=>actOk(c,custAct)).filter(c=>!custQ || (c.name+' '+(c.phone||'')+' '+(c.address||'')).toLowerCase().includes(custQ.toLowerCase())).sort(byName);
-  shell(t('Customers'), '<button class="btn sec block" id="accB" style="margin-bottom:10px">📑 '+t('Customers report')+'</button><input class="search" id="q" placeholder="'+t('Search name, phone, area')+'" value="'+esc(custQ)+'">'+(hasOff?actChips(custAct):'')+
-    '<div class="card">'+(list.length?list.map(c=>{ const i=customerInfo(c.id); const cy=Object.values(i.cyl).reduce((a,b)=>a+b,0);
-      return '<div class="row tap" data-c="'+c.id+'"><div class="main"><div class="t">'+esc(c.name)+offTag(c)+'</div><div class="s">'+esc(c.phone||'')+(c.address?' · '+esc(c.address):'')+(cy?' · '+cy+' '+t('cyl'):'')+'</div></div><div class="amt '+(i.bal>0.5?'neg':'pos')+'">'+M(i.bal)+'</div></div>'; }).join(''):'<div class="empty">'+(custQ||custAct!=='all'?t('No accounts'):t('No customers yet'))+'</div>')+'</div>',
+  // the serial number is the place in the whole list by name (same as in the report), so a search does not change it
+  const every = all('customers').filter(c=>actOk(c,custAct)).sort(byName).map((c,k)=>({c, no:k+1, i:customerInfo(c.id)}));
+  const list = every.filter(({c})=>!custQ || (c.name+' '+(c.phone||'')+' '+(c.address||'')).toLowerCase().includes(custQ.toLowerCase()));
+  shell(t('Customers'), (every.length?custTotalsHtml(custTotals(every)):'')+'<button class="btn sec block" id="accB" style="margin-bottom:10px">📑 '+t('Customers report')+'</button><input class="search" id="q" placeholder="'+t('Search name, phone, area')+'" value="'+esc(custQ)+'">'+(hasOff?actChips(custAct):'')+
+    '<div class="card">'+(list.length?list.map(({c,no,i})=>{ const cy=Object.values(i.cyl).reduce((a,b)=>a+b,0);
+      return '<div class="row tap" data-c="'+c.id+'"><span class="sno">'+no+'</span><div class="main"><div class="t">'+esc(c.name)+offTag(c)+'</div><div class="s">'+esc(c.phone||'')+(c.address?' · '+esc(c.address):'')+(cy?' · '+cy+' '+t('cyl'):'')+'</div></div><div class="amt '+(i.bal>0.5?'neg':'pos')+'">'+M(i.bal)+'</div></div>'; }).join(''):'<div class="empty">'+(custQ||custAct!=='all'?t('No accounts'):t('No customers yet'))+'</div>')+'</div>',
     {fab:()=>go('custEdit')});
   const q=$('#q'); q.oninput=()=>{ custQ=q.value; const pos=q.selectionStart; PAGES.customers(); const n=$('#q'); n.focus(); n.setSelectionRange(pos,pos); };
   $$('[data-c]').forEach(r=>r.onclick=()=>go('cust', r.dataset.c)); $('#accB').onclick=()=>{ accWho='c'; accAct=custAct; go('accRep'); };
