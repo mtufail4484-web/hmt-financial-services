@@ -2,7 +2,7 @@ import TrainingVideo from "./TrainingVideo";
 
 const APK = "/gas-khata/Gas-Khata.apk";
 const VIDEO = "MfFBHV4MSLI";
-const VERSION = "3.8";
+const VERSION = "3.9";
 const SIZE = "7.4 MB";
 const BUY = "https://wa.me/923422981356?text=" + encodeURIComponent("السلام علیکم! مجھے گیس کھاتہ ایپ کے بارے میں معلومات چاہییں۔");
 const SHARE = "https://wa.me/?text=" + encodeURIComponent("گیس کھاتہ: ایل پی جی دکان کا پورا حساب موبائل میں\nhttps://www.hmtfinancialservices.com/gas-khata");
