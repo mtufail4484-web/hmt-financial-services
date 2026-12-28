@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { SYSTEM_PROMPT, builtInReply } from "../../../lib/assistant";
+import { SYSTEM_PROMPT, builtInReply, languageOf } from "../../../lib/assistant";
 import { guidePrompt } from "../../../lib/appGuides";
 
 // The key is read only from the server's environment (Vercel > Settings > Environment Variables).
@@ -70,10 +70,14 @@ export async function POST(req) {
   const asked = history.filter((m) => m.role === "user").map((m) => m.text);
   const page = typeof body?.page === "string" ? body.page.slice(0, 80) : "";
 
+  // A short reply such as "gas khata" says nothing about the language, so then the earlier messages decide.
+  const short = question.split(/\s+/).length < 4;
+  const lang = [question, ...(short ? asked.slice(0, -1).reverse() : [])].map(languageOf).find((l) => l !== "en") || "en";
+
   const ip = (req.headers.get("x-forwarded-for") || "local").split(",")[0].trim();
   const key = process.env.GEMINI_API_KEY;
   if (key && !overLimit(ip)) {
-    const reply = await askGemini(key, SYSTEM_PROMPT + guidePrompt([...asked].reverse(), page), history.map((m) => ({ role: m.role, parts: [{ text: m.text }] })));
+    const reply = await askGemini(key, SYSTEM_PROMPT + guidePrompt([...asked].reverse(), page, lang), history.map((m) => ({ role: m.role, parts: [{ text: m.text }] })));
     if (reply) return NextResponse.json({ reply, source: "ai" });
   }
   return NextResponse.json({ reply: builtInReply(question, asked.slice(0, -1), page), source: "guide" });
