@@ -5074,7 +5074,7 @@ export default function PortalPage() {
                   </div>
 
                   {adminFilter === "left" && isReminderOpen() && filteredStudents.length > 0 && (
-                    <p className="rounded-2xl bg-[#e5f6ec] p-4 text-base text-[#0c5a2f]">Press &quot;Send lecture reminder&quot; on a student. WhatsApp opens with the Urdu message ready, with their name and lectures left. Read it, then press send.</p>
+                    <p className="rounded-2xl bg-[#e5f6ec] p-4 text-base text-[#0c5a2f]">Press &quot;Send lecture reminder&quot; on a student. WhatsApp opens with the Urdu message ready, with their name and lectures left. Read it, then press send. The message is also copied: if the chat box is empty, paste it.</p>
                   )}
                   {filteredStudents.length === 0 && <p className={`${card} p-6 text-center text-base text-[#51617a]`}>No student matches. Change the search or choose All.</p>}
                   {paginatedStudents.map((s) => (

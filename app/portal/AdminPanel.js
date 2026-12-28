@@ -136,6 +136,24 @@ const readReminded = () => {
   }
 };
 
+/** Copies before the browser moves to WhatsApp, so it must not wait for a promise first. */
+function copyText(text) {
+  const box = document.createElement("textarea");
+  box.value = text;
+  box.setAttribute("readonly", "");
+  box.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+  document.body.appendChild(box);
+  box.select();
+  let done = false;
+  try {
+    done = document.execCommand("copy");
+  } catch {
+    // The clipboard call below is tried instead.
+  }
+  box.remove();
+  return done ? Promise.resolve() : navigator.clipboard.writeText(text);
+}
+
 /** Opens the student's WhatsApp chat with the reminder written. The admin presses send there. */
 function ReminderButton({ student, message }) {
   // Remembered on this device only, so the admin can see who was already done.
@@ -151,23 +169,22 @@ function ReminderButton({ student, message }) {
     }
     setOpenedAt(now);
   };
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(message);
-      setCopied(true);
-      remember();
-    } catch {
-      alert("The message could not be copied on this phone.");
-    }
+  // WhatsApp on a computer can drop a long message from the link, so it is always copied too.
+  const send = () => {
+    remember();
+    copyText(message).then(() => setCopied(true)).catch(() => {
+      if (!chat) alert("The message could not be copied on this device.");
+    });
   };
   const look = `${quietButton} !border-[#9bd3b4] !bg-[#e5f6ec] !text-[#0c5a2f]`;
 
   return (
     <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
       {chat
-        ? <a href={`${chat}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer" onClick={remember} className={look}>Send lecture reminder</a>
-        : <button type="button" onClick={copy} className={look}>{copied ? "Copied" : "Copy lecture reminder"}</button>}
+        ? <a href={`${chat}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer" onClick={send} className={look}>Send lecture reminder</a>
+        : <button type="button" onClick={send} className={look}>Copy lecture reminder</button>}
       {openedAt && <span className="text-sm text-[#51617a]">Opened on {shortDate(openedAt)}</span>}
+      {copied && <p role="status" className="basis-full text-sm font-bold text-[#0c5a2f]">Message copied. {chat ? "If the chat box is empty, paste it there" : "Paste it in the chat"} (Ctrl+V on a computer, or press and hold on a phone).</p>}
     </div>
   );
 }
@@ -205,7 +222,7 @@ export function StudentCard({ student, role, canChangeRole, onRole, stats, total
         </div>
         <div className="grid grid-cols-3 gap-2 md:flex">
           <button type="button" onClick={onHomework} className={`${quietButton} px-3`}>Homework{stats.submitted ? ` (${stats.submitted})` : ""}</button>
-          {chat ? <a href={chat} target="_blank" rel="noreferrer" className={`${quietButton} px-3 !text-[#0e743d]`}>WhatsApp</a> : <span className={`${quietButton} px-3 opacity-50`}>No phone</span>}
+          {chat ? <a href={chat} target="_blank" rel="noreferrer" className={`${quietButton} px-3 !text-[#0e743d]`}>Open chat</a> : <span className={`${quietButton} px-3 opacity-50`}>No phone</span>}
           <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={`${quietButton} px-3 ${open ? "!bg-[#e3ebf6]" : ""}`}>{open ? "Close" : "Manage"}</button>
         </div>
       </div>
