@@ -600,7 +600,7 @@ const nf2 = v => num(v).toLocaleString('en-US',{maximumFractionDigits:2});
 /* ============ v2.3: license, staff, WhatsApp, backup, alerts, demo ============ */
 // ---- License: 15 day trial, then a key made for this phone's code ----
 const TRIAL_DAYS = 5;
-const APPVER = 'v3.9'+(IOS?' iPhone':'');
+const APPVER = 'v3.9.1'+(IOS?' iPhone':'');
 const MAKER = {name:'HMT Financial Services', web:'hmtfinancialservices.com', phone:'03422981356', show:'0342-2981356'};
 function makerHtml(){ return '<div class="maker"><div>'+t('Made by')+' <b>'+MAKER.name+'</b></div><div><a href="#" data-mk="web" class="ltr">'+MAKER.web+'</a> · <a href="#" data-mk="wa" class="ltr">💬 '+MAKER.show+'</a></div></div>'; }
 function bindMaker(){ $$('[data-mk]').forEach(a=>a.onclick=e=>{ e.preventDefault(); if(a.dataset.mk==='wa') waText(MAKER.phone, t('Assalam o Alaikum, I want to ask about the LPG app.')); else if(NATIVE&&Android.openUrl) Android.openUrl('https://'+MAKER.web); else window.open('https://'+MAKER.web,'_blank'); }); }
@@ -1133,10 +1133,10 @@ PAGES.home = function(){
     (cloudFailing()?'<div class="warnbox bad tap" data-go="settings">☁️ '+t('Google Drive backup failed. Tap to fix.')+'</div>':'')+
     (IOS?backupNote():'')+
     bigActions()+
-    (al.length?'<div class="card tap" data-go="stock" style="border:1px solid var(--warn)">'+al.map(a=>'<div class="s" style="padding:3px 0">'+esc(a)+'</div>').join('')+'</div>':'')+
-    homeSummary(st)+
     '<div class="card"><h2>'+t('Connected cylinders (gas remaining)')+'</h2>'+(opens.length?opens.map(o=>openCard(o,true)).join(''):'<div class="empty">'+t('No cylinder connected')+'</div>')+
       '<div class="btns"><button class="btn sec sm" data-go="openNew">+ '+t('Connect cylinder')+'</button></div></div>'+
+    (al.length?'<div class="card tap" data-go="stock" style="border:1px solid var(--warn)">'+al.map(a=>'<div class="s" style="padding:3px 0">'+esc(a)+'</div>').join('')+'</div>':'')+
+    homeSummary(st)+
     (IOS?'':backupNote())+parkHome()+
     '<div class="card" style="background:var(--brand2)"><div class="mut" style="font-size:12px">'+t('Today')+' · '+D(d)+'</div>'+
       '<div class="big">'+M(f.sales)+'</div><div class="mut">'+t('{n} sales',{n:f.n})+' · '+t('Gas')+' '+kg(f.kgSold)+' · '+t('{n} cylinders',{n:f.cylSold})+'</div>'+
