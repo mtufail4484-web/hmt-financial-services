@@ -1,9 +1,11 @@
 import Link from "next/link";
-import AppInfo from "../components/AppInfo";
+import AppInfo, { JsonLd } from "../components/AppInfo";
 import { pageFor } from "../../lib/testPrepPages";
 import InEnglish from "./InEnglish";
+import IntroVideo from "./IntroVideo";
 
 const APK = "/test-prep/HMT-Test-Preparation.apk";
+const VIDEO = "FmN8IEPOvOg";
 const VERSION = "3.0";
 const SIZE = "1.4 MB";
 const BUY = "https://wa.me/923422981356?text=" + encodeURIComponent("السلام علیکم! مجھے ٹیسٹ کی تیاری والی ایپ کے بارے میں معلومات چاہییں۔\nHMT Test Preparation");
@@ -57,6 +59,25 @@ const truth = [
   ["مشق کے سوال", "جس سوال پر کسی ٹیسٹ کا نام نہیں، وہ مشق کے لیے ہے، اصل پیپر کا نہیں۔ ایپ میں کل 8,413 سوال ہیں، جن میں سے تقریباً 5,500 پچھلے ٹیسٹوں کے ہیں۔"],
   ["سیکنڈری اسکول ٹیچر کی پوسٹ", "اس پوسٹ کا کوئی اصل پیپر ہمیں نہیں ملا۔ انگریزی ادب اور تحریر کے سوال سرکاری نصاب دیکھ کر ہم نے خود لکھے ہیں۔ باقی مضمونوں میں دوسری پوسٹوں کے سوال بھی ہیں۔"],
 ];
+
+const inVideo = [
+  "اپنی پوسٹ چننا اور روز کا کام دیکھنا",
+  "سبق، اور ہر جواب کی وجہ اردو میں",
+  "ریاضی کا سوال تختے پر، قدم بہ قدم",
+  "پچھلے پیپر، پورا ٹیسٹ اور غلطیوں کی کاپی",
+];
+
+const videoData = {
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  name: "HMT Test Preparation: introduction in Urdu",
+  description: "A short Urdu introduction to the HMT Test Preparation app for KPK teaching tests: lessons, maths step by step, past papers and timed tests.",
+  thumbnailUrl: "https://www.hmtfinancialservices.com/test-prep/video-cover.webp",
+  uploadDate: "2026-12-28T00:00:00+05:00",
+  duration: "PT2M34S",
+  inLanguage: "ur",
+  embedUrl: `https://www.youtube.com/embed/${VIDEO}`,
+};
 
 const steps = [
   ["ڈاؤن لوڈ کریں", "پیلا بٹن دبائیں۔ فون پوچھے کہ فائل رکھنی ہے یا نہیں، تو رکھنے والا بٹن دبا دیں۔", "Download anyway"],
@@ -112,11 +133,26 @@ export default function TestPrepPage() {
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <DownloadButton />
               <a href="#install" className="px-2 text-lg leading-[2.2] underline underline-offset-8" style={ur}>انسٹال کا طریقہ</a>
+              <a href="#video" className="px-2 text-lg leading-[2.2] underline underline-offset-8" style={ur}>ویڈیو دیکھیں</a>
             </div>
             <p className="mt-4 text-lg leading-[2.2]" style={ur}>2 دن مفت، پھر 1,500 روپے ایک بار</p>
             <p dir="ltr" className="text-right text-sm text-[#dcebe3]">Version {VERSION} · {SIZE} · Android 7 or newer</p>
           </div>
           <Phone name="home" alt="ایپ کی پہلی سکرین جس پر آج کے 20 سوال ہیں" eager />
+        </div>
+      </section>
+
+      <section id="video" className="scroll-mt-4 bg-white">
+        <div className="mx-auto grid max-w-6xl items-center gap-x-12 gap-y-8 px-5 py-14 md:grid-cols-[0.8fr_1.2fr]">
+          <div>
+            <h2 className="text-3xl font-bold leading-[2.2]" style={ur}>ڈھائی منٹ میں ایپ دیکھ لیں</h2>
+            <p className="mt-2 text-lg leading-[2.4] text-[#3f544a]" style={ur}>ڈاؤن لوڈ کرنے سے پہلے اردو میں دیکھیں کہ اندر کیا ہے۔</p>
+            <ul className="mt-3 list-disc space-y-1 pr-6 text-lg leading-[2.3] marker:text-[#c98d4e]" style={ur}>
+              {inVideo.map((l) => <li key={l}>{l}</li>)}
+            </ul>
+            <a href={`https://youtu.be/${VIDEO}`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-lg leading-[2.2] text-[#17463b] underline underline-offset-8" style={ur}>یوٹیوب پر دیکھیں</a>
+          </div>
+          <div className="order-first md:order-none"><IntroVideo id={VIDEO} /></div>
         </div>
       </section>
 
@@ -217,6 +253,7 @@ export default function TestPrepPage() {
       </section>
     </div>
     <InEnglish />
+    <JsonLd data={videoData} />
     <AppInfo slug="test-prep" />
     </>
   );
