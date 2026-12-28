@@ -2,7 +2,7 @@ import TrainingVideo from "./TrainingVideo";
 
 const APK = "/gas-khata/Gas-Khata.apk";
 const VIDEO = "MfFBHV4MSLI";
-const VERSION = "3.3";
+const VERSION = "3.4";
 const SIZE = "7.4 MB";
 const BUY = "https://wa.me/923422981356?text=" + encodeURIComponent("السلام علیکم! مجھے گیس کھاتہ ایپ کے بارے میں معلومات چاہییں۔");
 const SHARE = "https://wa.me/?text=" + encodeURIComponent("گیس کھاتہ: ایل پی جی دکان کا پورا حساب موبائل میں\nhttps://www.hmtfinancialservices.com/gas-khata");
@@ -77,7 +77,7 @@ const papers = [
     wide: true,
     alt: "تمام کھاتوں کی رپورٹ کا نمونہ جس میں ہر گاہک اور سپلائر کی سابقہ رقم، نئے بل، وصولی اور بقایا لکھے ہیں",
     title: "تمام کھاتے ایک ہی رپورٹ میں",
-    text: "ہر گاہک اور ہر سپلائر کا بقایا ایک جگہ، ٹوٹل کے ساتھ۔ کل کتنے پیسے لینے ہیں اور کتنے دینے ہیں، کسی بھی تاریخ یا مہینے کا حساب۔",
+    text: "ہر گاہک اور ہر سپلائر کا بقایا ایک جگہ، ٹوٹل کے ساتھ۔ کل کتنے پیسے لینے ہیں اور کتنے دینے ہیں، کسی بھی تاریخ یا مہینے کا حساب۔ چاہیں تو صرف فعال یا صرف غیر فعال گاہک دیکھیں۔",
   },
 ];
 
