@@ -4,7 +4,7 @@ import { pageFor } from "../../lib/testPrepPages";
 import InEnglish from "./InEnglish";
 
 const APK = "/test-prep/HMT-Test-Preparation.apk";
-const VERSION = "2.9";
+const VERSION = "3.0";
 const SIZE = "1.4 MB";
 const BUY = "https://wa.me/923422981356?text=" + encodeURIComponent("السلام علیکم! مجھے ٹیسٹ کی تیاری والی ایپ کے بارے میں معلومات چاہییں۔\nHMT Test Preparation");
 const MISTAKE = "https://wa.me/923422981356?text=" + encodeURIComponent("HMT Test Preparation\nاس سوال میں غلطی لگ رہی ہے:\n");

@@ -11,7 +11,7 @@ export const metadata = pageMeta(path, "Question Bank Sources and Corrections | 
 export default function Sources() {
   const sections = [
     { h: "The question bank", body: <ul>
-      <li><b>8,413 questions</b> in version 2.9 of the app.</li>
+      <li><b>8,413 questions</b> in version 3.0 of the app.</li>
       <li><b>About 5,500</b> are from 63 past papers for teaching posts, most of them from 2019 to 2025. These carry the name of the test.</li>
       <li><b>The rest are practice questions.</b> They have no test name, and they are not from a real paper.</li>
       <li><b>7 of the 63 papers</b> were found as questions only. We wrote their options, and those papers are marked.</li>
