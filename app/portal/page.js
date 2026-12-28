@@ -54,6 +54,7 @@ import {
 } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import { applyAdminReview, getAdminReview } from "../../lib/adminReview";
+import PortalWelcome from "./PortalWelcome";
 
 const HMT_LOGO = "/hmt-logo-new.png?v=30";
 const WATCH_REQUIRED_RATIO = 0.6;
@@ -309,10 +310,11 @@ export default function PortalPage() {
   const [heardAboutUs, setHeardAboutUs] = useState("");
   const [profilePhotoFile, setProfilePhotoFile] = useState(null);
 
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
   const [authChecking, setAuthChecking] = useState(true);
+  const signingUpRef = useRef(false); // a new account is being saved
 
   const [user, setUser] = useState(null);
   const [allStudents, setAllStudents] = useState([]);
@@ -2312,6 +2314,10 @@ export default function PortalPage() {
         return;
       }
 
+      // The sign up form saves the student record itself. A temporary profile saved from here
+      // at the same moment could replace it, with another roll number.
+      if (signingUpRef.current) return;
+
       try {
         await firebaseUser.getIdToken().catch((err) => {
           console.warn("Could not refresh Firebase auth token.", err);
@@ -2451,6 +2457,9 @@ export default function PortalPage() {
           );
           window.sessionStorage.setItem(visitSessionKey, "1");
         }
+
+        // Signed out again while this was loading, such as when the email is not verified yet
+        if (auth.currentUser?.uid !== firebaseUser.uid) return;
 
         if (!cancelled) {
           setUser({
@@ -3401,10 +3410,10 @@ export default function PortalPage() {
     }
 
     const errorMessages = {
-      "auth/email-already-in-use": "An account already exists with this email address. Please sign in instead or use Forgot Password.",
+      "auth/email-already-in-use": "An account already exists with this email address. Please press Sign in above. If you forgot your password, use Forgot password there.",
       "auth/invalid-email": "Please enter a valid email address.",
       "auth/invalid-credential": "The email address or password is incorrect. Please double-check your details or click Forgot Password.",
-      "auth/user-not-found": "No account was found with this email address. Please check your email or click Create an account below.",
+      "auth/user-not-found": "No account was found with this email address. Please check the spelling, or press New student to join.",
       "auth/wrong-password": "The password is incorrect. Please try again or click Forgot Password.",
       "auth/weak-password": "Your password is too weak. Use at least 8 characters with uppercase, lowercase, and a number.",
       "auth/too-many-requests": "Too many failed login attempts. Please wait 5 minutes and try again, or reset your password.",
@@ -3436,18 +3445,21 @@ export default function PortalPage() {
   };
 
   const showAuthError = (message) => {
+    setNotice("");
     setError(message);
-    if (typeof window !== "undefined") window.alert(message);
+    // Once Firebase has signed the new student in, the form is gone and only a popup can be seen
+    if (typeof window !== "undefined" && auth.currentUser) window.alert(message);
   };
 
   const handleResetPassword = async () => {
     if (!email) {
-      showAuthError("Please enter your email first, then click Forgot Password.");
+      showAuthError("Write your email in the box first, then press Forgot password.");
       return;
     }
     try {
       await sendPasswordResetEmail(auth, email);
-      alert("Password reset email sent. Please check your inbox.");
+      setError("");
+      setNotice(`We sent a password reset link to ${email}. Please check your inbox and spam folder.`);
     } catch (err) {
       showAuthError(getAuthErrorMessage(err));
     }
@@ -3462,16 +3474,18 @@ export default function PortalPage() {
       setLoading(true);
       if (auth.currentUser && auth.currentUser.email?.toLowerCase() === email.toLowerCase()) {
         await sendEmailVerification(auth.currentUser);
-        alert(`Verification email sent to ${email}. Please check your inbox and spam folder.`);
+        setError("");
+        setNotice(`Verification email sent to ${email}. Please check your inbox and spam folder.`);
       } else {
         if (!password) {
-          alert(`To resend the verification email to ${email}, please enter your account password as well.`);
+          showAuthError("Write your password too, then press Send verification email again.");
           return;
         }
         const credential = await signInWithEmailAndPassword(auth, email, password);
         await sendEmailVerification(credential.user);
         await auth.signOut();
-        alert(`Verification email sent to ${email}. Please check your inbox (and spam folder), then sign in after verifying.`);
+        setError("");
+        setNotice(`Verification email sent to ${email}. Open the link in it, then sign in. If you cannot find it, check the spam folder.`);
       }
     } catch (err) {
       showAuthError("Could not send verification email: " + getAuthErrorMessage(err));
@@ -3483,6 +3497,7 @@ export default function PortalPage() {
   const handleSubmit = async (e, submitMode = isSignUp) => {
     e.preventDefault();
     setError("");
+    setNotice("");
     setLoading(true);
 
     try {
@@ -3546,6 +3561,7 @@ export default function PortalPage() {
         }
 
         // === PROCEED WITH ACCOUNT CREATION ===
+        signingUpRef.current = true;
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const currentUser = userCredential.user;
 
@@ -3612,6 +3628,7 @@ export default function PortalPage() {
 
         await setDoc(doc(db, "students", currentUser.uid), studentData);
         await upsertPublicStudentVerification(studentData);
+        setUser(studentData);
 
         alert(`Account created successfully! Roll No: ${rollNo}\n\n${emailVerificationNotice}`);
         setIsSignUp(false);
@@ -3751,7 +3768,11 @@ export default function PortalPage() {
       }
     } catch (err) {
       showAuthError(getAuthErrorMessage(err));
+      // The account exists but its details were not all saved: load the page again,
+      // so the student is signed in and gets a profile
+      if (signingUpRef.current && auth.currentUser) window.location.reload();
     } finally {
+      signingUpRef.current = false;
       setLoading(false);
     }
   };
@@ -4804,25 +4825,6 @@ export default function PortalPage() {
 
 
   // ==================== VIEW 1: LOGGED IN PORTAL VIEW ====================
-  if (authChecking) {
-    return (
-      <div className="min-h-screen bg-[linear-gradient(135deg,#eef6ff_0%,#f8fbff_45%,#fff7ed_100%)] flex items-center justify-center p-4">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(portalStructuredData) }}
-        />
-        <div className="w-full max-w-sm rounded-3xl border border-white/80 bg-white/90 p-6 text-center shadow-2xl shadow-blue-950/10 backdrop-blur">
-          <img src={HMT_LOGO} alt="HMT Success Academy" className="mx-auto h-20 w-20 object-contain" />
-          <h1 className="mt-4 text-2xl font-black text-slate-950">HMT Success Academy</h1>
-          <p className="mt-2 text-sm font-semibold text-slate-500">Restoring your saved portal session...</p>
-          <div className="mt-5 h-2 overflow-hidden rounded-full bg-slate-100">
-            <div className="h-full w-2/3 animate-pulse rounded-full bg-gradient-to-r from-blue-600 via-cyan-500 to-amber-400" />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   if (twoFactorRequired) {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
@@ -8529,163 +8531,48 @@ export default function PortalPage() {
   }
 
   // ==================== VIEW 2: LOGGED OUT LOGIN/SIGNUP UI ====================
+  // Also shown while a saved session is being checked, so visitors see the page at once
   return (
-    <div className="min-h-screen bg-[#07111f] px-4 py-8 selection:bg-amber-400 selection:text-slate-950 md:px-8">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(portalStructuredData) }}
       />
-      <div className="mx-auto w-full max-w-6xl overflow-hidden rounded-[2rem] border border-white/10 bg-white shadow-2xl shadow-black/30">
-        <div className="relative overflow-hidden bg-[#10233b] px-6 py-8 text-white md:px-10">
-          <div className="absolute -right-16 -top-24 h-64 w-64 rounded-full border-[28px] border-amber-400/20" />
-          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-4">
-              <img src={HMT_LOGO} alt="HMT Logo" className="h-16 w-16 rounded-2xl bg-white object-contain p-1 shadow-lg" />
-              <div>
-                <p className="mb-1 text-[10px] font-black uppercase tracking-[0.24em] text-amber-300">Student portal</p>
-                <h2 className="text-2xl font-black tracking-tight md:text-3xl">HMT Success Academy</h2>
-                <p className="mt-1 text-sm text-slate-300">Learn confidently. Track every milestone.</p>
-              </div>
-            </div>
-            <div className="hidden rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-right sm:block">
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">One secure place</p>
-              <p className="mt-1 text-sm font-bold text-white">Courses | Progress | Certificates</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="p-5 md:p-8">
-          {error && (
-            <div className="mb-6 whitespace-pre-line rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-bold leading-relaxed text-red-700">
-              {error}
-            </div>
-          )}
-
-          <div className="grid gap-6 lg:grid-cols-2">
-            <form onSubmit={(e) => handleSubmit(e, false)} className="auth-panel order-1 space-y-4 border-blue-100 bg-blue-50/60">
-              <div>
-                <p className="auth-kicker text-blue-600">Welcome back</p>
-                <h3 className="auth-title">Sign in to continue</h3>
-                <p className="auth-copy">Open your lessons, assignments, and student dashboard.</p>
-              </div>
-              <input type="email" placeholder="Email address" required value={email} onChange={(e) => setEmail(e.target.value)} className="input" />
-              <div className="relative">
-                <input type={showPassword ? "text" : "password"} placeholder="Password" required value={password} onChange={(e) => setPassword(e.target.value)} className="input pr-16" />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-3.5 text-xs font-black text-blue-600 hover:text-blue-800">
-                  {showPassword ? "Hide" : "Show"}
-                </button>
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <button type="button" onClick={handleResendVerificationEmail} className="text-xs font-black text-amber-700 hover:underline">Resend verification email?</button>
-                <button type="button" onClick={handleResetPassword} className="text-xs font-black text-blue-600 hover:underline">Forgot password?</button>
-              </div>
-              <button type="submit" disabled={loading} className="auth-button bg-blue-600 hover:bg-blue-700 shadow-blue-600/20">
-                {loading ? "Signing in..." : "Sign in securely"}
-              </button>
-              <button type="button" onClick={() => { document.getElementById("signup-form")?.scrollIntoView({ behavior: "smooth", block: "center" }); setIsSignUp(true); setError(""); }} className="w-full pt-1 text-xs font-black text-slate-600 hover:text-blue-700">
-                New student? Create an account
-              </button>
-            </form>
-
-            <form id="signup-form" onSubmit={(e) => handleSubmit(e, true)} className="auth-panel order-2 space-y-4 border-amber-200 bg-amber-50/60">
-              <div>
-                <p className="auth-kicker text-amber-700">Start learning</p>
-                <h3 className="auth-title">Create your account</h3>
-                <p className="auth-copy">Register once and receive your student roll number.</p>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <input type="text" placeholder="Full name" required value={fullName} onChange={(e) => setFullName(e.target.value)} className="input" />
-                <input type="text" placeholder="Father&apos;s name" required value={fatherName} onChange={(e) => setFatherName(e.target.value)} className="input" />
-                <input type="date" aria-label="Date of birth" required value={dob} onChange={(e) => setDob(e.target.value)} className="input" />
-                <input type="text" placeholder="Education level" required value={education} onChange={(e) => setEducation(e.target.value)} className="input" />
-                <input type="tel" placeholder="WhatsApp / phone" required value={phone} onChange={(e) => setPhone(e.target.value)} className="input" />
-                <input type="text" placeholder="City" required value={city} onChange={(e) => setCity(e.target.value)} className="input" />
-              </div>
-              <select value={device} onChange={(e) => setDevice(e.target.value)} className="input bg-white">
-                <option value="Mobile">Device: Mobile</option>
-                <option value="Laptop/PC">Device: Laptop / PC</option>
-              </select>
-              <input type="text" placeholder="How did you hear about us? (optional)" value={heardAboutUs} onChange={(e) => setHeardAboutUs(e.target.value)} className="input" />
-              <input type="email" placeholder="Email address" required value={email} onChange={(e) => setEmail(e.target.value)} className="input" />
-              <div className="relative">
-                <input type={showPassword ? "text" : "password"} placeholder="Create a strong password" required value={password} onChange={(e) => setPassword(e.target.value)} className="input pr-16" />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-3.5 text-xs font-black text-amber-700 hover:text-amber-900">{showPassword ? "Hide" : "Show"}</button>
-              </div>
-              <label className="block">
-                <span className="mb-1 block pl-1 text-[11px] font-black text-slate-700">Profile picture (optional)</span>
-                <input type="file" accept="image/*,.jpg,.jpeg,.png" aria-label="Choose a profile picture" onChange={(e) => setProfilePhotoFile(e.target.files?.[0] || null)} className="input bg-white text-xs" />
-              </label>
-              <button type="submit" disabled={loading} className="auth-button bg-amber-500 hover:bg-amber-600 shadow-amber-500/20">
-                {loading ? "Creating account..." : "Create student account"}
-              </button>
-              <p className="text-center text-[11px] font-semibold text-slate-500">A verification email will be sent after registration.</p>
-            </form>
-          </div>
-
-          {/* OFFICIAL SOCIAL MEDIA CHANNELS BANNER */}
-          <div className="mt-8 pt-6 border-t border-slate-200">
-            <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 rounded-2xl p-5 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
-              <div>
-                <h4 className="text-sm md:text-base font-black tracking-tight flex items-center gap-2">
-                  <span>📢 Connect with HMT Success Academy Official Channels</span>
-                </h4>
-                <p className="text-xs text-blue-200 mt-1">
-                  Subscribe to our YouTube Channel & Follow Facebook Page for daily lectures, exam updates & free test materials.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <a
-                  href="https://youtube.com/@hmtsuccessacademy"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-xs flex items-center gap-2 shadow-md transition transform hover:scale-105"
-                >
-                  <span>▶ YouTube Channel</span>
-                </a>
-                <a
-                  href="https://www.facebook.com/HMTSuccessAcademy"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs flex items-center gap-2 shadow-md transition transform hover:scale-105"
-                >
-                  <span>📘 Facebook Page</span>
-                </a>
-                <a
-                  href="https://whatsapp.com/channel/0029Vb8QglDIHphB2UZcLW3H"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center gap-2 shadow-md transition transform hover:scale-105"
-                >
-                  <span>💬 WhatsApp Channel</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <style dangerouslySetInnerHTML={{ __html: `
-        .auth-panel { border-width: 1px; border-radius: 1.5rem; padding: 1.25rem; }
-        .auth-kicker { font-size: 0.65rem; font-weight: 900; letter-spacing: 0.16em; text-transform: uppercase; }
-        .auth-title { margin-top: 0.25rem; color: #0f172a; font-size: 1.35rem; font-weight: 900; letter-spacing: -0.02em; }
-        .auth-copy { margin-top: 0.25rem; color: #64748b; font-size: 0.75rem; font-weight: 600; line-height: 1.5; }
-        .auth-button { width: 100%; border-radius: 0.9rem; padding: 0.8rem 1rem; color: white; font-size: 0.8rem; font-weight: 900; box-shadow: 0 10px 20px -12px; transition: background-color 0.2s; }
-        .input {
-          width: 100%;
-          border: 1px solid #e2e8f0;
-          border-radius: 0.85rem;
-          padding: 0.75rem 1rem;
-          font-size: 0.85rem;
-          font-weight: 500;
-          outline: none;
-          color: #1e293b;
-          transition: all 0.2s;
-        }
-        .input:focus {
-          border-color: #2563eb;
-          box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
-      `}} />
-    </div>
+      <PortalWelcome
+        checking={authChecking}
+        logo={HMT_LOGO}
+        lectures={HMT_PLAYLIST}
+        playlistUrl={YOUTUBE_PLAYLIST_URL}
+        channels={[
+          ["YouTube", "https://youtube.com/@hmtsuccessacademy"],
+          ["Facebook", FACEBOOK_PAGE_URL],
+          ["WhatsApp channel", WHATSAPP_CHANNEL_URL],
+          ["Get help", WHATSAPP_CONTACT_URL],
+        ]}
+        form={{ email, password, fullName, fatherName, dob, education, phone, city, device, heardAboutUs }}
+        set={{
+          email: setEmail,
+          password: setPassword,
+          fullName: setFullName,
+          fatherName: setFatherName,
+          dob: setDob,
+          education: setEducation,
+          phone: setPhone,
+          city: setCity,
+          device: setDevice,
+          heardAboutUs: setHeardAboutUs,
+          photo: setProfilePhotoFile,
+        }}
+        isSignUp={isSignUp}
+        setIsSignUp={setIsSignUp}
+        error={error}
+        notice={notice}
+        clearMessages={() => { setError(""); setNotice(""); }}
+        loading={loading}
+        onSubmit={handleSubmit}
+        onResetPassword={handleResetPassword}
+        onResendVerification={handleResendVerificationEmail}
+      />
+    </>
   );
 }
