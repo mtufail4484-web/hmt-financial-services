@@ -31,15 +31,20 @@ const groups = [
   ] },
   { title: "Learn and practise", links: [
     ["/computer-course", "Free computer course"],
-    ["/mock-test", "Mock tests"],
+    ["/test-prep/free-mock-test", "Free ETEA mock test"],
+    ["/test-prep/how-to-prepare", "How to prepare for ETEA tests"],
+    ["/mock-test", "Mock tests, other exams"],
     ["/daily-quiz", "Daily quiz"],
     ["/computer-course/cv-template", "CV template for Word"],
   ] },
-  { title: "Students", links: [
+  { title: "Students and HMT", links: [
     ["/portal", "Student portal"],
     ["/verify", "Verify a certificate"],
     ["/rollno-slips", "Roll number slips"],
     ["/free-services", "Free services"],
+    ["/about", "About HMT"],
+    ["/privacy", "Privacy policy"],
+    ["/terms", "Terms of use"],
   ] },
 ];
 

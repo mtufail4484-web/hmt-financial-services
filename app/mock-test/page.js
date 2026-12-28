@@ -113,7 +113,7 @@ const EXAM_CATEGORIES = [
   },
 ];
 
-// --- EXPANDED AUTHENTIC MCQ QUESTION BANK ---
+// --- MCQ QUESTION BANK ---
 const QUESTION_BANK = {
   etea: [
     {
@@ -1401,7 +1401,7 @@ export default function MockTestPortalPage() {
               { id: "practice_library", label: "📚 Subject Practice", desc: "Question Bank" },
               { id: "analytics", label: "📊 Performance Analytics", desc: "Score Breakdown" },
               { id: "saved_questions", label: `🔖 Saved Vault (${savedQuestionIds.length})`, desc: "Bookmarked MCQs" },
-              { id: "certificate", label: "📜 Verified Scorecard", desc: "Print Result" },
+              { id: "certificate", label: "📜 Scorecard", desc: "Print Result" },
             ].map((tab) => {
               const active = activeTab === tab.id;
               return (
@@ -1433,13 +1433,13 @@ export default function MockTestPortalPage() {
             <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-950 via-indigo-900 to-purple-950 p-6 sm:p-8 border border-blue-800/50 shadow-2xl flex flex-col md:flex-row md:items-center md:justify-between gap-6">
               <div className="relative z-10 max-w-3xl">
                 <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 mb-3">
-                  🎯 Authentic Commission Screening Pattern (ETEA • KPPSC • PPSC • FPSC)
+                  🎯 Short practice tests (ETEA • KPPSC • PPSC • FPSC)
                 </span>
                 <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
                   Master ETEA, KPPSC, PPSC & FPSC Competitive Examinations
                 </h2>
                 <p className="mt-2 text-sm sm:text-base text-blue-100/90 leading-relaxed">
-                  Prepare with real exam patterns, negative marking calculations (-0.25), real-time countdown timers, subject-wise analytics, and verified solution keys.
+                  Short practice tests with a countdown timer, optional negative marking (-0.25), marks by subject and an explanation for each answer. Practice questions by HMT, not official papers.
                 </p>
 
                 <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -1531,7 +1531,7 @@ export default function MockTestPortalPage() {
                         <div className="mt-4 pt-3 border-t border-slate-800/80 space-y-1.5 text-xs text-slate-300">
                           <div className="flex justify-between">
                             <span className="text-slate-400">Questions:</span>
-                            <span className="font-bold">{cat.totalQuestions} MCQs</span>
+                            <span className="font-bold">{(QUESTION_BANK[cat.id] || []).length || cat.totalQuestions} MCQs</span>
                           </div>
                           <div className="flex justify-between">
                             <span className="text-slate-400">Time Limit:</span>
@@ -1969,7 +1969,7 @@ export default function MockTestPortalPage() {
                         onClick={() => setActiveTab("certificate")}
                         className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow"
                       >
-                        📜 View Verified Scorecard
+                        📜 View Scorecard
                       </button>
                     </div>
                   </div>
@@ -2082,7 +2082,7 @@ export default function MockTestPortalPage() {
             <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
               <div>
                 <h2 className="text-xl font-bold text-white">📚 ETEA • KPPSC • PPSC • FPSC Question Bank</h2>
-                <p className="text-xs text-slate-400">Search and practice authentic past questions by commission agency</p>
+                <p className="text-xs text-slate-400">Search and practise questions by commission</p>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3">
@@ -2273,7 +2273,7 @@ export default function MockTestPortalPage() {
           <div className="space-y-6">
             <div className="flex justify-between items-center bg-slate-900 border border-slate-800 p-4 rounded-2xl">
               <div>
-                <h2 className="text-lg font-bold text-white">📜 Verified Candidate Scorecard Certificate</h2>
+                <h2 className="text-lg font-bold text-white">📜 Candidate Scorecard</h2>
                 <p className="text-xs text-slate-400">Official candidate performance verification document</p>
               </div>
 

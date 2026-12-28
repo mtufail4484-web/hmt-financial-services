@@ -1,19 +1,19 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd, breadcrumbs } from "../../components/AppInfo";
 import { SITE_URL } from "../../../lib/apps";
 import { POST_PAGES } from "../../../lib/testPrepPages";
+import { MOST_ASKED, TOPIC_PAGES, topicFor } from "../../../lib/testPrepTopics";
+import { AppBox, Counts, Crumbs, Download, LinkList, Question, link, pageMeta } from "../parts";
+import TopicPage from "./TopicPage";
 
-const APK = "/test-prep/HMT-Test-Preparation.apk";
-const ur = { fontFamily: "'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', serif" };
-const isUrdu = (s) => /[\u0600-\u06ff]/.test(s);
-
+// This folder serves both the post pages (/test-prep/pst-past-papers) and the subject
+// pages (/test-prep/pedagogy-mcqs).
 export const dynamicParams = false;
-export const generateStaticParams = () => POST_PAGES.map((p) => ({ post: p.slug }));
+export const generateStaticParams = () => [...POST_PAGES, ...TOPIC_PAGES].map((p) => ({ post: p.slug }));
 
 const find = async (params) => {
   const { post } = await params;
-  return POST_PAGES.find((p) => p.slug === post);
+  return [...POST_PAGES, ...TOPIC_PAGES].find((p) => p.slug === post);
 };
 
 // Only the SST General test is taken by KPPSC, and no real paper of it was found.
@@ -36,60 +36,19 @@ function words(p) {
 export async function generateMetadata({ params }) {
   const p = await find(params);
   if (!p) return {};
-  const { title, description } = words(p);
-  const url = `/test-prep/${p.slug}`;
-  const images = [{ url: "/test-prep/share.jpg", width: 1200, height: 675, alt: "HMT Test Preparation" }];
-  return {
-    title: { absolute: title },
-    description,
-    alternates: { canonical: url },
-    openGraph: { type: "article", url: `${SITE_URL}${url}`, siteName: "HMT Financial Services & Success Academy", title, description, images },
-    twitter: { card: "summary_large_image", title, description, images: ["/test-prep/share.jpg"] },
-  };
-}
-
-function Text({ children, className = "", as: Tag = "span" }) {
-  return isUrdu(children)
-    ? <Tag lang="ur" dir="rtl" className={`block text-right leading-[2.3] ${className}`} style={ur}>{children}</Tag>
-    : <Tag className={className}>{children}</Tag>;
-}
-
-function Download() {
-  return (
-    <a href={APK} download="HMT-Test-Preparation.apk" className="inline-block rounded-xl bg-[#ffd75e] px-7 py-3.5 text-lg font-bold text-[#14251f] transition hover:bg-[#ffe28a]">Download the Android app</a>
-  );
-}
-
-function Question({ item, n }) {
-  return (
-    <li className="border-b border-[#cddad2] py-6">
-      <h3 className="flex gap-3 text-lg font-semibold">
-        <span className="flex-none text-[#8a5a24]">{n}.</span>
-        <Text className="flex-1">{item.q}</Text>
-      </h3>
-      <ol className="mt-3 grid gap-x-8 gap-y-1.5 pl-8 sm:grid-cols-2">
-        {item.options.map((o, i) => (
-          <li key={o} className="flex items-baseline gap-2"><span className="text-[#4b6056]">{"ABCD"[i]}.</span><Text className="!text-left">{o}</Text></li>
-        ))}
-      </ol>
-      <details className="mt-3 pl-8">
-        <summary className="w-fit cursor-pointer py-1 font-semibold text-[#17463b] underline underline-offset-4">Show answer</summary>
-        <div className="mt-2 rounded-xl bg-[#dcebe3] p-4">
-          <p className="flex items-baseline gap-2 font-bold"><span>{"ABCD"[item.answer]}.</span><Text className="!text-left">{item.options[item.answer]}</Text></p>
-          {item.note.map((line) => <Text key={line} as="p" className="mt-1">{line}</Text>)}
-        </div>
-      </details>
-      <p className="mt-2 pl-8 text-sm text-[#4b6056]">{item.from.length ? `Asked in: ${item.from.join("; ")}` : "Practice question written by HMT"}</p>
-    </li>
-  );
+  const { title, description } = p.notes ? p : words(p);
+  return pageMeta(`/test-prep/${p.slug}`, title, description);
 }
 
 export default async function PostPage({ params }) {
   const p = await find(params);
   if (!p) notFound();
+  if (p.notes) return <TopicPage t={p} />;
   const sst = isSst(p);
   const w = words(p);
   const others = POST_PAGES.filter((x) => x.key !== p.key);
+  const asked = MOST_ASKED[p.key];
+  const subjectPages = TOPIC_PAGES.filter((t) => topicFor(t, p));
   const ours = p.papers.some((x) => x.ourOptions);
 
   return (
@@ -113,9 +72,7 @@ export default async function PostPage({ params }) {
 
       <header className="border-b-[14px] border-[#c98d4e] bg-[#17463b] text-white">
         <div className="mx-auto max-w-4xl px-5 py-12">
-          <nav aria-label="Breadcrumb" className="text-sm text-[#dcebe3]">
-            <Link href="/" className="underline underline-offset-4">Home</Link> / <Link href="/test-prep" className="underline underline-offset-4">HMT Test Preparation</Link> / {p.code}
-          </nav>
+          <Crumbs here={p.code} />
           <h1 className="mt-5 text-3xl font-bold sm:text-5xl sm:leading-tight">{w.h1}</h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#dcebe3]">
             {sst
@@ -135,7 +92,7 @@ export default async function PostPage({ params }) {
           <p className="mt-2 max-w-2xl leading-relaxed">
             {sst
               ? <>Based on the KPPSC syllabus for SST General dated 30 July 2025. KPPSC gives English 65 marks and general science with mathematics 10 marks; how we divide those two between topics is our own choice.</>
-              : <>The test has 100 questions in 90 minutes. The shares below are from the <a href="https://etea.edu.pk/pdf/ESED_Contents.pdf" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">ETEA contents for teaching posts</a>.{p.key === "qari" ? " ETEA gives one figure of 30 for Tajweed, Hifz and Islamiat together; we show it as two halves." : ""}</>}
+              : <>The test has 100 questions in 90 minutes. The shares below are from the <a href="https://etea.edu.pk/pdf/ESED_Contents.pdf" target="_blank" rel="noopener noreferrer" className={link}>ETEA contents for teaching posts</a>.{p.key === "qari" ? " ETEA gives one figure of 30 for Tajweed, Hifz and Islamiat together; we show it as two halves." : ""}</>}
             {" "}Always check the official advertisement for your own test.
           </p>
           <div className="mt-5 overflow-x-auto">
@@ -153,6 +110,14 @@ export default async function PostPage({ params }) {
             </table>
           </div>
         </section>
+
+        {asked && (
+          <section className="mt-14">
+            <h2 className="text-2xl font-bold">Topics asked most in {p.code} tests</h2>
+            <p className="mt-2 max-w-2xl leading-relaxed">We sorted the {asked.read.toLocaleString("en-US")} questions that could be read in the {p.papers.length} {p.code} papers. These eight topics came up most. Start here if you have little time, but do not skip the other topics.</p>
+            <Counts rows={asked.topics} />
+          </section>
+        )}
 
         <section className="mt-14">
           <h2 className="text-2xl font-bold">{sst ? "Solved practice MCQs for SST" : `Solved MCQs from ${p.code} past papers`}</h2>
@@ -172,20 +137,16 @@ export default async function PostPage({ params }) {
           </section>
         )}
 
-        <section className="mt-14 rounded-2xl bg-[#17463b] p-7 text-white">
-          <h2 className="text-2xl font-bold">Practise every day in the app</h2>
-          <p className="mt-2 max-w-2xl leading-relaxed text-[#dcebe3]">Lessons from zero, maths step by step, and the reason for every answer in Urdu. The app keeps your wrong answers and asks them again.</p>
-          <div className="mt-5 flex flex-wrap items-center gap-5"><Download /><Link href="/test-prep" className="py-2 underline underline-offset-4">See how the app works</Link></div>
-          <p className="mt-5 text-sm text-[#dcebe3]">This app is made by HMT. It is not connected with ETEA, KPPSC or any government department.</p>
-        </section>
+        <AppBox />
 
-        <nav aria-label="Other teaching posts" className="mt-14">
-          <h2 className="text-2xl font-bold">Other teaching posts</h2>
-          <ul className="mt-3 grid gap-x-10 sm:grid-cols-2">
-            {others.map((x) => <li key={x.key} className="border-b border-[#cddad2]"><Link href={`/test-prep/${x.slug}`} className="block py-3 hover:underline"><b>{x.code}</b> {x.name}</Link></li>)}
-          </ul>
-          <p className="mt-6"><Link href="/merit-calculator" className="underline underline-offset-4">ETEA and KPPSC merit calculator</Link></p>
-        </nav>
+        <LinkList title="Study by subject" links={subjectPages.map((t) => [`/test-prep/${t.slug}`, t.h1])} />
+        <LinkList title="Other teaching posts" links={others.map((x) => [`/test-prep/${x.slug}`, `${x.code}: ${x.name}`])} />
+        <LinkList title="More help" links={[
+          ["/test-prep/free-mock-test", "Free online mock test, no registration"],
+          ["/test-prep/how-to-prepare", "How to prepare for an ETEA teaching test"],
+          ["/merit-calculator", "ETEA and KPPSC merit calculator"],
+          ["/test-prep/sources", "Where our questions come from"],
+        ]} />
       </div>
     </article>
   );

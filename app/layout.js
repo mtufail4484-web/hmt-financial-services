@@ -119,7 +119,14 @@ export default function RootLayout({ children }) {
           "https://www.facebook.com/HMTSuccessAcademy",
           "https://whatsapp.com/channel/0029Vb8QglDIHphB2UZcLW3H"
         ],
-        "description": "Professional accounting, bookkeeping, ERP systems, Excel automation, and digital business solutions."
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "telephone": "+92-342-2981356",
+          "areaServed": "PK",
+          "availableLanguage": ["ur", "en"]
+        },
+        "description": "Accounting, bookkeeping, Excel automation, ERP help and Android apps in Urdu, from Pakistan. Parent of HMT Success Academy and maker of HMT Test Preparation."
       },
       {
         "@type": "EducationalOrganization",
@@ -131,7 +138,10 @@ export default function RootLayout({ children }) {
           "@type": "Person",
           "name": "Muhammad Tufail"
         },
-        "description": "Educational academy offering free computer courses, ETEA & KPPSC competitive exam mock test portals, student ID cards, and verified certificate programs."
+        "parentOrganization": {
+          "@id": `${SITE_URL}/#organization`
+        },
+        "description": "The education side of HMT: a free computer course, practice tests for ETEA and KPPSC candidates, a student portal and certificates that can be checked online."
       },
       {
         "@type": "Person",

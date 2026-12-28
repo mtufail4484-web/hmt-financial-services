@@ -1,0 +1,2642 @@
+{
+ "topics": {
+  "pedagogy": {
+   "counts": [
+    {
+     "name": "Teaching methods",
+     "asked": 72
+    },
+    {
+     "name": "Philosophy of education",
+     "asked": 52
+    },
+    {
+     "name": "Assessment",
+     "asked": 51
+    },
+    {
+     "name": "Curriculum and objectives",
+     "asked": 48
+    },
+    {
+     "name": "School management and history",
+     "asked": 30
+    }
+   ],
+   "questions": [
+    {
+     "q": "What is described as a road map of instructions, showing what will be taught and how it will be done effectively during class time?",
+     "options": [
+      "Curriculum",
+      "Textbook",
+      "Syllabus",
+      "Lesson plan"
+     ],
+     "answer": 3,
+     "note": [
+      "ایک پیریڈ کا نقشہ۔ سلیبس پورے سال کا۔"
+     ],
+     "from": [
+      "PST test 2025, Malakand 2",
+      "CT test 2025, Kohat"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Practical learning refers to the idea that education should apply to the:",
+     "options": [
+      "nation only",
+      "family only",
+      "society only",
+      "real world"
+     ],
+     "answer": 3,
+     "note": [
+      "پہاڑا سیکھا تو دکان پر حساب بھی آئے۔"
+     ],
+     "from": [
+      "CT test 2022, D.I.Khan",
+      "CT test 2019, merged districts"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Pedagogy is the study of:",
+     "options": [
+      "teaching methods",
+      "school money",
+      "buildings",
+      "old age"
+     ],
+     "answer": 0,
+     "note": [
+      "پڑھانے کا فن اور علم۔ بڑوں کو پڑھانے کا لفظ الگ ہے۔",
+      "andragogy = teaching adults"
+     ],
+     "from": [
+      "PET test 2021, merged districts",
+      "DM test 2019"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "The technique that ensures every student has an equal chance to speak during a discussion is called:",
+     "options": [
+      "Talking tickets",
+      "Lecture method",
+      "Silent reading",
+      "Group project"
+     ],
+     "answer": 0,
+     "note": [
+      "ہر بچے کو برابر پرچیاں۔ بولو تو ایک پرچی دو، ختم تو دوسروں کی باری۔"
+     ],
+     "from": [
+      "PST test 2025, Hazara"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "A teaching method helpful for listing critical points, identifying emerging issues, or generating questions from assigned readings is called the:",
+     "options": [
+      "lecture method",
+      "drill method",
+      "discussion method",
+      "demonstration method"
+     ],
+     "answer": 2,
+     "note": [
+      "سب پڑھ کر آئیں، پھر مل کر بات کریں۔"
+     ],
+     "from": [
+      "PST test 2025, Mardan"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Which teaching strategy involves a step-by-step explanation along with reasons and significance to enhance the student's understanding?",
+     "options": [
+      "Group discussion",
+      "Demonstration",
+      "Inquiry-based learning",
+      "Silent reading"
+     ],
+     "answer": 1,
+     "note": [
+      "کر کے دکھانا اور ساتھ بتانا کہ یہ قدم کیوں۔"
+     ],
+     "from": [
+      "PST test 2025, Malakand 1"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Which of the following refers to a structured plan or framework for preparing a course of study or organizing students' experiences?",
+     "options": [
+      "Curriculum design",
+      "Instructional strategy",
+      "Lesson planning",
+      "Educational assessment"
+     ],
+     "answer": 0,
+     "note": [
+      "پورے کورس کا نقشہ۔ ایک دن کے سبق کا نقشہ لیسن پلان ہے۔"
+     ],
+     "from": [
+      "PST test 2025, South"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Curriculum development is a dynamic process that requires continuous research for its improvement. Which of the following is also essential for its betterment?",
+     "options": [
+      "Reduced teacher involvement",
+      "Increased funding only",
+      "Periodic evaluation",
+      "Static content"
+     ],
+     "answer": 2,
+     "note": [
+      "کچھ کچھ عرصے بعد جانچو کہ ٹھیک چل رہا ہے یا نہیں۔"
+     ],
+     "from": [
+      "PST test 2025, Peshawar"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "The word curriculum originates from which language and is derived from which word?",
+     "options": [
+      "Latin; currere",
+      "Greek; kurriker",
+      "French; courir",
+      "German; kurer"
+     ],
+     "answer": 0,
+     "note": [
+      "مطلب دوڑ کا راستہ۔",
+      "currere = to run"
+     ],
+     "from": [
+      "CT test 2025, Hazara"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "What term refers to the statement of what students will obtain through instruction of certain content?",
+     "options": [
+      "Learning objectives",
+      "Curriculum",
+      "Teaching methods",
+      "Assessment criteria"
+     ],
+     "answer": 0,
+     "note": [
+      "سبق کے بعد بچہ کیا کر سکے گا؟"
+     ],
+     "from": [
+      "CT test 2025, Bannu 2"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "The term curriculum is derived from the Latin word \"currere\", which means:",
+     "options": [
+      "to run the course",
+      "to educate",
+      "set of subjects",
+      "contents of course"
+     ],
+     "answer": 0,
+     "note": [
+      "دوڑ کا راستہ جسے طے کرنا ہے۔"
+     ],
+     "from": [
+      "PST test 2022, Peshawar"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Benjamin Bloom developed a framework that categorizes educational goals into distinct areas. This classification is based on:",
+     "options": [
+      "types of classroom environments",
+      "various student interests",
+      "hierarchical levels of learning objectives",
+      "different teaching techniques"
+     ],
+     "answer": 2,
+     "note": [
+      "سیڑھی: یاد کرنا، سمجھنا، لگانا، توڑنا، پرکھنا، بنانا۔",
+      "hierarchy = levels one above another"
+     ],
+     "from": [
+      "PST test 2025, South"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Which type of testing is ongoing throughout the learning process, allowing teachers to assess both the effectiveness of their teaching methods and students' abilities?",
+     "options": [
+      "Diagnostic testing",
+      "Norm-referenced testing",
+      "Formative testing",
+      "Summative testing"
+     ],
+     "answer": 2,
+     "note": [
+      "کھانا پکاتے وقت چکھنا۔ آخر کا امتحان دوسری قسم ہے۔"
+     ],
+     "from": [
+      "PST test 2025, South"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "In which stage of Bloom's taxonomy are actions such as listing, defining, naming, identifying, and showing primarily categorized?",
+     "options": [
+      "Knowledge",
+      "Applying",
+      "Evaluating",
+      "Analyzing"
+     ],
+     "answer": 0,
+     "note": [
+      "صرف یاد کی ہوئی بات بتانا، سب سے پہلا درجہ۔"
+     ],
+     "from": [
+      "PST test 2025, Hazara"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "The objective that clearly indicates how it will be measured is called a:",
+     "options": [
+      "broad objective",
+      "general objective",
+      "national aim",
+      "specific objective"
+     ],
+     "answer": 3,
+     "note": [
+      "بچہ دس میں سے آٹھ سوال حل کر لے گا، یہ ناپا جا سکتا ہے۔"
+     ],
+     "from": [
+      "PST test 2025, Hazara"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "The ability of a student to differentiate between constituent parts is known as:",
+     "options": [
+      "comprehension",
+      "analysis",
+      "synthesis",
+      "evaluation"
+     ],
+     "answer": 1,
+     "note": [
+      "توڑ کر حصے الگ کرنا۔ جوڑنا دوسرا ہے۔"
+     ],
+     "from": [
+      "PST test 2025, Malakand 1"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "From which two Greek words is the term \"philosophy\" derived?",
+     "options": [
+      "Ancient and Greece",
+      "Modern and thought",
+      "Love and wisdom",
+      "Science and fiction"
+     ],
+     "answer": 2,
+     "note": [
+      "حکمت سے محبت۔",
+      "philo = love, sophia = wisdom"
+     ],
+     "from": [
+      "PST test 2025, South"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "The philosophical concept that asserts things can be understood as they truly are is known as which of the following?",
+     "options": [
+      "Realism",
+      "Existentialism",
+      "Constructivism",
+      "Idealism"
+     ],
+     "answer": 0,
+     "note": [
+      "چیز ویسی ہی ہے جیسی سامنے ہے۔"
+     ],
+     "from": [
+      "PST test 2025, South"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Where was the First Education Conference of Pakistan held?",
+     "options": [
+      "Lahore",
+      "Quetta",
+      "Karachi",
+      "Islamabad"
+     ],
+     "answer": 2,
+     "note": [
+      "نومبر سینتالیس۔ وزیر تعلیم فضل الرحمٰن تھے اور قائد اعظم نے پیغام بھیجا۔"
+     ],
+     "from": [
+      "PST test 2025, South"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "A philosophy that emphasizes human resource development and promotes effective educational techniques to rebuild society is known as:",
+     "options": [
+      "Realism",
+      "Reconstructionism",
+      "Pragmatism",
+      "Idealism"
+     ],
+     "answer": 1,
+     "note": [
+      "دوبارہ بنانا، نام میں ہی جواب ہے۔",
+      "re + construct"
+     ],
+     "from": [
+      "PST test 2025, Mardan"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "A kind of social cement made up of habits, ideals, attitudes, beliefs, and thinking patterns of a particular group is known as:",
+     "options": [
+      "culture",
+      "community",
+      "population",
+      "society"
+     ],
+     "answer": 0,
+     "note": [
+      "لوگوں کو جوڑنے والی چیز: زبان، رسمیں، لباس۔ لوگ خود معاشرہ ہیں۔"
+     ],
+     "from": [
+      "PST test 2025, Mardan"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "The main responsibility of school management lies on the:",
+     "options": [
+      "teachers",
+      "PTIs",
+      "managers",
+      "principal"
+     ],
+     "answer": 3,
+     "note": [
+      "جہاز کا کپتان۔"
+     ],
+     "from": [
+      "CT test 2019, merged districts",
+      "CT test 2021, merged districts"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Education designed specifically for children who cannot fully benefit from the standard curriculum due to various needs is called:",
+     "options": [
+      "special education",
+      "vocational education",
+      "general education",
+      "higher education"
+     ],
+     "answer": 0,
+     "note": [
+      "نابینا، بہرے یا سیکھنے میں دقت والے بچوں کے لیے الگ مدد۔"
+     ],
+     "from": [
+      "PST test 2025, Hazara"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Constructive interaction with peers, administrators, supervisors, staff, mentor teachers, and parents is referred to as:",
+     "options": [
+      "collaboration",
+      "assessment strategy",
+      "instructional planning",
+      "content mastery"
+     ],
+     "answer": 0,
+     "note": [
+      "مل کر کام کرنا۔",
+      "co + labour = work together"
+     ],
+     "from": [
+      "PST test 2025, Mardan"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Which one aims at helping people develop adaptive life skills and work toward psychological growth and personal mastery?",
+     "options": [
+      "Counselling",
+      "Psychoanalysis",
+      "Punishment",
+      "Medication management"
+     ],
+     "answer": 0,
+     "note": [
+      "بات سن کر حوصلہ دینا اور راستہ نکالنے میں مدد۔"
+     ],
+     "from": [
+      "PST test 2025, Malakand 1"
+     ],
+     "subject": "Pedagogy"
+    }
+   ]
+  },
+  "psych": {
+   "counts": [
+    {
+     "name": "Schools of psychology",
+     "asked": 48
+    },
+    {
+     "name": "How children learn",
+     "asked": 38
+    },
+    {
+     "name": "Child development",
+     "asked": 28
+    }
+   ],
+   "questions": [
+    {
+     "q": "Which psychologist emphasized that educational psychology should be grounded in scientific principles and focus extensively on measurement?",
+     "options": [
+      "John Dewey",
+      "Edward Thorndike",
+      "Jean Piaget",
+      "Sigmund Freud"
+     ],
+     "answer": 1,
+     "note": [
+      "کہتے تھے جو چیز موجود ہے وہ ناپی جا سکتی ہے۔ سیکھنے کے تین قانون انہی کے۔"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "The professor of Psychology who conducted a longitudinal study on the characteristics of intellectually gifted students is:",
+     "options": [
+      "Lewis Terman",
+      "Alfred Binet",
+      "Jean Piaget",
+      "Allen W. Gottfried"
+     ],
+     "answer": 0,
+     "note": [
+      "ذہین بچوں کو بچپن سے بڑھاپے تک دیکھا۔ بینے نے ذہانت کا پہلا ٹیسٹ بنایا۔",
+      "from 1921"
+     ],
+     "from": [
+      "PST test 2025, Hazara"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "The psychologist who demonstrated the complementary relationship between \"experimental psychology\" and \"ethnic psychology\" (cross-cultural correlations) is:",
+     "options": [
+      "Carl Jung",
+      "Sigmund Freud",
+      "Wilhelm Wundt",
+      "William James"
+     ],
+     "answer": 2,
+     "note": [
+      "نفسیات کی پہلی لیبارٹری بنائی۔",
+      "Leipzig, 1879"
+     ],
+     "from": [
+      "PST test 2025, Mardan"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "The unconscious source of desires and motives operating on the \"pleasure principle\" is known as the:",
+     "options": [
+      "superego",
+      "conscious mind",
+      "ego",
+      "id"
+     ],
+     "answer": 3,
+     "note": [
+      "ننھے بچے کی طرح: ابھی چاہیے۔",
+      "Freud"
+     ],
+     "from": [
+      "PST test 2025, Mardan"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Who believed that personality can be understood from the person's own viewpoint?",
+     "options": [
+      "Sigmund Freud",
+      "B.F. Skinner",
+      "Alfred Adler",
+      "Carl Rogers"
+     ],
+     "answer": 3,
+     "note": [
+      "آدمی خود کو کیسا سمجھتا ہے، یہی اصل ہے۔",
+      "self-concept"
+     ],
+     "from": [
+      "PST test 2025, Malakand 1"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Which term is used for a serious mental disorder characterized by disturbances of thought process, distortion of reality, delusions and hallucinations?",
+     "options": [
+      "Bipolar disorder",
+      "Phobia",
+      "Schizophrenia",
+      "Anxiety disorder"
+     ],
+     "answer": 2,
+     "note": [
+      "ایسی آوازیں سننا جو ہیں ہی نہیں۔ علاج سے فائدہ ہوتا ہے۔"
+     ],
+     "from": [
+      "PST test 2025, Malakand 1"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Which psychologist, known for conducting laboratory experiments in psychology, highlighted the importance of observing teaching and learning in classrooms to improve education?",
+     "options": [
+      "Abraham Maslow",
+      "Sigmund Freud",
+      "William James",
+      "Carl Jung"
+     ],
+     "answer": 2,
+     "note": [
+      "امریکہ میں نفسیات کے بانی۔ استادوں کے لیے تقریریں کیں۔",
+      "Talks to Teachers"
+     ],
+     "from": [
+      "PST test 2025, Malakand 2"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "The superego, or conscience, which caters to the morals of society, operates according to which principle?",
+     "options": [
+      "Moral principle",
+      "Pleasure principle",
+      "Reality principle",
+      "Dominance principle"
+     ],
+     "answer": 0,
+     "note": [
+      "ضمیر: یہ غلط ہے، نہ کرو۔",
+      "id = pleasure, ego = reality, superego = moral"
+     ],
+     "from": [
+      "PST test 2025, Malakand 2"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "The Law of Use and Law of Disuse are considered as parts of which learning principle?",
+     "options": [
+      "Law of Readiness",
+      "Law of Exercise",
+      "Law of Effect",
+      "Law of Reinforcement"
+     ],
+     "answer": 1,
+     "note": [
+      "مشق کرو تو پکا، چھوڑ دو تو کچا۔ تھارن ڈائیک۔"
+     ],
+     "from": [
+      "CT test 2025, Mardan",
+      "PET test 2025, Malakand 1"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "The process that involves acquiring knowledge, habits, and attitudes, and helps an individual overcome obstacles or adjust to new situations is called:",
+     "options": [
+      "development",
+      "maturation",
+      "growth",
+      "learning"
+     ],
+     "answer": 3,
+     "note": [
+      "تجربے اور مشق سے آنے والی تبدیلی۔ عمر کے ساتھ خود آنے والی تبدیلی دوسری چیز ہے۔",
+      "maturation = by age"
+     ],
+     "from": [
+      "TT test 2025, Malakand",
+      "DM test 2025, Bannu"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "What process involves thinking about learning material by linking it to existing information or ideas in the learner's mind?",
+     "options": [
+      "Association",
+      "Repetition",
+      "Memorization",
+      "Elaboration"
+     ],
+     "answer": 3,
+     "note": [
+      "نئی بات کو پرانی بات سے جوڑ کر کھولنا، رٹنے سے زیادہ پکا یاد رہتا ہے۔"
+     ],
+     "from": [
+      "PST test 2025, South"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "The learning phase that involves practicing individual sub-skills and then associating or coordinating these parts into a meaningful pattern is known as:",
+     "options": [
+      "the intermediate or associative phase",
+      "the analysis and synthesis stage",
+      "the early or cognitive phase",
+      "the final or autonomous stage"
+     ],
+     "answer": 0,
+     "note": [
+      "گاڑی سیکھنا: پہلے سمجھنا، پھر کلچ اور گیئر جوڑنا، پھر خود بخود چلانا۔",
+      "Fitts"
+     ],
+     "from": [
+      "PST test 2025, Hazara"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Which type of theorists view learning as recognition of multiple perceptions?",
+     "options": [
+      "Behavioral theorists",
+      "Social learning theorists",
+      "Cognitive theorists",
+      "Perceptual learning theorists"
+     ],
+     "answer": 3,
+     "note": [
+      "سوال کا لفظ جواب میں ہے: حواس سے پہچاننا۔"
+     ],
+     "from": [
+      "PST test 2025, Hazara"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Reinforcement given first for making sounds, then combining sounds, and later using those combinations as words in proper contexts occurs in:",
+     "options": [
+      "insight learning",
+      "operant conditioning",
+      "observational learning",
+      "classical conditioning"
+     ],
+     "answer": 1,
+     "note": [
+      "ہر قدم پر شاباش، یوں بچہ بولنا سیکھتا ہے۔ سکنر۔",
+      "shaping"
+     ],
+     "from": [
+      "PST test 2025, Mardan"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "When a child cries upon seeing others cry, this behavior is an example of which type of imitation?",
+     "options": [
+      "Voluntary imitation",
+      "Ideo-motor imitation",
+      "Sympathetic imitation",
+      "Conscious imitation"
+     ],
+     "answer": 2,
+     "note": [
+      "ہمدردی سے، بغیر سوچے۔ ایک کو جمائی آئے تو سب کو آتی ہے۔"
+     ],
+     "from": [
+      "PST test 2025, Peshawar"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Select the psychologist who holds a mechanistic view similar to behaviorists, but maintains that not all behaviors are reducible to simple conditioning and reinforcement principles.",
+     "options": [
+      "B.F. Skinner",
+      "Albert Bandura",
+      "John B. Watson",
+      "Ivan Pavlov"
+     ],
+     "answer": 1,
+     "note": [
+      "انعام کے بغیر، دوسروں کو دیکھ کر بھی سیکھتے ہیں۔ باقی تینوں پکے کنڈیشننگ والے ہیں۔"
+     ],
+     "from": [
+      "PST test 2025, Malakand 2"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Children progress through developmental stages as they encounter uncertainty and try to adjust their worldview to reduce mental discomfort. This concept was introduced by:",
+     "options": [
+      "Erik Erikson",
+      "Lev Vygotsky",
+      "Jean Piaget",
+      "Sigmund Freud"
+     ],
+     "answer": 2,
+     "note": [
+      "پرانی سمجھ نئی بات سے نہ ملے تو بچہ اپنی سمجھ بدل لیتا ہے۔",
+      "equilibration"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "The initial stage in concept formation, where children group several unrelated objects together, is called:",
+     "options": [
+      "complex form of thinking",
+      "syncretic form of thinking",
+      "true concepts thinking",
+      "formation of potential concepts"
+     ],
+     "answer": 1,
+     "note": [
+      "بغیر وجہ کے ڈھیر لگانا۔ وائگوٹسکی کے مرحلے۔",
+      "Vygotsky"
+     ],
+     "from": [
+      "PST test 2025, Hazara"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Which of the following is not a stage in Jean Piaget's theory of cognitive development?",
+     "options": [
+      "Preoperational stage",
+      "Sensorimotor stage",
+      "Formal operational stage",
+      "Emotional intelligence stage"
+     ],
+     "answer": 3,
+     "note": [
+      "چار مرحلے، تیسرا کنکریٹ۔ جذبات والی بات گولمین کی ہے۔"
+     ],
+     "from": [
+      "PST test 2025, Peshawar"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Which Russian psychologist's ideas significantly influenced the world's understanding of teaching, learning, and cognitive development?",
+     "options": [
+      "Jean Piaget",
+      "Ivan Pavlov",
+      "Sigmund Freud",
+      "Lev Vygotsky"
+     ],
+     "answer": 3,
+     "note": [
+      "بچہ دوسروں سے بات کر کے سیکھتا ہے۔ پاولوف بھی روسی تھے مگر کتے پر تجربہ کیا۔",
+      "ZPD"
+     ],
+     "from": [
+      "PST test 2025, Malakand 1"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "During adolescence (ages 12-17), which psychosocial stage, according to Erik Erikson, is primarily addressed?",
+     "options": [
+      "Initiative vs. Guilt",
+      "Identity vs. Role Confusion",
+      "Industry vs. Inferiority",
+      "Intimacy vs. Isolation"
+     ],
+     "answer": 1,
+     "note": [
+      "میں کون ہوں؟ کیا بنوں گا؟"
+     ],
+     "from": [
+      "CT test 2025, Bannu"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Who is credited with categorizing intellectual development into distinct stages, where individuals can perform specific types of thinking at each stage?",
+     "options": [
+      "Lev Vygotsky",
+      "Albert Bandura",
+      "Erik Erikson",
+      "Jean Piaget"
+     ],
+     "answer": 3,
+     "note": [
+      "چار مرحلے۔ ایرکسن کے آٹھ مرحلے سوچ کے نہیں، رشتوں کے ہیں۔"
+     ],
+     "from": [
+      "CT test 2025, Malakand 2"
+     ],
+     "subject": "Pedagogy"
+    },
+    {
+     "q": "Which type of development involves changes in how an individual interacts with others?",
+     "options": [
+      "Cognitive development",
+      "Social development",
+      "Physical development",
+      "Emotional development"
+     ],
+     "answer": 1,
+     "note": [
+      "دوستی، بانٹنا، باری لینا۔"
+     ],
+     "from": [
+      "CT test 2025, Malakand 2"
+     ],
+     "subject": "Pedagogy"
+    }
+   ]
+  },
+  "english": {
+   "counts": [
+    {
+     "name": "Sentences, voice and narration",
+     "asked": 140
+    },
+    {
+     "name": "Joining sentences",
+     "asked": 134
+    },
+    {
+     "name": "Verbs in detail",
+     "asked": 107
+    },
+    {
+     "name": "Pronouns",
+     "asked": 93
+    },
+    {
+     "name": "Adjectives and adverbs",
+     "asked": 83
+    },
+    {
+     "name": "Articles and prepositions",
+     "asked": 80
+    },
+    {
+     "name": "Spelling and punctuation",
+     "asked": 79
+    },
+    {
+     "name": "Nouns in detail",
+     "asked": 72
+    },
+    {
+     "name": "Tenses",
+     "asked": 55
+    },
+    {
+     "name": "Parts of speech",
+     "asked": 18
+    }
+   ],
+   "questions": [
+    {
+     "q": "She gave me a book. (Change the voice.)",
+     "options": [
+      "A book was given to me by her.",
+      "A book is given to me by her.",
+      "A book has been given to me by her.",
+      "A book had been given to me by her."
+     ],
+     "answer": 0,
+     "note": [
+      "سادہ ماضی، سادہ ماضی ہی رہے۔",
+      "gave - was given"
+     ],
+     "from": [
+      "PST test 2025, South"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "He said, \"I am feeling tired.\" (Change the narration.)",
+     "options": [
+      "He said that he is feeling tired.",
+      "He said that he was feeling tired.",
+      "He said that I was feeling tired.",
+      "He said that he had been feeling tired."
+     ],
+     "answer": 1,
+     "note": [
+      "زمانہ ایک قدم پیچھے۔",
+      "am feeling - was feeling"
+     ],
+     "from": [
+      "PST test 2025, South"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "After the final speech, the drummer hurled his sticks at the crowd. (Identify the subject of the sentence.)",
+     "options": [
+      "at the crowd",
+      "after the final speech",
+      "his sticks",
+      "the drummer"
+     ],
+     "answer": 3,
+     "note": [
+      "پھینکا کس نے؟ ڈھول والے نے۔"
+     ],
+     "from": [
+      "PST test 2025, Hazara"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "He will repair the car. (Change the voice.)",
+     "options": [
+      "The car has been repaired by him.",
+      "The car was repaired by him.",
+      "The car will be repaired by him.",
+      "The car is being repaired by him."
+     ],
+     "answer": 2,
+     "note": [
+      "آنے والا وقت وہی رہے۔",
+      "will repair - will be repaired"
+     ],
+     "from": [
+      "PST test 2025, Hazara"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "always / homework / does / his / he (Rearrange the words to make a complete sentence.)",
+     "options": [
+      "Always does he his homework.",
+      "He always does his homework.",
+      "His homework always he does.",
+      "Does always he his homework."
+     ],
+     "answer": 1,
+     "note": [
+      "ہمیشہ والا لفظ فعل سے پہلے۔"
+     ],
+     "from": [
+      "PST test 2025, South"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "She ___ finish the work by tomorrow.",
+     "options": [
+      "is",
+      "will",
+      "does",
+      "have"
+     ],
+     "answer": 1,
+     "note": [
+      "کل کا کام، سادہ فعل کے ساتھ۔"
+     ],
+     "from": [
+      "PST test 2025, South"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "Which sentence contains a transitive verb?",
+     "options": [
+      "The children played.",
+      "The boy threw the ball.",
+      "The baby cried.",
+      "She sleeps soundly."
+     ],
+     "answer": 1,
+     "note": [
+      "کیا پھینکا؟ گیند۔ مفعول موجود ہے۔"
+     ],
+     "from": [
+      "PST test 2025, South"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "The secret was known by \"few\". (The word in quotes is an example of a/an:)",
+     "options": [
+      "indefinite pronoun",
+      "demonstrative pronoun",
+      "possessive pronoun",
+      "personal pronoun"
+     ],
+     "answer": 0,
+     "note": [
+      "کون؟ نام نہیں بتایا۔"
+     ],
+     "from": [
+      "PST test 2022, Bannu and Kohat",
+      "PET test 2022"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "Which one of the following is a possessive pronoun?",
+     "options": [
+      "mine",
+      "by",
+      "bye",
+      "buy"
+     ],
+     "answer": 0,
+     "note": [
+      "میرا۔ باقی تین آواز میں ایک جیسے ہیں۔"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "Select the sentence with correct pronoun-antecedent agreement.",
+     "options": [
+      "Hassan has a pet. She takes care of it.",
+      "Ahmed received her parcel today.",
+      "Ayesha completed his assignment.",
+      "The boys finished their homework."
+     ],
+     "answer": 3,
+     "note": [
+      "لڑکے بہت ہیں، اس لیے ان کا۔ باقی میں مرد عورت بدل گئے۔"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "Pick the sentence with the correct order of adjectives.",
+     "options": [
+      "I need that small new square blue bag.",
+      "I need that blue small square new bag.",
+      "I need that new blue square small bag.",
+      "I need that square small new blue bag."
+     ],
+     "answer": 0,
+     "note": [
+      "ترتیب: ناپ، عمر، شکل، رنگ۔",
+      "size, age, shape, colour"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "Which sentence about two sisters uses the comparative adjective correctly?",
+     "options": [
+      "She is most taller than her sister.",
+      "She is taller than her sister.",
+      "She is more tall than her sister.",
+      "She is tall than her sister."
+     ],
+     "answer": 1,
+     "note": [
+      "ایک ہی نشان لگائیں، دونوں نہیں۔",
+      "taller, not more taller"
+     ],
+     "from": [
+      "PST test 2025, South"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "Choose the adverb of manner from the following.",
+     "options": [
+      "and",
+      "or",
+      "quickly",
+      "but"
+     ],
+     "answer": 2,
+     "note": [
+      "کیسے؟ جلدی سے۔ باقی تینوں جوڑنے والے ہیں۔"
+     ],
+     "from": [
+      "PST test 2025, South"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "The professor explained the theory ___ its relevance to modern technology.",
+     "options": [
+      "with respect to",
+      "within the time",
+      "in front of",
+      "because of"
+     ],
+     "answer": 0,
+     "note": [
+      "کے حوالے سے، کے بارے میں۔"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "___ regional festivals, people love to celebrate religious festivals.",
+     "options": [
+      "Apart from",
+      "Because of",
+      "As of",
+      "But for"
+     ],
+     "answer": 0,
+     "note": [
+      "اس کے علاوہ۔"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "At first he was afraid ___ being dropped.",
+     "options": [
+      "for",
+      "in",
+      "at",
+      "of"
+     ],
+     "answer": 3,
+     "note": [
+      "ڈر کے ساتھ پکا جوڑ۔",
+      "afraid of, scared of"
+     ],
+     "from": [
+      "PST test 2025, Hazara"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "Find the silent letter in the word \"receipt\".",
+     "options": [
+      "R",
+      "T",
+      "C",
+      "P"
+     ],
+     "answer": 3,
+     "note": [
+      "بولتے ہیں رسیٹ۔ ہجے بھی یاد رکھیں۔",
+      "c + ei: receipt, receive"
+     ],
+     "from": [
+      "PST test 2025, South"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "In which of these sentences is the comma correctly placed after the opening phrase?",
+     "options": [
+      "She ran fast jumped high, and smiled.",
+      "We went, to the park and played soccer.",
+      "If you're, hungry please eat something.",
+      "After dinner, we watched a movie."
+     ],
+     "answer": 3,
+     "note": [
+      "شروع میں وقت بتانے والا ٹکڑا ہو تو اس کے بعد کاما۔"
+     ],
+     "from": [
+      "PST test 2025, South"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "Identify the correct possessive structure for the trolleys of many customers.",
+     "options": [
+      "the customers trolley's",
+      "the customers's trolleys",
+      "the customers trolleys",
+      "the customers' trolleys"
+     ],
+     "answer": 3,
+     "note": [
+      "جمع میں ایس پہلے سے ہے، نشان اس کے بعد۔"
+     ],
+     "from": [
+      "PST test 2025, Hazara"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "A ___ of lions roared in the jungle.",
+     "options": [
+      "pride",
+      "pack",
+      "school",
+      "flock"
+     ],
+     "answer": 0,
+     "note": [
+      "شیر کا گروہ۔",
+      "pack of wolves, school of fish, flock of birds"
+     ],
+     "from": [
+      "PST test 2025, South"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "Select the uncountable noun.",
+     "options": [
+      "pencil",
+      "chair",
+      "rain",
+      "ball"
+     ],
+     "answer": 2,
+     "note": [
+      "ایک بارش دو بارشیں انگریزی میں نہیں گنتے۔"
+     ],
+     "from": [
+      "PST test 2025, Mardan"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "The plural of \"calf\" is:",
+     "options": [
+      "calves",
+      "calfs",
+      "calfes",
+      "calf"
+     ],
+     "answer": 0,
+     "note": [
+      "ایف بدل کر وی۔",
+      "half - halves, leaf - leaves"
+     ],
+     "from": [
+      "PST test 2025, Mardan"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "He has been ___ for his pen since morning. (Choose the correct form of the verb.)",
+     "options": [
+      "search",
+      "searched",
+      "searches",
+      "searching"
+     ],
+     "answer": 3,
+     "note": [
+      "صبح سے اب تک لگا ہوا ہے۔",
+      "has been + -ing"
+     ],
+     "from": [
+      "CT test 2021, merged districts",
+      "TT test 2021"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "He speak the truth. (Write the correct form of the word \"speak\".)",
+     "options": [
+      "speak",
+      "speaking",
+      "spoken",
+      "speaks"
+     ],
+     "answer": 3,
+     "note": [
+      "ایک آدمی ہو تو حال میں ایس لگتا ہے۔",
+      "he / she / it + s"
+     ],
+     "from": [
+      "TT test 2021",
+      "DM test 2019"
+     ],
+     "subject": "English"
+    },
+    {
+     "q": "He recorded statements of \"various\" people. (Identify the part of speech of the word \"various\".)",
+     "options": [
+      "Adverb",
+      "Adjective",
+      "Noun",
+      "Pronoun"
+     ],
+     "answer": 1,
+     "note": [
+      "کیسے لوگ؟ طرح طرح کے۔"
+     ],
+     "from": [
+      "PST test 2025, Peshawar"
+     ],
+     "subject": "English"
+    }
+   ]
+  },
+  "maths": {
+   "counts": [
+    {
+     "name": "Kinds of numbers and powers",
+     "asked": 284
+    },
+    {
+     "name": "Algebra and numbers",
+     "asked": 260
+    },
+    {
+     "name": "Angles, shapes and boxes",
+     "asked": 247
+    },
+    {
+     "name": "Fractions, percent and profit",
+     "asked": 243
+    },
+    {
+     "name": "Data and graphs",
+     "asked": 63
+    },
+    {
+     "name": "Sets",
+     "asked": 48
+    }
+   ],
+   "questions": [
+    {
+     "q": "The LCM of two numbers is 456 and HCF is 6. If one number is 24 then find the other number.",
+     "options": [
+      "124",
+      "96",
+      "132",
+      "114"
+     ],
+     "answer": 3,
+     "note": [
+      "دونوں کی ضرب برابر۔",
+      "456 × 6 ÷ 24"
+     ],
+     "from": [
+      "CT test 2025, Malakand 2",
+      "DM test 2025, Bannu"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "The decimal form of (143)₈ is:",
+     "options": [
+      "87",
+      "107",
+      "118",
+      "99"
+     ],
+     "answer": 3,
+     "note": [
+      "دائیں سے: اکائی، آٹھ، چونسٹھ۔",
+      "1×64 + 4×8 + 3"
+     ],
+     "from": [
+      "PST test 2022, Hazara",
+      "CT test 2022, Mardan"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "1.5 + {0.7 + (1.4 − 0.5)} = ?",
+     "options": [
+      "3.1",
+      "2.5",
+      "1.5",
+      "1.3"
+     ],
+     "answer": 0,
+     "note": [
+      "اندر سے شروع: نو، پھر سولہ، پھر اکتیس۔"
+     ],
+     "from": [
+      "PST test 2021, merged districts",
+      "CT test 2022, Peshawar"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "Which of these has 3 significant figures?",
+     "options": [
+      "0.030",
+      "867",
+      "0.5",
+      "0034"
+     ],
+     "answer": 1,
+     "note": [
+      "شروع کے صفر نہیں گنے جاتے۔",
+      "0034 has 2, 0.030 has 2"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "The general term for the sequence −5, 7, 19, 31, ... is:",
+     "options": [
+      "aₙ = 5 − 12(n + 1)",
+      "aₙ = 5 + 12(n + 1)",
+      "aₙ = −5 + 12(n + 1)",
+      "aₙ = −5 + 12(n − 1)"
+     ],
+     "answer": 3,
+     "note": [
+      "این کی جگہ ایک رکھیں، منفی پانچ آنا چاہیے۔",
+      "a + (n − 1)d"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "Find the value of a³ + b³, when a + b = 4 and ab = 3.",
+     "options": [
+      "24",
+      "12",
+      "18",
+      "28"
+     ],
+     "answer": 3,
+     "note": [
+      "عدد سوچ لیں: ایک اور تین۔",
+      "1 + 27"
+     ],
+     "from": [
+      "PST test 2022, D.I.Khan",
+      "PET test 2022"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "Which of the following is a binomial expression?",
+     "options": [
+      "x + y + 1",
+      "15",
+      "x²y²",
+      "x² + y²"
+     ],
+     "answer": 3,
+     "note": [
+      "دو رقمیں، بیچ میں جمع یا منفی۔"
+     ],
+     "from": [
+      "PST test 2022, D.I.Khan",
+      "PST test 2021, merged districts"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "What is the factorization of the quadratic expression 4x² + 7x + 3?",
+     "options": [
+      "(x + 4)(x + 3)",
+      "(x + 4)(3x + 1)",
+      "(x + 1)(3x + 4)",
+      "(x + 1)(4x + 3)"
+     ],
+     "answer": 3,
+     "note": [
+      "دو عدد: ضرب بارہ، جمع سات، یعنی تین اور چار۔",
+      "4x² + 4x + 3x + 3"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "The age of Hassan added to thrice the age of Nida is 30 years. If Nida's age is one-sixth of Hassan's age then find Hassan's age.",
+     "options": [
+      "21 years",
+      "20 years",
+      "16 years",
+      "18 years"
+     ],
+     "answer": 1,
+     "note": [
+      "ندا ایک حصہ، حسن چھ حصے۔",
+      "6 + 3 = 9 parts = 30",
+      "6/9 × 30 = 20"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "Find the value of a + b + c, when ab + bc + ca = −4 and a² + b² + c² = 17.",
+     "options": [
+      "21",
+      "6",
+      "3",
+      "13"
+     ],
+     "answer": 2,
+     "note": [
+      "مربع کا فارمولا، پھر جڑ۔",
+      "17 + 2(−4) = 9",
+      "√9 = 3"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "The area of a rectangle is 96 m². If its width is 3 m, find its length.",
+     "options": [
+      "31 m",
+      "29 m",
+      "32 m",
+      "28 m"
+     ],
+     "answer": 2,
+     "note": [
+      "رقبہ تقسیم چوڑائی۔",
+      "96 ÷ 3"
+     ],
+     "from": [
+      "PST test 2025, Peshawar",
+      "DM test 2025, Bannu"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "The surface area of a sphere is:",
+     "options": [
+      "(4/3)πr³",
+      "πr",
+      "4πr²",
+      "2πr²"
+     ],
+     "answer": 2,
+     "note": [
+      "چار گول روٹیوں جتنا۔ تین پاور والا حجم ہے۔"
+     ],
+     "from": [
+      "PST test 2022, Peshawar",
+      "DM test 2021"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "The distance between the points (2, 3) and (7, 3) is:",
+     "options": [
+      "5",
+      "2",
+      "3",
+      "7"
+     ],
+     "answer": 0,
+     "note": [
+      "اونچائی ایک، تو بس سات میں سے دو۔"
+     ],
+     "from": [
+      "PST test 2022, Bannu and Kohat",
+      "PET test 2022"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "Each angle of a regular pentagon is:",
+     "options": [
+      "108°",
+      "120°",
+      "90°",
+      "100°"
+     ],
+     "answer": 0,
+     "note": [
+      "کل پانچ سو چالیس، پانچ پر تقسیم۔"
+     ],
+     "from": [
+      "PST test 2021, merged districts",
+      "CT test 2021, merged districts"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "The measure of the shortest distance between the base and the vertex of a triangle is called the:",
+     "options": [
+      "altitude",
+      "right bisector",
+      "median",
+      "angle bisector"
+     ],
+     "answer": 0,
+     "note": [
+      "سیدھی اونچائی۔"
+     ],
+     "from": [
+      "CT test 2022, Malakand and Upper Dir",
+      "TT test 2022"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "Find 625 decreased by 12%.",
+     "options": [
+      "350",
+      "550",
+      "450",
+      "150"
+     ],
+     "answer": 1,
+     "note": [
+      "بارہ فیصد پچھتر ہوا، گھٹا دیں۔",
+      "625 − 75"
+     ],
+     "from": [
+      "CT test 2025, Kohat",
+      "DM test 2025, Bannu"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "If x ∝ 1/y and y ∝ 1/z then:",
+     "options": [
+      "x ∝ z",
+      "xy ∝ z",
+      "xz ∝ y",
+      "y ∝ z"
+     ],
+     "answer": 0,
+     "note": [
+      "الٹے کا الٹا سیدھا۔"
+     ],
+     "from": [
+      "CT test 2022, Malakand and Upper Dir",
+      "PET test 2021, merged districts"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "A shopkeeper bought a crate of cold drinks for Rs. 950 and sold it for Rs. 1100. What is the profit percent?",
+     "options": [
+      "15.8%",
+      "17.5%",
+      "16.3%",
+      "16.9%"
+     ],
+     "answer": 0,
+     "note": [
+      "نفع خرید پر نکالیں۔",
+      "150 ÷ 950 × 100 = 15.8"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "Nida had 3/12 of a pizza. She gave 1/8 of it to her friend, Madeeha. Find what fraction of the whole pizza Madeeha got.",
+     "options": [
+      "1/32",
+      "1/16",
+      "1/8",
+      "1/4"
+     ],
+     "answer": 0,
+     "note": [
+      "کا مطلب ضرب ہے، پہلے چھوٹا کر لیں۔",
+      "3/12 = 1/4",
+      "1/4 × 1/8 = 1/32"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "If Rs. 5,376 is distributed among Ayesha, Sadia, and Madiha in the ratio 8 : 7 : 6, what is Sadia's share?",
+     "options": [
+      "Rs. 1792",
+      "Rs. 1872",
+      "Rs. 2048",
+      "Rs. 1536"
+     ],
+     "answer": 0,
+     "note": [
+      "کل حصے اکیس، سعدیہ کے سات یعنی ایک تہائی۔",
+      "5376 ÷ 3"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "Find the number of quantities if their sum is 5200 and their average is 650.",
+     "options": [
+      "12",
+      "8",
+      "9",
+      "15"
+     ],
+     "answer": 1,
+     "note": [
+      "کل تقسیم اوسط۔",
+      "5200 ÷ 650"
+     ],
+     "from": [
+      "CT test 2025, Mardan",
+      "CT test 2022, D.I.Khan"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "When a coin is tossed 6 times, the theoretical probability of getting a head on a toss is:",
+     "options": [
+      "1/2",
+      "1/6",
+      "2/6",
+      "2/3"
+     ],
+     "answer": 0,
+     "note": [
+      "سکہ چھ بار اچھالیں یا سو بار، ہر بار دو ہی رخ ہیں۔"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "What is the average of the 7 odd numbers from 21 to 33?",
+     "options": [
+      "27",
+      "25",
+      "29",
+      "26"
+     ],
+     "answer": 0,
+     "note": [
+      "برابر فاصلے والے ہیں، بیچ والا ہی اوسط ہے۔",
+      "(21 + 33) ÷ 2"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "If U = {a, b, c, e, f, g}, A = {b, e, f} and B = {a, b, c}, then find A′ ∩ B′.",
+     "options": [
+      "{a, e}",
+      "{b, c}",
+      "{b}",
+      "{g}"
+     ],
+     "answer": 3,
+     "note": [
+      "جو نہ اے میں ہے نہ بی میں۔",
+      "A′ = {a, c, g}, B′ = {e, f, g}"
+     ],
+     "from": [
+      "PST test 2025, Hazara"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "How many proper subsets can be made out of the set L = {x, y, z}?",
+     "options": [
+      "8",
+      "9",
+      "6",
+      "7"
+     ],
+     "answer": 3,
+     "note": [
+      "کل آٹھ، ان میں سے خود والا نکال دیں۔",
+      "2³ − 1"
+     ],
+     "from": [
+      "PST test 2025, Mardan"
+     ],
+     "subject": "Mathematics"
+    },
+    {
+     "q": "The complement of a set A with respect to a universal set U is:",
+     "options": [
+      "the difference of set A from set U",
+      "the sum of set A and set U",
+      "the product of set A and set U",
+      "the division of set A and set U"
+     ],
+     "answer": 0,
+     "note": [
+      "کل میں سے یہ سیٹ نکال دو، جو بچا۔",
+      "U − A"
+     ],
+     "from": [
+      "CT test 2025, Bannu"
+     ],
+     "subject": "Mathematics"
+    }
+   ]
+  },
+  "gk": {
+   "counts": [
+    {
+     "name": "Pakistan after 1947",
+     "asked": 168
+    },
+    {
+     "name": "The road to Pakistan",
+     "asked": 79
+    },
+    {
+     "name": "World and maps",
+     "asked": 73
+    },
+    {
+     "name": "Mughals and Sir Syed",
+     "asked": 59
+    },
+    {
+     "name": "History",
+     "asked": 45
+    },
+    {
+     "name": "Indus Valley to Mahmud",
+     "asked": 40
+    },
+    {
+     "name": "Government and citizens",
+     "asked": 39
+    },
+    {
+     "name": "Geography of Pakistan",
+     "asked": 33
+    },
+    {
+     "name": "The freedom movement",
+     "asked": 29
+    },
+    {
+     "name": "The Earth and its rocks",
+     "asked": 28
+    },
+    {
+     "name": "The British in India",
+     "asked": 24
+    },
+    {
+     "name": "Mountains, rivers and maps",
+     "asked": 21
+    },
+    {
+     "name": "Weather, earthquakes and trade",
+     "asked": 20
+    },
+    {
+     "name": "Delhi Sultans",
+     "asked": 14
+    },
+    {
+     "name": "Weather and calendars",
+     "asked": 13
+    },
+    {
+     "name": "Pakistan Studies",
+     "asked": 10
+    }
+   ],
+   "questions": [
+    {
+     "q": "What did the military ceasefire line in Kashmir come to be known as?",
+     "options": [
+      "Line of Control",
+      "McMahon Line",
+      "Durand Line",
+      "Radcliffe Line"
+     ],
+     "answer": 0,
+     "note": [
+      "شملہ معاہدے میں نام بدلا۔ ڈیورنڈ افغانستان کے ساتھ ہے۔",
+      "1972"
+     ],
+     "from": [
+      "PST test 2025, Mardan",
+      "TT test 2025, Malakand"
+     ],
+     "subject": "General Knowledge"
+    },
+    {
+     "q": "Who became the President of Pakistan after Yahya Khan in 1971?",
+     "options": [
+      "Iskander Mirza",
+      "Muhammad Ayub Khan",
+      "Zulfikar Ali Bhutto",
+      "Pervez Musharraf"
+     ],
+     "answer": 2,
+     "note": [
+      "بیس دسمبر کو۔ تہتر کے آئین کے بعد وزیر اعظم بنے۔"
+     ],
+     "from": [
+      "CT test 2025, Mardan",
+      "TT test 2025, Malakand"
+     ],
+     "subject": "General Knowledge"
+    },
+    {
+     "q": "Which country opposed Pakistan's membership in the United Nations Organization?",
+     "options": [
+      "Iran",
+      "Afghanistan",
+      "United Kingdom",
+      "India"
+     ],
+     "answer": 1,
+     "note": [
+      "افغانستان نے ڈیورنڈ لائن کے جھگڑے پر اکیلا مخالف ووٹ دیا، پھر واپس لے لیا۔",
+      "30 September 1947"
+     ],
+     "from": [
+      "TT test 2025, Buner",
+      "DM test 2025, Hazara"
+     ],
+     "subject": "General Knowledge"
+    },
+    {
+     "q": "Who was the President of Pakistan during the dismissal of Junejo's government?",
+     "options": [
+      "Ayub Khan",
+      "Ghulam Ishaq Khan",
+      "General Zia-ul-Haq",
+      "Pervez Musharraf"
+     ],
+     "answer": 2,
+     "note": [
+      "آئین کی آٹھویں ترمیم کے اختیار سے اسمبلی توڑی۔",
+      "29 May 1988, Article 58(2)(b)"
+     ],
+     "from": [
+      "TT test 2025, Buner",
+      "TT test 2025, Malakand"
+     ],
+     "subject": "General Knowledge"
+    },
+    {
+     "q": "When did Mohtarma Fatima Jinnah become the head of the women's wing of the All India Muslim League?",
+     "options": [
+      "1938",
+      "1955",
+      "1940",
+      "1947"
+     ],
+     "answer": 0,
+     "note": [
+      "پٹنہ کے اجلاس میں خواتین کی کمیٹی بنی۔"
+     ],
+     "from": [
+      "CT test 2025, Kohat",
+      "CT test 2025, Bannu 2"
+     ],
+     "subject": "General Knowledge"
+    },
+    {
+     "q": "Allama Muhammad Iqbal was born in:",
+     "options": [
+      "Lahore",
+      "Islamabad",
+      "Sialkot",
+      "Karachi"
+     ],
+     "answer": 2,
+     "note": [
+      "پیدائش سیالکوٹ میں، مزار لاہور میں۔",
+      "9 November 1877"
+     ],
+     "from": [
+      "TT test 2025, Buner",
+      "TT test 2025, Malakand"
+     ],
+     "subject": "General Knowledge"
+    },
+    {
+     "q": "What movement did Chaudhry Rahmat Ali start while in England?",
+     "options": [
+      "British National Movement",
+      "Muslim Brotherhood",
+      "Pakistan National Movement",
+      "Freedom for India Movement"
+     ],
+     "answer": 2,
+     "note": [
+      "لفظ پاکستان بھی انہوں نے دیا۔ قبر کیمبرج میں ہے۔",
+      "1933"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "General Knowledge"
+    },
+    {
+     "q": "How many Muslim countries participated in the first OIC summit in 1969?",
+     "options": [
+      "20",
+      "30",
+      "24",
+      "15"
+     ],
+     "answer": 2,
+     "note": [
+      "رباط، مراکش۔ مسجد اقصیٰ کو آگ لگنے کے بعد۔"
+     ],
+     "from": [
+      "CT test 2025, Hazara",
+      "CT test 2025, Malakand 2"
+     ],
+     "subject": "Social Studies"
+    },
+    {
+     "q": "What is the name of the pact signed by Pakistan, Iran, and Turkey in 1964?",
+     "options": [
+      "ECO",
+      "SAARC",
+      "RCD",
+      "OIC"
+     ],
+     "answer": 2,
+     "note": [
+      "پچاسی میں اسی کا نیا نام دوسرا رکھا گیا۔",
+      "RCD became ECO"
+     ],
+     "from": [
+      "CT test 2025, Hazara",
+      "DM test 2021"
+     ],
+     "subject": "Social Studies"
+    },
+    {
+     "q": "Who helped in mediating the Indus Basin Treaty between India and Pakistan?",
+     "options": [
+      "Russia",
+      "World Bank",
+      "SAARC",
+      "China"
+     ],
+     "answer": 1,
+     "note": [
+      "ساٹھ میں کراچی میں دستخط۔ ایوب خان اور نہرو۔",
+      "19 September 1960"
+     ],
+     "from": [
+      "CT test 2025, Malakand 1",
+      "CT test 2025, Kohat"
+     ],
+     "subject": "Social Studies"
+    },
+    {
+     "q": "شاہ ولی اللہ نے روایتی علما کی بیزاری کے باوجود قرآن مجید کا ترجمہ کس زبان میں کیا؟",
+     "options": [
+      "سنسکرت",
+      "پنجابی",
+      "اردو",
+      "فارسی"
+     ],
+     "answer": 3,
+     "note": [
+      "اس وقت پڑھے لکھوں کی زبان۔ اردو ترجمہ ان کے بیٹوں نے کیا۔"
+     ],
+     "from": [
+      "PST test 2022, Dir, Swat and Chitral",
+      "TT test 2021"
+     ],
+     "subject": "Social Studies"
+    },
+    {
+     "q": "شاہ عبدالرحیم نے کون سے مدرسے کی بنیاد رکھی؟",
+     "options": [
+      "رحیمیہ",
+      "سراجیہ",
+      "نعیمیہ",
+      "محمودیہ"
+     ],
+     "answer": 0,
+     "note": [
+      "اپنے نام پر، دہلی میں۔ بیٹے شاہ ولی اللہ نے آگے چلایا۔"
+     ],
+     "from": [
+      "PST test 2021, merged districts",
+      "CT test 2022, Lower Dir, Swat and Chitral"
+     ],
+     "subject": "Social Studies"
+    },
+    {
+     "q": "What is the ancient name of Taxila?",
+     "options": [
+      "Gandhara",
+      "Pataliputra",
+      "Purushapura",
+      "Takshashila"
+     ],
+     "answer": 3,
+     "note": [
+      "یہیں پرانی یونیورسٹی تھی۔ پشاور کا پرانا نام پرش پور تھا۔"
+     ],
+     "from": [
+      "CT test 2025, Malakand 1",
+      "CT test 2022, Peshawar"
+     ],
+     "subject": "Social Studies"
+    },
+    {
+     "q": "What was the system of governance in ancient Egypt?",
+     "options": [
+      "Monarchy",
+      "Tribal system",
+      "Democracy",
+      "Republic"
+     ],
+     "answer": 0,
+     "note": [
+      "بادشاہ فرعون کہلاتا تھا۔"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "Social Studies"
+    },
+    {
+     "q": "جامعہ نظامیہ بغداد کس نے قائم کی تھی؟",
+     "options": [
+      "نظام الملک طوسی",
+      "امام ابو حنیفہ",
+      "خلیفہ ہارون الرشید",
+      "امام احمد بن حنبل"
+     ],
+     "answer": 0,
+     "note": [
+      "نام میں ہی جواب ہے۔ امام غزالی نے یہاں پڑھایا۔"
+     ],
+     "from": [
+      "PST test 2025, Malakand 1"
+     ],
+     "subject": "Social Studies"
+    },
+    {
+     "q": "Which one of the following causes the shortage of housing facilities in big cities?",
+     "options": [
+      "Construction of luxury apartments",
+      "Increase in agriculture",
+      "Influx of people from rural areas",
+      "Decrease in population"
+     ],
+     "answer": 2,
+     "note": [
+      "لوگ کام کی تلاش میں گاؤں سے شہر آتے ہیں۔",
+      "influx = coming in"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "Social Studies"
+    },
+    {
+     "q": "The laws made by the legislature are implemented by the:",
+     "options": [
+      "local market",
+      "police station only",
+      "executive",
+      "press"
+     ],
+     "answer": 2,
+     "note": [
+      "اسمبلی قانون بناتی ہے، حکومت چلاتی ہے، عدالت تشریح کرتی ہے۔"
+     ],
+     "from": [
+      "PST test 2025, South"
+     ],
+     "subject": "Social Studies"
+    },
+    {
+     "q": "___ forests are found on the deltas of the river Indus and the river Hub; trees in these forests are of small size.",
+     "options": [
+      "Highland",
+      "Dry shrub",
+      "Coastal",
+      "Bela"
+     ],
+     "answer": 2,
+     "note": [
+      "تمر کے درخت، نمکین پانی میں۔",
+      "mangroves"
+     ],
+     "from": [
+      "PST test 2022, Malakand",
+      "PST test 2022, Dir, Swat and Chitral"
+     ],
+     "subject": "Social Studies"
+    },
+    {
+     "q": "Barrages have helped convert which type of land into fertile and productive areas?",
+     "options": [
+      "Mountainous land",
+      "Barren land",
+      "None of these",
+      "Forest land"
+     ],
+     "answer": 1,
+     "note": [
+      "نہر کا پانی پہنچا تو بنجر زمین کھیت بن گئی، جیسے سکھر بیراج۔"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "Social Studies"
+    },
+    {
+     "q": "Which Viceroy of India met the Muslim leaders during the Simla Deputation in 1906?",
+     "options": [
+      "Lord Ripon",
+      "Lord Curzon",
+      "Lord Minto",
+      "Lord Mountbatten"
+     ],
+     "answer": 2,
+     "note": [
+      "وفد کے سربراہ سر آغا خان تھے۔ کرزن ایک سال پہلے جا چکے تھے۔"
+     ],
+     "from": [
+      "PST test 2025, Malakand 2",
+      "CT test 2025, Mardan"
+     ],
+     "subject": "Social Studies"
+    },
+    {
+     "q": "The wear and tear of pebbles and boulders with one another is called:",
+     "options": [
+      "attrition",
+      "hydraulic action",
+      "solution",
+      "corrosion"
+     ],
+     "answer": 0,
+     "note": [
+      "پتھر آپس میں ٹکرا کر گول ہو جاتے ہیں۔"
+     ],
+     "from": [
+      "PST test 2022, D.I.Khan",
+      "PST test 2022, Hazara"
+     ],
+     "subject": "Social Studies"
+    },
+    {
+     "q": "A porous and permeable body of rock or sediment through which groundwater flows is called an:",
+     "options": [
+      "qualifier",
+      "quantifier",
+      "aquifer",
+      "oilfield"
+     ],
+     "answer": 2,
+     "note": [
+      "کنویں اور نلکے کا پانی یہیں سے آتا ہے۔",
+      "aqua = water"
+     ],
+     "from": [
+      "PST test 2025, South"
+     ],
+     "subject": "Social Studies"
+    },
+    {
+     "q": "Where did the War of Independence in 1857 begin?",
+     "options": [
+      "Delhi",
+      "Meerut",
+      "Gwalior",
+      "Lucknow"
+     ],
+     "answer": 1,
+     "note": [
+      "دس مئی کو، چربی والے کارتوس پر۔ اگلے دن دہلی۔"
+     ],
+     "from": [
+      "PST test 2025, Malakand 1"
+     ],
+     "subject": "Social Studies"
+    },
+    {
+     "q": "What is the highest peak of the Himalayas in Pakistan?",
+     "options": [
+      "Nanga Parbat",
+      "K2",
+      "Tirich Mir",
+      "Malika Parbat"
+     ],
+     "answer": 0,
+     "note": [
+      "کے ٹو قراقرم میں، ترچ میر ہندوکش میں۔",
+      "8,126 m"
+     ],
+     "from": [
+      "PST test 2025, Peshawar"
+     ],
+     "subject": "Social Studies"
+    },
+    {
+     "q": "Which one of the following natural disasters can be caused if an earthquake occurs under the sea?",
+     "options": [
+      "Cyclone",
+      "Tsunami",
+      "Tornado",
+      "Hurricane"
+     ],
+     "answer": 1,
+     "note": [
+      "دیو ہیکل لہریں۔ باقی تینوں ہوا کے طوفان ہیں۔"
+     ],
+     "from": [
+      "CT test 2025, Peshawar",
+      "PET test 2025"
+     ],
+     "subject": "Social Studies"
+    },
+    {
+     "q": "What happens to air pressure in an area where the air becomes hot and rises?",
+     "options": [
+      "Pressure increases",
+      "Pressure becomes zero at once",
+      "Pressure decreases",
+      "Pressure remains the same"
+     ],
+     "answer": 2,
+     "note": [
+      "گرم ہوا ہلکی ہو کر اوپر گئی، نیچے ہوا کم رہ گئی۔ ٹھنڈی ہوا وہاں دوڑتی ہے، یہی آندھی ہے۔"
+     ],
+     "from": [
+      "PST test 2025, Bannu"
+     ],
+     "subject": "Social Studies"
+    }
+   ]
+  }
+ },
+ "mostAsked": {
+  "pst": {
+   "read": 1569,
+   "topics": [
+    {
+     "name": "Kinds of numbers and powers",
+     "asked": 90
+    },
+    {
+     "name": "Fractions, percent and profit",
+     "asked": 83
+    },
+    {
+     "name": "Angles, shapes and boxes",
+     "asked": 83
+    },
+    {
+     "name": "Algebra and numbers",
+     "asked": 70
+    },
+    {
+     "name": "Matter and chemistry",
+     "asked": 55
+    },
+    {
+     "name": "Pakistan after 1947",
+     "asked": 51
+    },
+    {
+     "name": "Joining sentences",
+     "asked": 46
+    },
+    {
+     "name": "Sentences, voice and narration",
+     "asked": 45
+    }
+   ]
+  },
+  "ct": {
+   "read": 1701,
+   "topics": [
+    {
+     "name": "Kinds of numbers and powers",
+     "asked": 117
+    },
+    {
+     "name": "Algebra and numbers",
+     "asked": 96
+    },
+    {
+     "name": "Angles, shapes and boxes",
+     "asked": 86
+    },
+    {
+     "name": "Fractions, percent and profit",
+     "asked": 83
+    },
+    {
+     "name": "Matter and chemistry",
+     "asked": 66
+    },
+    {
+     "name": "Joining sentences",
+     "asked": 62
+    },
+    {
+     "name": "Synonyms and antonyms",
+     "asked": 58
+    },
+    {
+     "name": "Pakistan after 1947",
+     "asked": 56
+    }
+   ]
+  },
+  "tt": {
+   "read": 581,
+   "topics": [
+    {
+     "name": "Seerat and early Islam",
+     "asked": 131
+    },
+    {
+     "name": "Quran and Tafsir",
+     "asked": 40
+    },
+    {
+     "name": "Hadith",
+     "asked": 35
+    },
+    {
+     "name": "Pakistan after 1947",
+     "asked": 28
+    },
+    {
+     "name": "Poetry and prose",
+     "asked": 17
+    },
+    {
+     "name": "Fiqh",
+     "asked": 15
+    },
+    {
+     "name": "Fractions, percent and profit",
+     "asked": 13
+    },
+    {
+     "name": "Curriculum and objectives",
+     "asked": 13
+    }
+   ]
+  },
+  "at": {
+   "read": 160,
+   "topics": [
+    {
+     "name": "Seerat and early Islam",
+     "asked": 26
+    },
+    {
+     "name": "Words and translation",
+     "asked": 25
+    },
+    {
+     "name": "Quran and Tafsir",
+     "asked": 12
+    },
+    {
+     "name": "Word power in Urdu",
+     "asked": 7
+    },
+    {
+     "name": "The freedom movement",
+     "asked": 5
+    },
+    {
+     "name": "Verb and particle",
+     "asked": 4
+    },
+    {
+     "name": "Nouns in detail",
+     "asked": 4
+    },
+    {
+     "name": "Parts of speech",
+     "asked": 4
+    }
+   ]
+  },
+  "pet": {
+   "read": 684,
+   "topics": [
+    {
+     "name": "Algebra and numbers",
+     "asked": 36
+    },
+    {
+     "name": "Fractions, percent and profit",
+     "asked": 33
+    },
+    {
+     "name": "Human body and health",
+     "asked": 31
+    },
+    {
+     "name": "Court games",
+     "asked": 30
+    },
+    {
+     "name": "Kinds of numbers and powers",
+     "asked": 29
+    },
+    {
+     "name": "Athletics and fixtures",
+     "asked": 27
+    },
+    {
+     "name": "Cricket, football, hockey",
+     "asked": 27
+    },
+    {
+     "name": "Angles, shapes and boxes",
+     "asked": 25
+    }
+   ]
+  },
+  "dm": {
+   "read": 726,
+   "topics": [
+    {
+     "name": "Tools and techniques",
+     "asked": 61
+    },
+    {
+     "name": "Elements and perspective",
+     "asked": 46
+    },
+    {
+     "name": "Algebra and numbers",
+     "asked": 39
+    },
+    {
+     "name": "Angles, shapes and boxes",
+     "asked": 38
+    },
+    {
+     "name": "Kinds of numbers and powers",
+     "asked": 31
+    },
+    {
+     "name": "Fractions, percent and profit",
+     "asked": 26
+    },
+    {
+     "name": "Colours",
+     "asked": 22
+    },
+    {
+     "name": "Matter and chemistry",
+     "asked": 21
+    }
+   ]
+  }
+ }
+}

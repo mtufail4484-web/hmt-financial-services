@@ -69,6 +69,7 @@ export default function HeaderNav() {
           <nav aria-label="Main navigation" className="flex shrink-0 items-center gap-2">
             <Link
               href="/portal"
+              prefetch={false} // the portal brings Firebase with it, too heavy for every page
               aria-current={isActiveRoute(pathname, "/portal") ? "page" : undefined}
               className={`rounded-lg px-3 py-2 text-xs font-black transition sm:px-4 sm:text-sm ${
                 isActiveRoute(pathname, "/portal")

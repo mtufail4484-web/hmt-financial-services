@@ -1,6 +1,7 @@
 import Link from "next/link";
 import AppInfo from "../components/AppInfo";
 import { pageFor } from "../../lib/testPrepPages";
+import InEnglish from "./InEnglish";
 
 const APK = "/test-prep/HMT-Test-Preparation.apk";
 const VERSION = "2.9";
@@ -99,9 +100,10 @@ export default function TestPrepPage() {
       <section className="border-b-[14px] border-[#c98d4e] bg-[#17463b] text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-12 md:grid-cols-[1.2fr_0.8fr] md:py-16">
           <div>
+            <nav dir="ltr" lang="en" aria-label="Breadcrumb" className="mb-5 text-right text-sm text-[#dcebe3]"><Link href="/" className="underline underline-offset-4">Home</Link> / <Link href="/apps" className="underline underline-offset-4">Apps</Link> / HMT Test Preparation</nav>
             <div className="flex items-center gap-4">
               <img src="/test-prep/icon.png" alt="" width={64} height={64} className="h-16 w-16 rounded-2xl ring-1 ring-white/30" />
-              <p dir="ltr" className="text-xl font-bold sm:text-2xl">HMT Test Preparation</p>
+              <p dir="ltr" lang="en" className="text-left"><span className="block text-xl font-bold sm:text-2xl">HMT Test Preparation</span><span className="block text-sm text-[#dcebe3]">ETEA teaching tests: PST, CT, TT, AT, SST</span></p>
             </div>
             <h1 className="mt-6 text-[1.7rem] font-bold leading-[2.1] sm:text-5xl sm:leading-[2]" style={ur}>ٹیچنگ کے ٹیسٹ کی تیاری<br />رٹ کر نہیں، سمجھ کر</h1>
             <p className="mt-3 max-w-xl text-lg leading-[2.4] text-[#dcebe3]" style={ur}>
@@ -115,6 +117,13 @@ export default function TestPrepPage() {
             <p dir="ltr" className="text-right text-sm text-[#dcebe3]">Version {VERSION} · {SIZE} · Android 7 or newer</p>
           </div>
           <Phone name="home" alt="ایپ کی پہلی سکرین جس پر آج کے 20 سوال ہیں" eager />
+        </div>
+      </section>
+
+      <section className="bg-[#dcebe3]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-10 gap-y-4 px-5 py-7">
+          <p className="text-xl leading-[2.3]" style={ur}>پہلے ایک چھوٹا ٹیسٹ مفت دے کر دیکھیں: 20 سوال، 18 منٹ، ابھی اسی ویب سائٹ پر۔ نام یا نمبر نہیں لکھنا۔</p>
+          <Link href="/test-prep/free-mock-test" className="rounded-xl bg-[#17463b] px-7 py-2 text-lg font-bold leading-[2.2] text-white transition hover:bg-[#0f332b]" style={ur}>مفت ٹیسٹ شروع کریں</Link>
         </div>
       </section>
 
@@ -207,6 +216,7 @@ export default function TestPrepPage() {
         </div>
       </section>
     </div>
+    <InEnglish />
     <AppInfo slug="test-prep" />
     </>
   );
