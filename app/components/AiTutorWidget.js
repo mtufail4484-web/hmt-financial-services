@@ -6,9 +6,10 @@ import { usePathname } from "next/navigation";
 
 const WHATSAPP = "https://wa.me/923422981356?text=" + encodeURIComponent("Assalam o Alaikum, I found you through your website.");
 const WELCOME =
-  "Assalam o Alaikum! 👋 I'm the **HMT Assistant**. Tell me what you need, in English, Roman Urdu or اردو.\n\n- Accounts, payroll and reports\n- Stock, billing, Excel and ERP systems\n- Websites and mobile apps\n- School and madrasa software\n- Free courses and tools";
+  "Assalam o Alaikum! 👋 I'm the **HMT Assistant**. Tell me what you need, in English, Roman Urdu or اردو.\n\n- Accounts, payroll and reports\n- Stock, billing, Excel and ERP systems\n- Websites and mobile apps\n- Step by step help with Gas Khata and our other apps\n- School and madrasa software\n- Free courses and tools";
 
 const QUICK_PROMPTS = [
+  "📱 گیس کھاتہ میں اسٹاک رپورٹ کیسے دیکھیں؟",
   "📦 Stock & billing system",
   "📒 Bookkeeping for my business",
   "🌐 مجھے ویب سائٹ بنوانی ہے",
@@ -89,6 +90,7 @@ export default function AiTutorWidget() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           userMessage: query.trim(),
+          page: pathname,
           messages: updatedMessages.map((m) => ({
             role: m.sender === "user" ? "user" : "assistant",
             content: m.text,

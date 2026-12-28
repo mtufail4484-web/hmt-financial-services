@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { SYSTEM_PROMPT, builtInReply } from "../../../lib/assistant";
+import { guidePrompt } from "../../../lib/appGuides";
 
 // The key is read only from the server's environment (Vercel > Settings > Environment Variables).
 // Never write it in this file: the repository is public.
@@ -21,14 +22,14 @@ function overLimit(ip) {
   return list.length > MAX_PER_WINDOW;
 }
 
-async function askGemini(key, contents) {
+async function askGemini(key, system, contents) {
   for (const model of MODELS) {
     try {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          systemInstruction: { parts: [{ text: system }] },
           contents,
           generationConfig: { temperature: 0.5, maxOutputTokens: 2048 },
         }),
@@ -66,12 +67,14 @@ export async function POST(req) {
   if (!history.length || history.at(-1).role !== "user") history.push({ role: "user", text: question });
   while (history.length && history[0].role !== "user") history.shift(); // Gemini needs a user turn first
 
+  const asked = history.filter((m) => m.role === "user").map((m) => m.text);
+  const page = typeof body?.page === "string" ? body.page.slice(0, 80) : "";
+
   const ip = (req.headers.get("x-forwarded-for") || "local").split(",")[0].trim();
   const key = process.env.GEMINI_API_KEY;
   if (key && !overLimit(ip)) {
-    const reply = await askGemini(key, history.map((m) => ({ role: m.role, parts: [{ text: m.text }] })));
+    const reply = await askGemini(key, SYSTEM_PROMPT + guidePrompt([...asked].reverse(), page), history.map((m) => ({ role: m.role, parts: [{ text: m.text }] })));
     if (reply) return NextResponse.json({ reply, source: "ai" });
   }
-  const earlier = history.slice(0, -1).filter((m) => m.role === "user").map((m) => m.text);
-  return NextResponse.json({ reply: builtInReply(question, earlier), source: "guide" });
+  return NextResponse.json({ reply: builtInReply(question, asked.slice(0, -1), page), source: "guide" });
 }
