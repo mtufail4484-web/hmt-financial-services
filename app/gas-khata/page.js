@@ -2,7 +2,7 @@ import TrainingVideo from "./TrainingVideo";
 
 const APK = "/gas-khata/Gas-Khata.apk";
 const VIDEO = "MfFBHV4MSLI";
-const VERSION = "3.5";
+const VERSION = "3.7";
 const SIZE = "7.4 MB";
 const BUY = "https://wa.me/923422981356?text=" + encodeURIComponent("السلام علیکم! مجھے گیس کھاتہ ایپ کے بارے میں معلومات چاہییں۔");
 const SHARE = "https://wa.me/?text=" + encodeURIComponent("گیس کھاتہ: ایل پی جی دکان کا پورا حساب موبائل میں\nhttps://www.hmtfinancialservices.com/gas-khata");
@@ -17,7 +17,7 @@ const features = [
   },
   {
     img: "stock",
-    alt: "سلنڈر کی سکرین جس میں بھرے، خالی اور لگے ہوئے سلنڈر نظر آتے ہیں",
+    alt: "سلنڈر کی سکرین جس میں ہر قسم کے بھرے، خالی، لگے ہوئے اور گاہکوں کے پاس سلنڈر ٹوٹل کے ساتھ ہیں",
     title: "سلنڈر اور باقی گیس کا حساب",
     text: "کتنے بھرے ہیں، کتنے خالی، کس گاہک کے پاس کون سا ہے اور لگے ہوئے سلنڈر میں کتنی گیس باقی ہے۔ سیکیورٹی کا ریکارڈ بھی ساتھ رہتا ہے۔",
   },

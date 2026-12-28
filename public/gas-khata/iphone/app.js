@@ -276,6 +276,31 @@ function customerInfo(id){
   Object.entries(a.cyl).forEach(([k,v])=>cyl[k]=(cyl[k]||0)+v);
   return {bal:num(c.opening)+a.bal, sec:num(c.openingSecurity)+a.sec, cyl, sales:a.sales, kgs:a.kgs};
 }
+// v3.7: cylinder types in one order everywhere: small to big, then types that were deleted but still counted somewhere
+const cylOrder = (...maps) => { const ids=all('cyl').sort((a,b)=>num(a.kg)-num(b.kg)||byName(a,b)).map(c=>c.id); maps.forEach(m=>Object.keys(m).forEach(k=>{ if(!ids.includes(k)) ids.push(k); })); return ids.filter(k=>maps.some(m=>num(m[k]))); };
+// One customer's cylinders by type: before, given, came back, balance. With entry x: only what x did, "before" = up to x. Null when there are none.
+function cylAccount(id, x){
+  const o={}, g={}, b={}, add=(m,k,v)=>{ m[k]=(m[k]||0)+num(v); }, c=id?get('customers',id):null;
+  const put1=(z,G,B)=>(z.items||[]).forEach(it=>{ if(z.kind==='sale'){ add(G,it.t,it.qty); add(B,it.t,it.emp); } else if(z.kind==='secout') add(B,it.t,it.qty); });
+  if(c){ Object.entries(c.openingCyl||{}).forEach(([k,v])=>add(o,k,v));
+    for(const z of AGG().party[id]||[]){ if(!x) put1(z,g,b); else { if(z.id===x.id) break; const q={}, w={}; put1(z,q,w); Object.keys(q).forEach(k=>add(o,k,q[k])); Object.keys(w).forEach(k=>add(o,k,-w[k])); } } }
+  if(x) put1(x,g,b);
+  const ty=cylOrder(o,g,b); if(!ty.length) return null;
+  const row=(l,f)=>{ const v=ty.map(k=>num(f(k))); return [l,...v,v.reduce((a,q)=>a+q,0)]; }, moved=m=>ty.some(k=>num(m[k])), rows=[];
+  if(c) rows.push(row(t('Previous cylinders'),k=>o[k]));
+  if(!x || x.kind==='sale') rows.push(row(t('Cylinders given'),k=>g[k]));
+  if(!x || x.kind==='sale' || moved(b)) rows.push(row(t('Empty back'),k=>b[k]));
+  return {types:ty.map(cylName), rows, foot:c?row(t('Cylinder balance'),k=>num(o[k])+num(g[k])-num(b[k])):null};
+}
+const zero = v => num(v)?nf(v):'<span class="z">0</span>';
+const cylAccountHtml = a => !a?'':'<h2 class="cah">'+t('Cylinder account')+'</h2><div class="tw cat"><table class="kt kfit cyt" style="min-width:'+(90+a.types.length*46+46)+'px"><thead><tr><th class="lb"></th>'+a.types.map(n=>'<th dir="ltr">'+esc(n)+'</th>').join('')+'<th class="tot">'+t('Total')+'</th></tr></thead><tbody>'+
+  a.rows.map(q=>'<tr>'+q.map((v,i)=>i?'<td dir="ltr"'+(i===q.length-1?' class="tot"':'')+'>'+zero(v)+'</td>':'<td class="lb">'+v+'</td>').join('')+'</tr>').join('')+'</tbody><tfoot><tr>'+a.foot.map((v,i)=>i?'<td dir="ltr"'+(i===a.foot.length-1?' class="bal"':'')+'>'+nf(v)+'</td>':'<td class="lb">'+v+'</td>').join('')+'</tr></tfoot></table></div>';
+// the same table on paper; returns its height
+const CAH = a => 44+(a.rows.length+(a.foot?1:0))*38;
+function cylAccountDraw(d, a, x, y, w){
+  const n=a.types.length+1, lw=Math.max(w*.24, w-n*150), cw=(w-lw)/n, L=[[t('Cylinder account'),...a.types,t('Total')],...a.rows,...(a.foot?[a.foot]:[])];
+  L.forEach((q,ri)=>{ const h=ri?38:44, last=a.foot&&ri===L.length-1; let xx=x; q.forEach((v,k)=>{ const W=k?cw:lw; d.box(xx,y,W,h,ri&&k?nf(v):v,!ri?DC.pale:last?(k===n?DC.amber:DC.pale):k===n?'#fff6da':'',{size:last?18:16.5,align:k?'center':'start',color:!ri&&!k?DC.deep:ri&&k&&!last&&!num(v)?DC.rule:DC.ink}); xx+=W; }); y+=h; });
+}
 function supplierInfo(id){
   const s = get('suppliers',id)||{}, a = AGG().su[id] || {bal:0,cyl:{},buys:0};
   return {bal:num(s.opening)+a.bal, cyl:Object.assign({},a.cyl), buys:a.buys};
@@ -437,13 +462,14 @@ function partyStrip(d, cells, y, h){
 // Returns drawing functions, so a long PDF keeps only one page in memory at a time.
 function ledgerPages(doc, long){
   const W=1140, w=W-DM*2, RH=42, TH=50, PH=long?0:Math.round(W*297/210), {cols,foot}=doc.view, rows=[...doc.view.rows, Object.assign({foot:true},foot)];
-  const top1=LHH+14+84+12+80+14+TH, top2=DM+TH, sum=cols.reduce((a,c)=>a+c[2],0), cw=cols.map(c=>c[2]*w/sum), pages=[]; let i=0;
+  const ca=doc.cyl, top1=LHH+14+84+12+80+14+(ca?CAH(ca)+14:0)+TH, top2=DM+TH, sum=cols.reduce((a,c)=>a+c[2],0), cw=cols.map(c=>c[2]*w/sum), pages=[]; let i=0;
   do { const take=long?rows.length:Math.floor((PH-(pages.length?top2:top1)-56)/RH); pages.push(rows.slice(i,i+take)); i+=take; } while(i<rows.length);
   return pages.map((R,pi)=>()=>{
     const d=paper(W, long?top1+R.length*RH+DM:PH, long?2:1.7), {text,box,card}=d; let y=DM;
     if(!pi){
       letterhead(d,doc.title,doc.sub); y=LHH+14; partyStrip(d,doc.party,y,84); y+=96;
       const n=doc.cards.length, bw=(w-12*(n-1))/n; doc.cards.forEach(([l,v,hot],k)=>{ const x=DM+k*(bw+12); card(x,y,bw,80,hot?DC.amber:DC.row,12,!hot); text(l,x+8,y+21,bw-16,{size:16,color:hot?DC.ink:DC.mute,align:'center'}); text(v,x+8,y+55,bw-16,{size:hot?26:21,align:'center'}); }); y+=94;
+      if(ca){ cylAccountDraw(d,ca,DM,y,w); y+=CAH(ca)+14; }
     }
     let x=DM; cols.forEach((c,k)=>{ box(x,y,cw[k],TH,c[1],c[0]==='paid'?DC.peach:DC.pale,{size:17}); x+=cw[k]; }); y+=TH;
     R.forEach((r,ri)=>{ x=DM; const bg=r.foot?DC.pale:ri%2?DC.row:'';
@@ -485,11 +511,11 @@ function makePdf(canvases){
 function ledgerDoc(type, id, all){
   const p = type==='c' ? get('customers',id) : get('suppliers',id), info = type==='c' ? customerInfo(id) : supplierInfo(id);
   const view=ledgerView(type, ledgerRows(type,id)); if(!all) view.rows=view.rows.slice(-250);
-  const cy=Object.entries(info.cyl).filter(([k,v])=>v).map(([k,v])=>v+'× '+cylName(k)).join(', ')||'0', adv=info.bal<-0.5;
+  const ca=type==='c'?cylAccount(id):null, cy=ca?nf(ca.foot[ca.foot.length-1]):Object.entries(info.cyl).filter(([k,v])=>v).map(([k,v])=>v+'× '+cylName(k)).join(', ')||'0', adv=info.bal<-0.5;
   const cards=[[adv?t('Paid in advance'):type==='c'?t('Balance due'):t('You owe'), money(Math.abs(info.bal)), 1]];
   if(type==='c') cards.push([t('Our cylinders with customer'), cy],[t('Security held'), money(info.sec)]);
   else cards.push([t('Our empty cylinders with supplier'), cy],[t('Total purchases'), money(info.buys)]);
-  return {p, view, cards, title:t('Ledger'), sub:fmtDate(today())+'  '+nowTime(), party:[[type==='c'?t('Customer'):t('Supplier'),p.name,1.2],[t('Phone'),p.phone,1],[t('Address'),p.address,1.3]]};
+  return {p, view, cards, cyl:ca, title:t('Ledger'), sub:fmtDate(today())+'  '+nowTime(), party:[[type==='c'?t('Customer'):t('Supplier'),p.name,1.2],[t('Phone'),p.phone,1],[t('Address'),p.address,1.3]]};
 }
 function exportLedger(type, id, fmt){ fontReady().then(()=>exportLedgerNow(type,id,fmt)); }
 function exportLedgerNow(type, id, fmt){
@@ -513,14 +539,14 @@ function receiptCanvas(x){
   const how=i.paid?' ('+MS(x.method)+')':'', A=[];
   if(i.c){ A.push(pr(t('Previous balance'),nf(i.bal0))); if(sale) A.push(pr(t('This bill'),nf(i.amt)),pr(t('Total amount'),nf(i.bal0+i.amt))); A.push(...(x.ret?[]:[pr(t('Amount received')+how,nf(i.paid))]),pr(t('Balance due'),money(i.bal),1)); }
   else { A.push(pr(t('Total amount'),nf(i.amt)),pr(t('Amount received')+how,nf(i.paid),i.amt-i.paid<=.5)); if(i.amt-i.paid>.5) A.push(pr(t('Balance due'),money(i.amt-i.paid),1)); }
-  const B=[]; if(i.out||i.back||i.sec||(i.c&&i.cyl0)){ if(i.c) B.push(pr(t('Previous cylinders'),nf(i.cyl0))); if(sale) B.push(pr(t('Cylinders given'),nf(i.out)),pr(t('Empty back'),nf(i.back))); else if(x.ret) (x.items||[]).forEach(it=>B.push(pr(t('Empty back')+' \u2066'+cylName(it.t)+'\u2069',nf(num(it.qty))))); if(i.sec) B.push(pr(t('Security received'),nf(i.sec))); if(i.c) B.push(pr(t('Cylinder balance'),nf(i.cyl),1)); }
-  const nr=Math.max(A.length,B.length), ah=50+nr*46, H=LHH+18+84+20+(lines.length?46+lines.length*50+20:0)+ah+(x.note?46:10)+100+60;
+  const ca=cylAccount(i.c?x.partyId:'',x), many=ca&&ca.types.length>1, B=[]; if(many){ if(i.sec) A.push(pr(t('Security received'),nf(i.sec))); } else if(i.out||i.back||i.sec||(i.c&&i.cyl0)){ if(i.c) B.push(pr(t('Previous cylinders'),nf(i.cyl0))); if(sale) B.push(pr(t('Cylinders given'),nf(i.out)),pr(t('Empty back'),nf(i.back))); else if(x.ret) (x.items||[]).forEach(it=>B.push(pr(t('Empty back')+' \u2066'+cylName(it.t)+'\u2069',nf(num(it.qty))))); if(i.sec) B.push(pr(t('Security received'),nf(i.sec))); if(i.c) B.push(pr(t('Cylinder balance'),nf(i.cyl),1)); }
+  const nr=Math.max(A.length,B.length), ah=50+nr*46, H=LHH+18+84+20+(lines.length?46+lines.length*50+20:0)+ah+(many?CAH(ca)+14:0)+(x.note?46:10)+100+60;
   const d=paper(W,H,2), {text,box,card,line,rect}=d; d.cv.ptW=419.53; letterhead(d,sale?t('Bill'):t('Receipt'),fmtDate(x.date)+'  '+(x.time||'')); let y=LHH+18;
   partyStrip(d,[[t('Customer'),partyName(x),1.2],[t('Phone'),i.c&&i.c.phone,1],[t('Address'),i.c&&i.c.address,1.3]],y,84); y+=104;
   if(lines.length){ const cw=[.4,.17,.2,.23]; [[t('Detail'),t('Qty'),t('Rate'),t('Amount')],...lines].forEach((r,ri)=>{ let xx=DM; const h=ri?50:46; r.forEach((s,k)=>{ box(xx,y,w*cw[k],h,s,ri?'':DC.deep,{size:ri?19:18,color:ri?DC.ink:'#fff'}); xx+=w*cw[k]; }); y+=h; }); y+=20; }
   const list=(xx,ww,head,L)=>{ card(xx,y,ww,ah,'',12,true); text(head,xx+16,y+26,ww-32,{size:19,color:DC.deep});
     L.forEach(([l,v,hot],k)=>{ const yy=y+50+k*46; if(hot) card(xx+6,yy+2,ww-12,40,DC.amber,9); else line(xx+14,yy,ww-28); text(l,xx+18,yy+23,ww*.58-18,{size:17,color:hot?DC.ink:DC.mute}); text(v,xx+ww*.58,yy+23,ww*.42-18,{size:hot?22:19,align:'end'}); }); };
-  const half=(w-20)/2; list(DM,B.length?half:w,t('Money account'),A); if(B.length) list(DM+half+20,half,t('Cylinder account'),B); y+=ah+10;
+  const half=(w-20)/2; list(DM,B.length?half:w,t('Money account'),A); if(B.length) list(DM+half+20,half,t('Cylinder account')+(ca?' \u2066'+ca.types[0]+'\u2069':''),B); y+=ah+10; if(many){ cylAccountDraw(d,ca,DM,y+4,w); y+=CAH(ca)+14; }
   if(x.note) text(t('Note')+': '+x.note,DM,y+18,w,{size:17});
   const f=H-112; line(DM+10,f,210); text(t('Customer signature'),DM+10,f+22,210,{size:15,color:DC.mute,align:'center'}); line(W-DM-220,f,210); text(t('Shop signature'),W-DM-220,f+22,210,{size:15,color:DC.mute,align:'center'});
   rect(0,H-60,W,60,DC.pale); text(t('Thank you for your trust'),DM,H-31,w,{size:20,color:DC.deep,align:'center'});
@@ -531,7 +557,7 @@ const nf2 = v => num(v).toLocaleString('en-US',{maximumFractionDigits:2});
 /* ============ v2.3: license, staff, WhatsApp, backup, alerts, demo ============ */
 // ---- License: 15 day trial, then a key made for this phone's code ----
 const TRIAL_DAYS = 5;
-const APPVER = 'v3.5'+(IOS?' iPhone':'');
+const APPVER = 'v3.7'+(IOS?' iPhone':'');
 const MAKER = {name:'HMT Financial Services', web:'hmtfinancialservices.com', phone:'03422981356', show:'0342-2981356'};
 function makerHtml(){ return '<div class="maker"><div>'+t('Made by')+' <b>'+MAKER.name+'</b></div><div><a href="#" data-mk="web" class="ltr">'+MAKER.web+'</a> · <a href="#" data-mk="wa" class="ltr">💬 '+MAKER.show+'</a></div></div>'; }
 function bindMaker(){ $$('[data-mk]').forEach(a=>a.onclick=e=>{ e.preventDefault(); if(a.dataset.mk==='wa') waText(MAKER.phone, t('Assalam o Alaikum, I want to ask about the LPG app.')); else if(NATIVE&&Android.openUrl) Android.openUrl('https://'+MAKER.web); else window.open('https://'+MAKER.web,'_blank'); }); }
@@ -1463,23 +1489,31 @@ let custQ='';
 let custAct='all';
 // v3.5: totals above the list. They follow Active / Inactive / Both, not the search box.
 function custTotals(L){
-  const o={n:L.length, owe:0, adv:0, cyl:{}, cyls:0}; all('cyl').forEach(c=>o.cyl[c.id]=0);
+  const o={n:L.length, owe:0, adv:0, cyl:{}, cyls:0};
   L.forEach(({i})=>{ if(i.bal>0) o.owe+=i.bal; else o.adv-=i.bal; Object.entries(i.cyl).forEach(([k,v])=>{ o.cyl[k]=(o.cyl[k]||0)+v; o.cyls+=v; }); });
-  Object.keys(o.cyl).forEach(k=>{ if(!o.cyl[k] && !get('cyl',k)) delete o.cyl[k]; });
+  o.types=cylOrder(o.cyl); // only types some customer holds
   return o;
+}
+// the list: one column for each type, then all cylinders of the customer and the balance; the last line adds up the rows shown
+function custTable(list, ty){
+  const n=ty.length+2, all1=i=>Object.values(i.cyl).reduce((a,v)=>a+num(v),0), v0=v=>num(v)?nf(v):'<span class="z">-</span>', sum=f=>list.reduce((a,z)=>a+num(f(z.i)),0), scroll=ty.length>5;
+  return '<div class="card kcard"><div class="sheet'+(scroll?'':' cstick')+'"><div class="tw"><table class="kt kfit cgt"'+(scroll?' style="min-width:'+(ty.length*46+160)+'px"':'')+'><thead><tr><th class="no">#</th>'+ty.map(k=>'<th dir="ltr">'+esc(cylName(k))+'</th>').join('')+'<th class="tot">'+t('Total')+' '+t('Cylinders')+'</th><th>'+t('Balance due')+'</th></tr></thead>'+
+    list.map(({c,no,i})=>'<tbody class="tap" data-c="'+c.id+'"><tr class="nm"><td class="no" rowspan="2">'+no+'</td><td colspan="'+n+'"><span class="cn" dir="auto">'+esc(c.name)+'</span>'+offTag(c)+'</td></tr><tr>'+ty.map(k=>'<td dir="ltr">'+v0(i.cyl[k])+'</td>').join('')+'<td dir="ltr" class="tot">'+v0(all1(i))+'</td><td dir="ltr" class="'+(i.bal>.5?'neg':'pos')+'">'+nf(i.bal)+'</td></tr></tbody>').join('')+
+    '<tfoot><tr><td class="no"></td>'+ty.map(k=>'<td dir="ltr">'+nf(sum(i=>i.cyl[k]))+'</td>').join('')+'<td dir="ltr" class="bal">'+nf(sum(all1))+'</td><td dir="ltr">'+nf(sum(i=>i.bal))+'</td></tr></tfoot></table></div></div></div>';
 }
 const custTotalsHtml = o => '<div class="grid ctot"><div class="stat"><div class="l">'+t('Customers')+'</div><div class="v">'+nf(o.n)+'</div></div>'+
   '<div class="stat"><div class="l">'+t('Total balance due')+'</div><div class="v neg">'+M(o.owe)+'</div>'+(o.adv>.5?'<div class="s">'+t('Advance from customers')+': '+M(o.adv)+'</div>':'')+'</div>'+
-  '<div class="stat wide"><div class="l">'+t('Cylinders with customers')+'</div><div class="cty">'+Object.entries(o.cyl).map(([k,v])=>'<div data-ty="'+esc(k)+'"><span dir="auto">'+esc(cylName(k))+'</span><b class="ltr">'+nf(v)+'</b></div>').join('')+'<div class="sum"><span>'+t('Total')+'</span><b class="ltr">'+nf(o.cyls)+'</b></div></div></div></div>';
+  '<div class="stat wide"><div class="l">'+t('Cylinders with customers')+'</div><div class="cty">'+o.types.map(k=>'<div data-ty="'+esc(k)+'"><span dir="ltr">'+esc(cylName(k))+'</span><b class="ltr">'+nf(o.cyl[k])+'</b></div>').join('')+'<div class="sum"><span>'+t('Total')+'</span><b class="ltr">'+nf(o.cyls)+'</b></div></div></div></div>';
 PAGES.customers = function(){
   const hasOff=all('customers').some(c=>c.inactive); if(!hasOff) custAct='all';
   // the serial number is the place in the whole list by name (same as in the report), so a search does not change it
   const every = all('customers').filter(c=>actOk(c,custAct)).sort(byName).map((c,k)=>({c, no:k+1, i:customerInfo(c.id)}));
   const list = every.filter(({c})=>!custQ || (c.name+' '+(c.phone||'')+' '+(c.address||'')).toLowerCase().includes(custQ.toLowerCase()));
-  shell(t('Customers'), (every.length?custTotalsHtml(custTotals(every)):'')+'<button class="btn sec block" id="accB" style="margin-bottom:10px">📑 '+t('Customers report')+'</button><input class="search" id="q" placeholder="'+t('Search name, phone, area')+'" value="'+esc(custQ)+'">'+(hasOff?actChips(custAct):'')+
-    '<div class="card">'+(list.length?list.map(({c,no,i})=>{ const cy=Object.values(i.cyl).reduce((a,b)=>a+b,0);
-      return '<div class="row tap" data-c="'+c.id+'"><span class="sno">'+no+'</span><div class="main"><div class="t">'+esc(c.name)+offTag(c)+'</div><div class="s">'+esc(c.phone||'')+(c.address?' · '+esc(c.address):'')+(cy?' · '+cy+' '+t('cyl'):'')+'</div></div><div class="amt '+(i.bal>0.5?'neg':'pos')+'">'+M(i.bal)+'</div></div>'; }).join(''):'<div class="empty">'+(custQ||custAct!=='all'?t('No accounts'):t('No customers yet'))+'</div>')+'</div>',
+  const tot=custTotals(every);
+  shell(t('Customers'), (every.length?custTotalsHtml(tot):'')+'<button class="btn sec block" id="accB" style="margin-bottom:10px">📑 '+t('Customers report')+'</button><input class="search" id="q" placeholder="'+t('Search name, phone, area')+'" value="'+esc(custQ)+'">'+(hasOff?actChips(custAct):'')+
+    (list.length?custTable(list,tot.types):'<div class="card"><div class="empty">'+(custQ||custAct!=='all'?t('No accounts'):t('No customers yet'))+'</div></div>'),
     {fab:()=>go('custEdit')});
+  const hh=($('header')||{}).offsetHeight||0; $$('.cstick thead th').forEach(h=>h.style.top=hh+'px'); // column names stay in sight while scrolling
   const q=$('#q'); q.oninput=()=>{ custQ=q.value; const pos=q.selectionStart; PAGES.customers(); const n=$('#q'); n.focus(); n.setSelectionRange(pos,pos); };
   $$('[data-c]').forEach(r=>r.onclick=()=>go('cust', r.dataset.c)); $('#accB').onclick=()=>{ accWho='c'; accAct=custAct; go('accRep'); };
   $$('[data-act]').forEach(b=>b.onclick=()=>{ custAct=b.dataset.act; PAGES.customers(); });
@@ -1509,16 +1543,16 @@ PAGES.custEdit = function(id){
 };
 const CYLMARK = '<svg viewBox="22 16 64 78" aria-hidden="true"><path fill="#00492c" d="M44 22h20v8H44zM38 32h32a6 6 0 0 1 6 6v42a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8V38a6 6 0 0 1 6-6z"/><path fill="#f7a51e" d="M54 46c6 8 9 13 9 18a9 9 0 0 1-18 0c0-5 3-10 9-18z"/></svg>';
 // the khata sheet: shop's letterhead, the party's name, and the table
-function khataSheet(title, party, view){
+function khataSheet(title, party, view, extra){
   const c=cfg();
   return '<div class="sheet"><div class="lh">'+CYLMARK+'<div><h3>'+esc(c.agencyName)+'</h3>'+(c.address?'<p>'+esc(c.address)+'</p>':'')+(c.phone?'<p class="ph"><span class="ltr">'+esc(c.phone)+'</span></p>':'')+'</div><b class="ti">'+esc(title)+'</b></div>'+
-    '<div class="pty">'+party.filter(q=>q[1]).map(q=>'<div><span>'+q[0]+'</span><b dir="auto">'+esc(q[1])+'</b></div>').join('')+'</div>'+
+    '<div class="pty">'+party.filter(q=>q[1]).map(q=>'<div><span>'+q[0]+'</span><b dir="auto">'+esc(q[1])+'</b></div>').join('')+'</div>'+(extra||'')+
     (view.rows.length?'<div class="tw"><table class="kt"><thead><tr>'+view.cols.map(k=>'<th class="'+k[0]+'">'+k[1]+'</th>').join('')+'</tr></thead><tbody>'+
       view.rows.map(r=>'<tr'+(r.id?' class="tap" data-tx="'+r.id+'"':'')+'>'+(r.info?'<td class="date" dir="ltr">'+esc(r.c[0])+'</td><td class="detail info" colspan="'+(r.c.length-1)+'">'+esc(r.c[1])+'</td>':
         r.c.map((v,i)=>'<td class="'+view.cols[i][0]+(r.neg&&view.cols[i][0]==='bal'?' pos':'')+'"'+(i===1?'':' dir="ltr"')+'>'+esc(v)+'</td>').join(''))+'</tr>').join('')+
       '</tbody><tfoot><tr>'+view.foot.c.map((v,i)=>'<td class="'+view.cols[i][0]+'"'+(i?' dir="ltr"':'')+'>'+esc(v)+'</td>').join('')+'</tr></tfoot></table></div>':'<div class="empty">'+t('No entries')+'</div>')+'</div>';
 }
-function ledgerTable(type,id){ const p=get(type==='c'?'customers':'suppliers',id); return khataSheet(t('Ledger'),[[type==='c'?t('Customer'):t('Supplier'),p.name],[t('Phone'),p.phone]],ledgerView(type,ledgerRows(type,id))); }
+function ledgerTable(type,id){ const p=get(type==='c'?'customers':'suppliers',id); return khataSheet(t('Ledger'),[[type==='c'?t('Customer'):t('Supplier'),p.name],[t('Phone'),p.phone]],ledgerView(type,ledgerRows(type,id)),type==='c'?cylAccountHtml(cylAccount(id)):''); }
 PAGES.cust = function(id){
   const c=get('customers',id); if(!c) return back();
   const i=customerInfo(id);
@@ -1585,16 +1619,16 @@ PAGES.sup = function(id){
 /* ---------- Cylinders ---------- */
 PAGES.stock = function(){
   const st=stock(); const types=all('cyl'); const c=cfg();
-  let tf=0,te=0,to=0,tn=0;
-  const rows=types.map(x=>{ const s=st[x.id]||{full:0,empty:0,out:0,open:0}; tf+=s.full; te+=s.empty; to+=s.out; tn+=s.open;
-    return '<div class="row tap" data-cy="'+x.id+'"><div class="main"><div class="t"><span class="ltr">'+esc(x.name)+'</span></div><div class="s">'+t('Gas')+' '+kg(num(x.kg))+' · '+t('Sale')+' '+M(num(x.price))+(isMgr()?' · '+t('Cost')+' '+M(num(x.cost)):'')+' · '+t('Security')+' '+M(num(x.security))+'</div></div>'+
-      '<div style="text-align:end"><span class="tag ok">'+s.full+' '+t('filled')+'</span> <span class="tag">'+s.empty+' '+t('empty')+'</span></div></div>'; }).join('');
+  const K=['full','empty','open','out'], sum=o=>K.reduce((a,k)=>a+num(o[k]),0), ty=cylOrder(...K.map(k=>Object.fromEntries(Object.entries(st).map(([id,o])=>[id,o[k]])))), td=(v,cl)=>'<td dir="ltr" class="'+cl+(num(v)<0?' neg':'')+'">'+zero(v)+'</td>';
+  const now='<div class="card kcard"><div class="sheet"><h2 class="cah">'+t('Stock now')+'</h2><div class="tw"><table class="kt kfit cyt" id="now"><thead><tr><th style="width:20%">'+t('Type')+'</th>'+[t('Filled'),t('Empty'),t('Connected'),t('With customers')].map(h=>'<th>'+h+'</th>').join('')+'<th class="tot">'+t('Total')+'</th></tr></thead><tbody>'+
+    ty.map(id=>'<tr><td dir="ltr">'+esc(cylName(id))+'</td>'+K.map(k=>td(st[id][k],'')).join('')+td(sum(st[id]),'tot')+'</tr>').join('')+'</tbody><tfoot><tr><td>'+t('Total')+'</td>'+K.map(k=>'<td dir="ltr">'+nf(ty.reduce((a,id)=>a+num(st[id][k]),0))+'</td>').join('')+'<td dir="ltr" class="bal">'+nf(ty.reduce((a,id)=>a+sum(st[id]),0))+'</td></tr></tfoot></table></div></div></div>';
+  const rows=types.sort((a,b)=>num(a.kg)-num(b.kg)||byName(a,b)).map(x=>'<div class="pcard" data-cy="'+x.id+'"><b dir="ltr">'+esc(x.name)+'</b>'+[[t('Gas'),kg(num(x.kg))],[t('Sale'),M(num(x.price))],...(isMgr()?[[t('Cost'),M(num(x.cost))]]:[]),[t('Security'),M(num(x.security))]].map(q=>'<div><span class="mut">'+q[0]+'</span><span>'+q[1]+'</span></div>').join('')+'</div>').join('');
   const closed=sortedTx().filter(x=>x.kind==='open'&&x.closed).reverse().slice(0,10);
-  shell(t('Cylinders'), '<div class="grid">'+stat(t('Filled in shop'),tf)+stat(t('Empty in shop'),te)+stat(t('Connected'),tn)+stat(t('With customers'),to)+'</div>'+'<div class="btns" style="margin-bottom:12px"><button class="btn sec block" data-go="stockRep">📋 '+t('Stock report')+'</button></div>'+
+  shell(t('Cylinders'), now+'<div class="btns" style="margin-bottom:12px"><button class="btn sec block" data-go="stockRep">📋 '+t('Stock report')+'</button></div>'+
     '<div class="card"><h2>'+t('Connected cylinders (gas remaining)')+'</h2>'+(activeOpen().map(o=>openCard(o)).join('')||'<div class="empty">'+t('No cylinder connected')+'</div>')+
       '<div class="btns"><button class="btn" data-go="openNew">+ '+t('Connect cylinder')+'</button></div></div>'+
     '<div class="card"><div class="row"><div class="main"><div class="t">'+t('Gas rate per kg')+'</div></div><div class="amt">'+M(c.gasRate)+'</div><button class="btn sec sm" id="rate">'+t('Change')+'</button></div></div>'+
-    '<div class="card"><h2>'+t('Cylinder types & prices')+'</h2>'+(rows||'<div class="empty">-</div>')+'<div class="btns"><button class="btn sec" id="addT">+ '+t('Add type')+'</button><button class="btn sec" data-go="stock_adj">'+t('Adjust stock')+'</button></div></div>'+
+    '<div class="card"><h2>'+t('Cylinder types & prices')+'</h2>'+(rows?'<div class="grid">'+rows+'</div>':'<div class="empty">-</div>')+'<div class="btns"><button class="btn sec" id="addT">+ '+t('Add type')+'</button><button class="btn sec" data-go="stock_adj">'+t('Adjust stock')+'</button></div></div>'+
     '<div class="card"><h2>'+t('Who has our cylinders')+'</h2>'+(()=>{ const r=all('customers').map(cu=>({cu,i:customerInfo(cu.id),d:cylSince(cu.id)})).filter(z=>Object.values(z.i.cyl).some(v=>v)).sort((a,b)=>(a.d||'0').localeCompare(b.d||'0')).map(z=>{ const ds=daysSince(z.d); return '<div class="row tap" data-c="'+z.cu.id+'"><div class="main"><div class="t">'+esc(z.cu.name)+'</div><div class="s">'+t('Security')+' '+M(z.i.sec)+(z.d?' · '+t('since')+' '+D(z.d)+' <span class="'+(ds>=30?'neg':'')+'">('+t('{n} days',{n:ds})+')</span>':'')+'</div></div><div class="s">'+Object.entries(z.i.cyl).filter(([k,v])=>v).map(([k,v])=>'<span class="ltr">'+v+'× '+esc(cylName(k))+'</span>').join('<br>')+'</div></div>'; }).join(''); return r||'<div class="empty">'+t('None')+'</div>'; })()+'</div>'+
     (closed.length?'<div class="card"><h2>'+t('Finished cylinders')+'</h2>'+closed.map(o=>{ const i=openInfo(o); const diff=r2(i.left-num(o.leftKg)); return '<div class="row tap" data-open="'+o.id+'"><div class="main"><div class="t">'+esc(partyName(o))+'</div><div class="s">'+D(o.date)+' → '+D(o.closeDate)+' · '+t('Sold')+' '+kg(i.sold)+' · '+M(i.amount)+'</div></div><div class="amt '+(Math.abs(diff)>0.2?'neg':'pos')+'">'+kg(-diff)+'</div></div>'; }).join('')+'<div class="hint">'+t('Red number = gas missing compared to sales (leak or extra given).')+'</div></div>':''));
   bindGo(); bindOpen();
@@ -1786,13 +1820,14 @@ let accRange='month', accWho='all', accBal=false, accAct='all'; // accAct: all |
 // Every account between two dates: old balance + new bills - received = balance. Cylinders and security are as on the last date.
 // Up to today also counts entries dated ahead, so the last balance is always the same as in the single khata.
 function accTotals(from, to){ const end=to>=today()?'9999':to; return memo('acc:'+from+'|'+end, ()=>{
-  const m={}, g=id=>m[id]||(m[id]={b0:0,amt:0,paid:0,cyl:0,sec:0,n:0});
+  const m={}, g=id=>m[id]||(m[id]={b0:0,amt:0,paid:0,cyl:0,sec:0,n:0,ct:{}});
   sortedTx().forEach(x=>{ if(!x.partyId || (x.date||'')>end) return; const sup=isSup(x.kind); if(!sup && !isCust(x.kind)) return;
     const o=g(x.partyId), f=sup?{amt:x.kind==='purchase'?num(x.total):0,paid:num(x.kind==='purchase'?x.paid:x.amount),out:0,back:0}:partyFx(x);
     if((x.date||'')<from) o.b0+=f.amt-f.paid; else { o.amt+=f.amt; o.paid+=f.paid; o.n++; }
+    if(x.kind==='sale'||x.kind==='secout') (x.items||[]).forEach(it=>o.ct[it.t]=(o.ct[it.t]||0)+(x.kind==='sale'?num(it.qty)-num(it.emp):-num(it.qty)));
     o.cyl+=f.out-f.back; o.sec+=x.kind==='sale'?num(x.sec):x.kind==='secin'?num(x.amount):x.kind==='secout'?-num(x.amount):0; });
-  const row=type=>p=>{ const o=g(p.id), b0=num(p.opening)+o.b0;
-    return {id:p.id, type, inactive:!!p.inactive, name:p.name||'', b0, amt:o.amt, paid:o.paid, bal:b0+o.amt-o.paid, n:o.n,
+  const row=type=>p=>{ const o=g(p.id), b0=num(p.opening)+o.b0, ct=Object.assign({},o.ct); Object.entries(p.openingCyl||{}).forEach(([k,v])=>ct[k]=(ct[k]||0)+num(v));
+    return {id:p.id, type, inactive:!!p.inactive, name:p.name||'', b0, amt:o.amt, paid:o.paid, bal:b0+o.amt-o.paid, n:o.n, ct,
       cyl:type==='c'?o.cyl+Object.values(p.openingCyl||{}).reduce((a,v)=>a+num(v),0):0, sec:type==='c'?num(p.openingSecurity)+o.sec:0}; };
   return {c:all('customers').sort(byName).map(row('c')), s:all('suppliers').sort(byName).map(row('s'))};
 }); }
@@ -1803,11 +1838,13 @@ function accReport(from, to, who, onlyBal, act='all'){
   const add=(title,cols,L)=>{ const R=keep(L); tables.push({title:title+' ('+R.length+')', cols, rows:R.map(r=>({id:r.id,type:r.type,inactive:r.inactive,name:r.name,v:cols.map(c=>r[c[0]])})), foot:cols.map(c=>sum(R,c[0]))}); };
   if(who!=='s') add(act==='on'?t('Active customers'):act==='off'?t('Inactive customers'):t('Customers'),[['b0',t('Previous balance'),1.1],['amt',t('New bills'),1.1],['paid',t('Amount received'),1.1],['bal',t('Balance due'),1.25],['cyl',t('Cylinders'),.75],['sec',t('Security held'),1]],C);
   if(who!=='c') add(t('Suppliers'),[['b0',t('Previous balance'),1.1],['amt',t('Purchases'),1.1],['paid',t('Amount paid'),1.1],['bal',t('Balance due'),1.25]],S);
+  const nAcc=tables.reduce((a,b)=>a+b.rows.length,0), ty=cylOrder(...C.map(q=>q.ct)); // the cylinder table repeats customers, so it is not counted as more accounts
+  if(ty.length) add(t('Cylinders with customers'),[...ty.map((k,i)=>['ct'+i,cylName(k),.9]),['cyl',t('Total'),.9]],C.filter(q=>ty.some(k=>q.ct[k])).map(q=>Object.assign({},q,...ty.map((k,i)=>({['ct'+i]:num(q.ct[k])})))));
   const cards=[], owe=plus(C), cAdv=minus(C), due=plus(S), sAdv=minus(S), line=L=>L.filter(q=>q[1]>.5).map(q=>[q[0],money(q[1])]);
   if(who!=='s' || sAdv>.5) cards.push({l:t('You have to receive'), v:money(owe+sAdv), hot:1, sub:sAdv>.5?line([[t('Customers'),owe],[t('Advance with suppliers'),sAdv]]):[]});
   if(who!=='c' || cAdv>.5) cards.push({l:t('You have to pay'), v:money(due+cAdv), hot:1, sub:cAdv>.5?line([[t('Suppliers'),due],[t('Advance from customers'),cAdv]]):[]});
   if(who!=='s') cards.push({l:t('Security held'), v:money(sum(C,'sec')), sub:[]},{l:t('Cylinders with customers'), v:nf(sum(C,'cyl')), sub:[]});
-  return {tables, cards, n:tables.reduce((a,b)=>a+b.rows.length,0), neg:cAdv>.5||sAdv>.5};
+  return {tables, cards, n:nAcc, neg:cAdv>.5||sAdv>.5};
 }
 const accTitle = who => who==='c'?t('Customers report'):who==='s'?t('Suppliers report'):t('All accounts report');
 // The report on paper: A4 pages for PDF, or one tall picture. Returns drawing functions, like ledgerPages.
@@ -1820,7 +1857,7 @@ function accPages(from, to, who, onlyBal, long, act='all'){
     if(!long && y+HH+TH+RH*2>low) fresh();
     put1(HH,(d,y)=>d.text(b.title,DM,y+32,w,{size:23,color:DC.deep})); head();
     const line=(vals,o)=>{ if(!long && y+RH>low){ fresh(); head(); } put1(RH,(d,y)=>cells(d,y,RH,vals,o)); };
-    b.rows.forEach((r,i)=>line([String(i+1),r.name+(act==='all'&&r.inactive&&r.type==='c'?' ('+t('Inactive')+')':''),...r.v.map(nf)],{size:16.5,bg:()=>i%2?DC.row:'',color:k=>k>1&&b.cols[k-2][0]==='bal'&&r.v[k-2]<-.5?DC.adv:DC.ink}));
+    b.rows.forEach((r,i)=>line([String(i+1),r.name+(act==='all'&&r.inactive&&r.type==='c'?' ('+t('Inactive')+')':''),...r.v.map((v,k)=>/^ct/.test(b.cols[k][0])&&!v?'-':nf(v))],{size:16.5,bg:()=>i%2?DC.row:'',color:k=>k>1&&b.cols[k-2][0]==='bal'&&r.v[k-2]<-.5?DC.adv:DC.ink}));
     line(['',t('Total'),...b.foot.map(nf)],{size:18,bg:k=>k>1&&b.cols[k-2][0]==='bal'?DC.amber:DC.pale,color:()=>DC.ink}); y+=14; });
   if(R.neg){ if(!long && y+34>low) fresh(); put1(34,(d,y)=>d.text(t('Minus (-) means money paid in advance.'),DM,y+17,w,{size:16,color:DC.mute})); }
   const H=long?y+DM:PH;
@@ -1835,8 +1872,8 @@ function accPages(from, to, who, onlyBal, long, act='all'){
 const ACC_PICTURE_MAX = 150; // a picture of more accounts than this is too small to read: PDF only
 PAGES.accRep = function(){
   const [from,to]=rangeDates(accRange), c=cfg(), R=accReport(from,to,accWho,accBal,accAct), big=R.n>ACC_PICTURE_MAX, ch=(v,l)=>'<button class="chip'+(accRange===v?' on':'')+'" data-r="'+v+'">'+l+'</button>', wh=(v,l)=>'<button class="'+(accWho===v?'on':'')+'" data-w="'+v+'">'+l+'</button>';
-  const cls=(k,v)=>k[0]+(k[0]==='bal'&&v<-.5?' pos':''), tb=b=>b.rows.length?'<div class="tw"><table class="kt kacc"><thead><tr>'+b.cols.map(k=>'<th class="'+k[0]+'">'+k[1]+'</th>').join('')+'</tr></thead><tbody>'+
-    b.rows.map(r=>'<tr class="tap nm" data-acc="'+r.type+'|'+esc(r.id)+'"><td colspan="'+b.cols.length+'"><span dir="auto">'+esc(r.name)+'</span>'+(accAct==='all'?offTag(r):'')+'</td></tr><tr class="tap" data-acc="'+r.type+'|'+esc(r.id)+'">'+r.v.map((v,i)=>'<td dir="ltr" class="'+cls(b.cols[i],v)+'">'+nf(v)+'</td>').join('')+'</tr>').join('')+
+  const cls=(k,v)=>k[0]+(k[0]==='bal'&&v<-.5?' pos':''), tb=b=>b.rows.length?'<div class="tw"><table class="kt kacc'+(b.cols[0][0]==='ct0'?' kcy':'')+'"><thead><tr>'+b.cols.map(k=>'<th class="'+k[0]+'">'+esc(k[1])+'</th>').join('')+'</tr></thead><tbody>'+
+    b.rows.map(r=>'<tr class="tap nm" data-acc="'+r.type+'|'+esc(r.id)+'"><td colspan="'+b.cols.length+'"><span dir="auto">'+esc(r.name)+'</span>'+(accAct==='all'?offTag(r):'')+'</td></tr><tr class="tap" data-acc="'+r.type+'|'+esc(r.id)+'">'+r.v.map((v,i)=>'<td dir="ltr" class="'+cls(b.cols[i],v)+'">'+(/^ct/.test(b.cols[i][0])&&!v?'<span class="z">-</span>':nf(v))+'</td>').join('')+'</tr>').join('')+
     '</tbody><tfoot><tr class="nm"><td colspan="'+b.cols.length+'">'+t('Total')+'</td></tr><tr>'+b.foot.map((v,i)=>'<td dir="ltr" class="'+b.cols[i][0]+'">'+nf(v)+'</td>').join('')+'</tr></tfoot></table></div>':'<div class="empty">'+t('No accounts')+'</div>';
   const lh='<div class="lh">'+CYLMARK+'<div><h3>'+esc(c.agencyName)+'</h3>'+(c.phone?'<p class="ph"><span class="ltr">'+esc(c.phone)+'</span></p>':'')+'</div></div>';
   shell(accTitle(accWho), '<div class="seg">'+wh('all',t('All'))+wh('c',t('Customers'))+wh('s',t('Suppliers'))+'</div>'+(accWho==='s'?'':'<div class="s">'+t('Which customers')+'</div>'+actChips(accAct))+
