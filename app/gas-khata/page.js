@@ -2,7 +2,7 @@ import TrainingVideo from "./TrainingVideo";
 
 const APK = "/gas-khata/Gas-Khata.apk";
 const VIDEO = "MfFBHV4MSLI";
-const VERSION = "3.2";
+const VERSION = "3.3";
 const SIZE = "7.4 MB";
 const BUY = "https://wa.me/923422981356?text=" + encodeURIComponent("السلام علیکم! مجھے گیس کھاتہ ایپ کے بارے میں معلومات چاہییں۔");
 const SHARE = "https://wa.me/?text=" + encodeURIComponent("گیس کھاتہ: ایل پی جی دکان کا پورا حساب موبائل میں\nhttps://www.hmtfinancialservices.com/gas-khata");
@@ -69,6 +69,15 @@ const papers = [
     alt: "اسٹاک رپورٹ کا نمونہ جس میں ہر قسم کے بھرے، خالی، لگے ہوئے اور گاہکوں کے پاس سلنڈر لکھے ہیں",
     title: "ہر قسم کے سلنڈر کی اسٹاک رپورٹ",
     text: "کتنے سلنڈر بھرے ہیں، کتنے خالی اور کتنے گاہکوں کے پاس۔ ایجنسی سے کتنے آئے، کتنے فروخت ہوئے اور کتنے خالی واپس ملے، آج کا حساب یا پورے مہینے کا۔",
+  },
+  {
+    img: "accounts-report",
+    w: 1500,
+    h: 1387,
+    wide: true,
+    alt: "تمام کھاتوں کی رپورٹ کا نمونہ جس میں ہر گاہک اور سپلائر کی سابقہ رقم، نئے بل، وصولی اور بقایا لکھے ہیں",
+    title: "تمام کھاتے ایک ہی رپورٹ میں",
+    text: "ہر گاہک اور ہر سپلائر کا بقایا ایک جگہ، ٹوٹل کے ساتھ۔ کل کتنے پیسے لینے ہیں اور کتنے دینے ہیں، کسی بھی تاریخ یا مہینے کا حساب۔",
   },
 ];
 
