@@ -7,7 +7,7 @@ const free = [
   ["Solved questions for 9 posts, with the syllabus", "Website", "Free"],
   ["Notes and solved MCQs for 5 subjects", "Website", "Free"],
   ["Mock test of 20 questions", "Website, no registration", "Free"],
-  ["69 past papers, 9,202 questions, 113 lessons, tests of 100, 50 and 20 questions", "Android app", "2 days free, then Rs 1,500 once"],
+  ["69 past papers, 9,202 questions, 4,635 more from class 1 to 12 books, 113 lessons, tests of 100, 50 and 20 questions", "Android app", "2 days free, then Rs 1,500 once"],
 ];
 
 // The same page in English, for people and search engines that do not read Urdu.
