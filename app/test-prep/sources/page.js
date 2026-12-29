@@ -6,16 +6,16 @@ const h1 = "Where our questions come from, and how we correct them";
 const lead = "What is in the HMT Test Preparation question bank, which parts we wrote ourselves, what has not been checked yet and how to report a mistake.";
 const REPORT = "https://wa.me/923422981356?text=" + encodeURIComponent("HMT Test Preparation\nI think there is a mistake in this question:\n");
 
-export const metadata = pageMeta(path, "Question Bank Sources and Corrections | HMT Test Preparation", "Where the questions in HMT Test Preparation come from: 63 past papers, questions written by HMT, how answers are prepared, what is not yet checked, and how to report a mistake.");
+export const metadata = pageMeta(path, "Question Bank Sources and Corrections | HMT Test Preparation", "Where the questions in HMT Test Preparation come from: 69 past papers, questions written by HMT, how answers are prepared, what is not yet checked, and how to report a mistake.");
 
 export default function Sources() {
   const sections = [
     { h: "The question bank", body: <ul>
-      <li><b>8,413 questions</b> in version 3.0 of the app.</li>
-      <li><b>About 5,500</b> are from 63 past papers for teaching posts, most of them from 2019 to 2025. These carry the name of the test.</li>
+      <li><b>9,202 questions</b> in version 3.1 of the app.</li>
+      <li><b>About 5,900</b> are from 69 past papers for teaching and computer operator posts, most of them from 2019 to 2025. These carry the name of the test.</li>
       <li><b>The rest are practice questions.</b> They have no test name, and they are not from a real paper.</li>
-      <li><b>7 of the 63 papers</b> were found as questions only. We wrote their options, and those papers are marked.</li>
-      <li><b>SST General:</b> we have not found a real paper. Its English literature and writing questions are written by us from the KPPSC syllabus of 30 July 2025.</li>
+      <li><b>7 of the 69 papers</b> were found as questions only. We wrote their options, and those papers are marked.</li>
+      <li><b>SST General:</b> the two papers in the app are from the federal test. We have not found a real KPPSC paper. Its English literature and writing questions are written by us from the KPPSC syllabus of 30 July 2025.</li>
     </ul> },
     { h: "What we leave out", body: <p>Copies of old papers are often unclear. A question that we could not read with certainty is left out, so many papers in the app have fewer than 100 questions.</p> },
     { h: "Who writes the answers", body: <>

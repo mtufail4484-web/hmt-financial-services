@@ -9,7 +9,7 @@ export const metadata = pageMeta(path, "Which App Is Best for ETEA Test Preparat
 
 const checks = [
   ["Does it cover your post?", "A general MCQs app may have English and general knowledge but no pedagogy, Arabic, Tajweed, drawing or physical education. Look for your post by name.", "PST, CT, TT, AT, Qari, PET, DM, CT-IT and SST General."],
-  ["Are the past papers real?", "The app should say which test and year a question comes from. \"Important questions\" without a source could be anybody's guess.", "Questions from 63 past papers, with the name of the test. For 7 of them only the questions were found, so we wrote the options, and the app says so. We have no real SST paper."],
+  ["Are the past papers real?", "The app should say which test and year a question comes from. \"Important questions\" without a source could be anybody's guess.", "Questions from 69 past papers, with the name of the test. For 7 of them only the questions were found, so we wrote the options, and the app says so. The two SST papers are from the federal test; we have no real KPPSC paper for SST General."],
   ["Does it explain the answers?", "A bare answer key teaches you one question. A reason teaches you the next ten.", "A reason in simple Urdu with each answer, and steps for maths."],
   ["Can you trust the answers?", "Test the app with five questions whose answers you know. Look for a way to report mistakes.", "We prepared the answers ourselves and corrected many printed ones. A subject teacher has not yet reviewed all of them, and you can report a mistake on WhatsApp."],
   ["Is there a timed test?", "Ninety minutes for 100 questions is short. Practise with a clock.", "Tests of 100, 50 and 20 questions with a clock, and past papers with a clock."],

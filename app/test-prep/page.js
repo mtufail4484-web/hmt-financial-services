@@ -6,8 +6,8 @@ import IntroVideo from "./IntroVideo";
 
 const APK = "/test-prep/HMT-Test-Preparation.apk";
 const VIDEO = "FmN8IEPOvOg";
-const VERSION = "3.0";
-const SIZE = "1.4 MB";
+const VERSION = "3.1";
+const SIZE = "1.5 MB";
 const BUY = "https://wa.me/923422981356?text=" + encodeURIComponent("السلام علیکم! مجھے ٹیسٹ کی تیاری والی ایپ کے بارے میں معلومات چاہییں۔\nHMT Test Preparation");
 const MISTAKE = "https://wa.me/923422981356?text=" + encodeURIComponent("HMT Test Preparation\nاس سوال میں غلطی لگ رہی ہے:\n");
 const SHARE = "https://wa.me/?text=" + encodeURIComponent("ٹیچنگ کے ٹیسٹ کی تیاری اردو میں سمجھ کر کریں، دو دن مفت:\nhttps://www.hmtfinancialservices.com/test-prep");
@@ -23,7 +23,9 @@ const posts = [
   ["AT", "Arabic Teacher", 2],
   ["Qari", "Qari and Qaria", 1],
   ["CT-IT", "Certified Teacher, IT", 1],
-  ["SST", "Secondary School Teacher, General", 0],
+  ["SST", "Secondary School Teacher, General", 2],
+  ["SST-IT", "Secondary School Teacher, IT", 2],
+  ["Computer Operator", "Various departments", 2],
 ];
 
 const features = [
@@ -43,7 +45,7 @@ const features = [
     img: "lesson",
     alt: "خلیہ، پودے اور جانور کا سبق جس کے شروع میں خلاصہ ہے",
     title: "سبق بالکل شروع سے",
-    text: "کل 105 سبق۔ پہلے خلاصہ، پھر آسان قدم، آخر میں یاد رکھنے کا مختصر طریقہ۔ جو مضمون پہلے نہیں پڑھا، وہ بھی یہاں سے شروع کر سکتے ہیں۔",
+    text: "کل 113 سبق۔ پہلے خلاصہ، پھر آسان قدم، آخر میں یاد رکھنے کا مختصر طریقہ۔ جو مضمون پہلے نہیں پڑھا، وہ بھی یہاں سے شروع کر سکتے ہیں۔",
   },
   {
     img: "papers",
@@ -54,10 +56,10 @@ const features = [
 ];
 
 const truth = [
-  ["اصل پیپروں کے سوال", "کل 63 پچھلے پیپر شامل ہیں، زیادہ تر 2019 سے 2025 تک کے۔ ایسے ہر سوال پر اس کے ٹیسٹ کا نام لکھا ہے۔ جو سوال کاپی میں صاف نہیں پڑھا گیا وہ چھوڑ دیا ہے، اس لیے اکثر پیپر پورے 100 سوال کے نہیں۔"],
-  ["جن کے آپشن ہم نے لکھے", "ان 63 میں سے 7 پیپروں کے صرف سوال ملے تھے، آپشن نہیں۔ ان کے آپشن ہم نے خود لکھے ہیں اور ایپ میں یہ بات ساتھ لکھی ہے۔"],
-  ["مشق کے سوال", "جس سوال پر کسی ٹیسٹ کا نام نہیں، وہ مشق کے لیے ہے، اصل پیپر کا نہیں۔ ایپ میں کل 8,413 سوال ہیں، جن میں سے تقریباً 5,500 پچھلے ٹیسٹوں کے ہیں۔"],
-  ["سیکنڈری اسکول ٹیچر کی پوسٹ", "اس پوسٹ کا کوئی اصل پیپر ہمیں نہیں ملا۔ انگریزی ادب اور تحریر کے سوال سرکاری نصاب دیکھ کر ہم نے خود لکھے ہیں۔ باقی مضمونوں میں دوسری پوسٹوں کے سوال بھی ہیں۔"],
+  ["اصل پیپروں کے سوال", "کل 69 پچھلے پیپر شامل ہیں، زیادہ تر 2019 سے 2025 تک کے۔ ایسے ہر سوال پر اس کے ٹیسٹ کا نام لکھا ہے۔ جو سوال کاپی میں صاف نہیں پڑھا گیا وہ چھوڑ دیا ہے، اس لیے اکثر پیپر پورے 100 سوال کے نہیں۔"],
+  ["جن کے آپشن ہم نے لکھے", "ان 69 میں سے 7 پیپروں کے صرف سوال ملے تھے، آپشن نہیں۔ ان کے آپشن ہم نے خود لکھے ہیں اور ایپ میں یہ بات ساتھ لکھی ہے۔"],
+  ["مشق کے سوال", "جس سوال پر کسی ٹیسٹ کا نام نہیں، وہ مشق کے لیے ہے، اصل پیپر کا نہیں۔ ایپ میں کل 9,202 سوال ہیں، جن میں سے تقریباً 5,900 پچھلے ٹیسٹوں کے ہیں۔"],
+  ["سیکنڈری اسکول ٹیچر کی پوسٹ", "اس پوسٹ کے دو پیپر وفاقی ٹیسٹ کے ہیں۔ خیبر پختونخوا کے پبلک سروس کمیشن کا کوئی اصل پیپر ہمیں نہیں ملا۔ انگریزی ادب اور تحریر کے سوال سرکاری نصاب دیکھ کر ہم نے خود لکھے ہیں۔ باقی مضمونوں میں دوسری پوسٹوں کے سوال بھی ہیں۔"],
 ];
 
 const inVideo = [
@@ -128,7 +130,7 @@ export default function TestPrepPage() {
             </div>
             <h1 className="mt-6 text-[1.7rem] font-bold leading-[2.1] sm:text-5xl sm:leading-[2]" style={ur}>ٹیچنگ کے ٹیسٹ کی تیاری<br />رٹ کر نہیں، سمجھ کر</h1>
             <p className="mt-3 max-w-xl text-lg leading-[2.4] text-[#dcebe3]" style={ur}>
-              خیبر پختونخوا کی 9 ٹیچنگ پوسٹوں کے لیے ایک ایپ۔ 63 پچھلے پیپروں کے سوال، ہر جواب کی وجہ اردو میں، اور ریاضی قدم بہ قدم۔
+              خیبر پختونخوا کی 10 ٹیچنگ پوسٹوں اور کمپیوٹر آپریٹر کے لیے ایک ایپ۔ 69 پچھلے پیپروں کے سوال، ہر جواب کی وجہ اردو میں، اور ریاضی قدم بہ قدم۔
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <DownloadButton />
@@ -167,17 +169,19 @@ export default function TestPrepPage() {
         <h2 className="text-3xl font-bold leading-[2.2]" style={ur}>آپ کی پوسٹ کون سی ہے؟</h2>
         <p className="mt-2 text-lg leading-[2.4] text-[#3f544a]" style={ur}>پوسٹ پر دبائیں، نصاب اور حل شدہ سوالوں کے نمونے مفت دیکھیں۔</p>
         <ul className="mt-6 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
-          {posts.map(([code, name, n]) => (
-            <li key={code} className="border-b border-[#cddad2]">
-              <Link href={`/test-prep/${pageFor(code).slug}`} className="group flex items-center justify-between gap-4 py-3">
+          {posts.map(([code, name, n]) => {
+            // SST-IT and Computer Operator are in the app but have no free page yet
+            const page = pageFor(code);
+            const row = <>
               <span dir="ltr" className="text-left">
-                <span className="block text-xl font-bold group-hover:underline">{code}</span>
+                <span className={`block text-xl font-bold ${page ? "group-hover:underline" : ""}`}>{code}</span>
                 <span className="block text-sm text-[#4b6056]">{name}</span>
               </span>
-              <span className={`flex-none leading-[2.2] ${n ? "" : "text-[#4b6056]"}`} style={ur}>{n ? <><b className="ml-2 font-sans text-xl">{n}</b>پیپر</> : "اصل پیپر نہیں"}</span>
-              </Link>
-            </li>
-          ))}
+              <span className="flex-none leading-[2.2]" style={ur}><b className="ml-2 font-sans text-xl">{n}</b>پیپر</span>
+            </>;
+            const box = "flex items-center justify-between gap-4 py-3";
+            return <li key={code} className="border-b border-[#cddad2]">{page ? <Link href={`/test-prep/${page.slug}`} className={`group ${box}`}>{row}</Link> : <div className={box}>{row}</div>}</li>;
+          })}
         </ul>
       </section>
 

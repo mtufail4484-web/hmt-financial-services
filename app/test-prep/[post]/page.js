@@ -16,7 +16,7 @@ const find = async (params) => {
   return [...POST_PAGES, ...TOPIC_PAGES].find((p) => p.slug === post);
 };
 
-// Only the SST General test is taken by KPPSC, and no real paper of it was found.
+// Only the SST General test is taken by KPPSC, and no real KPPSC paper of it was found (the app has two federal SST papers).
 const isSst = (p) => !p.papers.length;
 
 function words(p) {
@@ -76,7 +76,7 @@ export default async function PostPage({ params }) {
           <h1 className="mt-5 text-3xl font-bold sm:text-5xl sm:leading-tight">{w.h1}</h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#dcebe3]">
             {sst
-              ? `${p.name}, Khyber Pakhtunkhwa. Below are the marks for each subject and ${p.questions.length} solved questions with the reason in Urdu. We have not found a real SST paper, so some questions are written by us and the others come from ETEA tests for other teaching posts.`
+              ? `${p.name}, Khyber Pakhtunkhwa. Below are the marks for each subject and ${p.questions.length} solved questions with the reason in Urdu. We have not found a real KPPSC paper for SST General, so some questions are written by us and the others come from ETEA tests for other teaching posts.`
               : `${p.name}, Khyber Pakhtunkhwa. Below are ${p.questions.length} questions from real tests with the answer and the reason in Urdu, the marks for each subject, and the ${p.papers.length === 1 ? "paper" : `${p.papers.length} papers`} you can practise in our app.`}
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
