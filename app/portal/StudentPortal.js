@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import LectureQuiz from "./LectureQuiz";
 import { Avatar, card, Icon, primaryButton, ProgressBar, quietButton, shortDate, shortTitle, ur } from "./ui";
 
@@ -59,7 +59,7 @@ export default function StudentPortal(props) {
     user, tab, onTab, onSignOut, onBackToAdmin,
     courseCatalog, selectedCourseId, onChooseCourse, courseVideos, completedCount, progressPercent, nextToWatch,
     activeVideo, activeLectureIndex, nextLecture, openLecture, isDone, getProgress,
-    playerReady, youtubeEmbedUrl, isLectureDone, watchDone, watchSeconds, watchPercent, requiredWatchSeconds, formatTime,
+    playerReady, youtubeEmbedUrl, isLectureDone, watchDone, watchSeconds, watchPercent, requiredWatchSeconds, formatTime, videoNotSeen, watchNotSaved,
     onComplete, canComplete, saving, onAsk, openYouTube,
     lectureQuiz, currentProgress, onQuizFinished,
     homeworkDone, selectedFile, onChooseFile, uploading, onUpload,
@@ -240,6 +240,10 @@ export default function StudentPortal(props) {
                 </div>
 
                 <div className="space-y-3 p-4 sm:p-5">
+                  {!isLectureDone && videoNotSeen && <VideoNotSeen />}
+                  {!isLectureDone && watchNotSaved && (
+                    <p role="alert" className={`rounded-xl border px-4 py-3 text-base font-semibold ${NOTICE_TONES.red}`}>Your watched time is not saved yet. Check your internet and keep this page open.</p>
+                  )}
                   {!isLectureDone && (
                     <div>
                       <div className="mb-2 flex flex-wrap justify-between gap-x-3 text-sm">
@@ -260,7 +264,7 @@ export default function StudentPortal(props) {
                     <button type="button" onClick={onAsk} className={quietButton}>Ask a question</button>
                     <button type="button" onClick={openYouTube} className={quietButton}>Open in YouTube</button>
                   </div>
-                  {!isLectureDone && !watchDone && <p className="text-sm text-[#51617a]">Watch here, not in the YouTube app, so your time is counted.</p>}
+                  {!isLectureDone && !watchDone && <p className="text-sm text-[#51617a]">Watch here on this page. Time in the YouTube app or website is not counted.</p>}
                   {activeVideo.practiceFileURL && (
                     <a href={activeVideo.practiceFileURL} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 rounded-xl bg-[#fff8e0] px-4 py-3 text-base font-bold text-[#5f4700] hover:bg-[#ffefb5]">
                       <span className="min-w-0"><span className="block">Download the practice file</span>{activeVideo.practiceFileName && <span className="block truncate text-sm font-medium">{activeVideo.practiceFileName}</span>}</span>
@@ -438,6 +442,23 @@ export default function StudentPortal(props) {
           </div>
         )}
       </main>
+    </div>
+  );
+}
+
+/** The student pressed the video but the portal can't read its time. Waits, because a slow video looks the same. */
+function VideoNotSeen() {
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setWaited(true), 20000);
+    return () => clearTimeout(timer);
+  }, []);
+  if (!waited) return null;
+  return (
+    <div role="alert" className={`rounded-xl border px-4 py-3 text-base ${NOTICE_TONES.red}`}>
+      <p className="font-bold">Your watch time is not being counted.</p>
+      <p>Load the page again. If you see this again, open the portal in Chrome and turn off any ad blocker.</p>
+      <button type="button" onClick={() => window.location.reload()} className={`${quietButton} mt-2`}>Load again</button>
     </div>
   );
 }

@@ -66,6 +66,22 @@ import { card, primaryButton, quietButton, shortDate, shortTitle } from "./ui";
 
 const HMT_LOGO = "/hmt-logo-new.png?v=30";
 const WATCH_REQUIRED_RATIO = 0.6;
+const WATCH_SAVE_SECONDS = 15;
+
+/** The student's saved record, or null when there is none. Throws when it can't be read:
+ *  taking a failed read for a missing record would replace the student's progress with an empty one. */
+const readStudentRecord = async (docRef) => {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      const snapshot = await getDoc(docRef);
+      return snapshot.exists() ? snapshot.data() : null;
+    } catch (err) {
+      console.warn(`Could not read the student record, attempt ${attempt}:`, err);
+      if (attempt === 3) throw new Error("Your student record could not be loaded. Please check your internet and try again.");
+      await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
+    }
+  }
+};
 // An admin who leaves the portal (another tab, app or window) is signed out after this time
 const ADMIN_EXIT_MINUTES = 5;
 const ADMIN_EXIT_TIMEOUT_MS = ADMIN_EXIT_MINUTES * 60 * 1000;
@@ -503,7 +519,12 @@ export default function PortalPage() {
   const studentCardRef = useRef(null);
   const latestWatchSnapshotRef = useRef(null);
   const lastPlayerTimeRef = useRef(0);
-  const lastProgressSavedSecondsRef = useRef(0);
+  const lastTickRef = useRef(0);
+  const unsavedSecondsRef = useRef(0);
+  const frameInfoRef = useRef({}); // what the video itself reports, for when YouTube's script can't load
+  const [videoClicked, setVideoClicked] = useState(false);
+  const [videoSeen, setVideoSeen] = useState(false); // the portal can read this video's time
+  const [watchNotSaved, setWatchNotSaved] = useState(false);
 
   const getStudentCourseProgress = (student, courseId = selectedCourseId) => {
     if (courseId === DEFAULT_COURSE.id) {
@@ -530,12 +551,27 @@ export default function PortalPage() {
     };
   };
 
+  // Only the changed fields of one lecture are written, so another phone or tab with older
+  // progress on its screen can't overwrite the rest.
+  const getLectureFieldUpdates = (courseId, lectureId, changes) =>
+    Object.fromEntries(
+      Object.entries(changes).map(([field, value]) => [getCourseProgressFieldPath(courseId, `lectureProgress.${lectureId}.${field}`), value])
+    );
+
+  const patchLecture = (student, courseId, lectureId, changes) => {
+    const { lectureProgress = {} } = getStudentCourseProgress(student, courseId);
+    return getCourseProgressStatePatch(student, courseId, {
+      lectureProgress: { ...lectureProgress, [lectureId]: { ...(lectureProgress[lectureId] || {}), ...changes } },
+    });
+  };
+
   const selectedCourseProgress = getStudentCourseProgress(user);
   const completedVideos = selectedCourseProgress.completedVideos;
   const lectureProgress = selectedCourseProgress.lectureProgress;
 
   const getLectureProgressKeys = (lecture) => {
     const keys = [lecture?.id, lecture?.videoId];
+    if (lecture?.courseId && lecture?.videoId) keys.push(`${lecture.courseId}:${lecture.videoId}`);
     if (lecture?.courseId === "default-course" || String(lecture?.id || "").startsWith("default-course:")) {
       keys.push(String(lecture?.order || ""));
     }
@@ -543,8 +579,14 @@ export default function PortalPage() {
   };
 
   const getLectureProgress = (progressMap, lecture) => {
-    const keys = getLectureProgressKeys(lecture);
-    return keys.reduce((progress, key) => ({ ...progress, ...(progressMap?.[key] || {}) }), {});
+    const records = getLectureProgressKeys(lecture).map((key) => progressMap?.[key]).filter(Boolean);
+    // The first id is the one written now, so it wins over records from older versions of the portal
+    const merged = Object.assign({}, ...[...records].reverse());
+    if (records.length > 1) {
+      merged.watchSeconds = Math.max(...records.map((record) => record.watchSeconds || 0));
+      merged.watchDone = records.some((record) => record.watchDone);
+    }
+    return merged;
   };
 
   const isLectureCompleted = (progressMap, completedIds, lecture) => {
@@ -1924,21 +1966,9 @@ export default function PortalPage() {
     if (!user?.uid) return;
 
     const courseId = activeVideo.courseId || selectedCourseId;
-    const courseProgress = getStudentCourseProgress(user, courseId);
-    const updatedLectureProgress = {
-      ...courseProgress.lectureProgress,
-      [videoId]: {
-        ...(courseProgress.lectureProgress?.[videoId] || {}),
-        ...progressData,
-        updatedAt: new Date().toISOString(),
-      },
-    };
-
-    await updateDoc(doc(db, "students", user.uid), {
-      [getCourseProgressFieldPath(courseId, "lectureProgress")]: updatedLectureProgress,
-    });
-
-    safeUpdateUser(getCourseProgressStatePatch(user, courseId, { lectureProgress: updatedLectureProgress }));
+    const changes = { ...progressData, updatedAt: new Date().toISOString() };
+    await updateDoc(doc(db, "students", user.uid), getLectureFieldUpdates(courseId, videoId, changes));
+    setUser((prev) => (prev ? { ...prev, ...patchLecture(prev, courseId, videoId, changes) } : null));
   };
 
   const escapeHtml = (value) => String(value ?? "")
@@ -2255,8 +2285,7 @@ export default function PortalPage() {
         const isMasterAdmin = firebaseUser.uid === OWNER_UID || firebaseUser.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
         const docRef = doc(db, "students", firebaseUser.uid);
-        const docSnap = await getDoc(docRef).catch(() => null);
-        let data = docSnap?.exists() ? docSnap.data() : null;
+        let data = await readStudentRecord(docRef);
         const effectiveRole = getEffectiveRole({ ...(data || {}), uid: firebaseUser.uid, email: firebaseUser.email });
         const isUserAdmin = isMasterAdmin || isAtLeastRole(effectiveRole, ROLES.ADMIN);
 
@@ -2406,7 +2435,11 @@ export default function PortalPage() {
         }
       } catch (err) {
         console.warn("Could not restore saved portal session.", err);
-        if (!cancelled) setAuthChecking(false);
+        if (!cancelled) {
+          // Signed out meanwhile, such as for an unverified email: that has its own message
+          if (auth.currentUser?.uid === firebaseUser.uid) setError(err.message);
+          setAuthChecking(false);
+        }
       }
     });
 
@@ -2818,7 +2851,10 @@ export default function PortalPage() {
     setIsPlaying(false);
     setCurrentVideoDurationSeconds(0);
     lastPlayerTimeRef.current = 0;
-    lastProgressSavedSecondsRef.current = 0;
+    lastTickRef.current = 0;
+    frameInfoRef.current = {};
+    setVideoClicked(false);
+    setVideoSeen(false);
   }, [activeVideo.id]);
 
   useEffect(() => {
@@ -2861,10 +2897,15 @@ export default function PortalPage() {
     if (window.YT?.Player) {
       createPlayer();
     } else {
-      const existingScript = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
+      let existingScript = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
+      if (existingScript?.dataset.failed) {
+        existingScript.remove();
+        existingScript = null;
+      }
       if (!existingScript) {
         const script = document.createElement("script");
         script.src = "https://www.youtube.com/iframe_api";
+        script.onerror = () => { script.dataset.failed = "1"; }; // tried again with the next lecture
         document.body.appendChild(script);
       }
 
@@ -2885,115 +2926,171 @@ export default function PortalPage() {
     };
   }, [activeVideo.id, activeVideo.videoId, user?.uid, lecturesOpened, inAdminPanel]);
 
+  // The video sends its time and state to the page by itself once the page says "listening".
+  // YouTube's script does this too, but that script is blocked on some phones and networks.
+  useEffect(() => {
+    if (!lecturesOpened) return undefined;
+    const getFrame = () => document.getElementById("hmt-youtube-player");
+    const handleMessage = (event) => {
+      if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(event.origin) || event.source !== getFrame()?.contentWindow) return;
+      try {
+        const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+        const info = data?.info;
+        if (data?.event === "onStateChange" && typeof info === "number") frameInfoRef.current.playerState = info;
+        else if (info && typeof info === "object") {
+          for (const field of ["playerState", "currentTime", "duration", "playbackRate"]) {
+            if (typeof info[field] === "number") frameInfoRef.current[field] = info[field];
+          }
+          if (info.duration > 0) setCurrentVideoDurationSeconds(Math.floor(info.duration));
+        }
+      } catch {
+        // not a message from the player
+      }
+    };
+    const handleBlur = () => {
+      if (document.activeElement && document.activeElement === getFrame()) setVideoClicked(true);
+    };
+    const greet = setInterval(() => {
+      const info = frameInfoRef.current;
+      info.openedAt ??= Date.now();
+      const scriptFailed = document.querySelector('script[src="https://www.youtube.com/iframe_api"]')?.dataset.failed;
+      // Only in place of the script: both at once could confuse the player
+      if (youtubePlayerRef.current?.getPlayerState || info.playerState !== undefined || !(scriptFailed || Date.now() - info.openedAt > 10000)) return;
+      getFrame()?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: "hmt-youtube-player", channel: "widget" }), "https://www.youtube.com");
+    }, 1000);
+
+    window.addEventListener("message", handleMessage);
+    window.addEventListener("blur", handleBlur);
+    return () => {
+      clearInterval(greet);
+      window.removeEventListener("message", handleMessage);
+      window.removeEventListener("blur", handleBlur);
+    };
+  }, [lecturesOpened]);
+
   useEffect(() => {
     if (!user || isLectureDone) return;
 
-    intervalRef.current = setInterval(async () => {
+    intervalRef.current = setInterval(() => {
       const player = youtubePlayerRef.current;
-      const playerState = player?.getPlayerState?.();
-      const playerTime = Math.floor(player?.getCurrentTime?.() || 0);
-      // Without the YouTube player, or while it is paused, no time is counted
-      const playerIsPlaying = isPlaying || (window.YT?.PlayerState && playerState === window.YT.PlayerState.PLAYING);
-      if (!playerIsPlaying) return;
+      const frame = frameInfoRef.current;
+      const playerState = player?.getPlayerState?.() ?? frame.playerState;
+      const playerTime = Math.floor(player?.getCurrentTime?.() ?? frame.currentTime ?? 0);
+      const now = Date.now();
+      const passed = lastTickRef.current ? (now - lastTickRef.current) / 1000 : 1;
+      lastTickRef.current = now;
+      if (playerState !== undefined) setVideoSeen(true);
+      // While the video is paused, or can't be read, no time is counted
+      if (playerState !== 1) return;
 
-      // At most 3 seconds at a time, so jumping forward does not count as watching
-      const elapsedSeconds = Math.min(3, playerTime - lastPlayerTimeRef.current);
+      // Not more than the time that really passed, so jumping forward does not count as
+      // watching. A slow phone may come here only every few seconds.
+      const speed = Math.min(2, player?.getPlaybackRate?.() || frame.playbackRate || 1);
+      const elapsedSeconds = Math.min(Math.ceil(passed * speed) + 1, playerTime - lastPlayerTimeRef.current);
       lastPlayerTimeRef.current = playerTime;
 
       if (elapsedSeconds <= 0) return;
+      unsavedSecondsRef.current += elapsedSeconds;
 
       setUser((prev) => {
         if (!prev) return null;
-        const courseProgress = getStudentCourseProgress(prev, activeCourseId);
-        const existingProgress = getLectureProgress(courseProgress.lectureProgress, activeVideo);
-        const existingWatch = existingProgress.watchSeconds || 0;
-        const previousKeyWatch = courseProgress.lectureProgress?.[activeVideo.id]?.watchSeconds || 0;
-        const baseWatchSeconds = Math.max(existingWatch, previousKeyWatch);
-
-        if (baseWatchSeconds >= videoTotalSeconds && (existingProgress.watchDone || previousKeyWatch >= requiredWatchSeconds)) {
-          return prev;
-        }
-
-        const currentSeconds = Math.min(videoTotalSeconds, baseWatchSeconds + elapsedSeconds);
-        const dynamicWatchDone = currentSeconds >= requiredWatchSeconds || existingProgress.watchDone === true;
-
-        const updatedProgress = {
-          ...courseProgress.lectureProgress,
-          [activeVideo.id]: {
-            ...existingProgress,
-            ...(courseProgress.lectureProgress?.[activeVideo.id] || {}),
+        const watched = getLectureProgress(getStudentCourseProgress(prev, activeCourseId).lectureProgress, activeVideo);
+        const currentSeconds = Math.min(videoTotalSeconds, (watched.watchSeconds || 0) + elapsedSeconds);
+        return {
+          ...prev,
+          ...patchLecture(prev, activeCourseId, activeVideo.id, {
             watchSeconds: currentSeconds,
-            watchDone: dynamicWatchDone,
-            requiredWatchSeconds,
-            videoDurationSeconds: videoTotalSeconds,
-            watchPercent: Math.min(100, Math.round((currentSeconds / videoTotalSeconds) * 100)),
-            updatedAt: new Date().toISOString(),
-          },
+            watchDone: currentSeconds >= requiredWatchSeconds || watched.watchDone === true,
+          }),
         };
-
-        if (currentSeconds - lastProgressSavedSecondsRef.current >= 5 || dynamicWatchDone) {
-          lastProgressSavedSecondsRef.current = currentSeconds;
-          updateDoc(doc(db, "students", prev.uid), {
-            [getCourseProgressFieldPath(activeCourseId, `lectureProgress.${activeVideo.id}`)]: updatedProgress[activeVideo.id],
-          }).catch(console.error);
-        }
-
-        return { ...prev, ...getCourseProgressStatePatch(prev, activeCourseId, { lectureProgress: updatedProgress }) };
       });
     }, 1000);
 
     return () => clearInterval(intervalRef.current);
-  }, [activeCourseId, activeVideo.id, currentProgress.watchDone, isLectureDone, requiredWatchSeconds, user?.uid, videoTotalSeconds, watchSeconds]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeCourseId, activeVideo.id, isLectureDone, requiredWatchSeconds, user?.uid, videoTotalSeconds]);
 
   useEffect(() => {
-    if (!user?.uid) {
-      latestWatchSnapshotRef.current = null;
-      return;
-    }
-
-    const courseProgress = getStudentCourseProgress(user, activeCourseId);
-    latestWatchSnapshotRef.current = {
-      uid: user.uid,
-      courseId: activeCourseId,
-      lectureProgress: {
-        ...courseProgress.lectureProgress,
-        [activeVideo.id]: {
-          ...currentProgress,
-          watchSeconds,
-          watchDone,
-          requiredWatchSeconds,
-          videoDurationSeconds: videoTotalSeconds,
-          watchPercent,
-          updatedAt: new Date().toISOString(),
-        },
-      },
-    };
+    latestWatchSnapshotRef.current = user?.uid
+      ? {
+          uid: user.uid,
+          updates: getLectureFieldUpdates(activeCourseId, activeVideo.id, {
+            watchSeconds,
+            watchDone,
+            requiredWatchSeconds,
+            videoDurationSeconds: videoTotalSeconds,
+            watchPercent,
+            updatedAt: new Date().toISOString(),
+          }),
+        }
+      : null;
   });
 
+  const saveWatchedTime = useCallback(() => {
+    const snapshot = latestWatchSnapshotRef.current;
+    const seconds = unsavedSecondsRef.current;
+    if (!snapshot || !seconds) return;
+
+    unsavedSecondsRef.current = 0;
+    const slow = setTimeout(() => setWatchNotSaved(true), 20000);
+    updateDoc(doc(db, "students", snapshot.uid), snapshot.updates)
+      .then(() => setWatchNotSaved(false))
+      .catch((err) => {
+        console.error("Could not save the watched time:", err);
+        unsavedSecondsRef.current += seconds;
+        setWatchNotSaved(true);
+      })
+      .finally(() => clearTimeout(slow));
+  }, []);
+
   useEffect(() => {
-    const flushWatchProgress = () => {
-      const snapshot = latestWatchSnapshotRef.current;
-      if (!snapshot?.uid) return;
+    if (unsavedSecondsRef.current >= WATCH_SAVE_SECONDS) saveWatchedTime();
+  }, [watchSeconds, saveWatchedTime]);
 
-      updateDoc(doc(db, "students", snapshot.uid), {
-        [getCourseProgressFieldPath(snapshot.courseId, "lectureProgress")]: snapshot.lectureProgress,
-      }).catch(console.error);
-    };
+  // Paused, or just reached the required time
+  useEffect(() => {
+    if (!isPlaying || watchDone) saveWatchedTime();
+  }, [isPlaying, watchDone, saveWatchedTime]);
 
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "hidden") flushWatchProgress();
+  // Leaving the page saves; coming back takes in what another phone or tab saved meanwhile
+  useEffect(() => {
+    const handleVisibilityChange = async () => {
+      if (document.visibilityState === "hidden") {
+        saveWatchedTime();
+        return;
+      }
+      const uid = latestWatchSnapshotRef.current?.uid;
+      if (!uid || isAdmin) return;
+      const saved = await getDoc(doc(db, "students", uid)).then((item) => item.data()).catch(() => null);
+      if (!saved) return;
+      setUser((prev) => {
+        if (prev?.uid !== uid) return prev;
+        const mine = getStudentCourseProgress(prev, activeCourseId).lectureProgress;
+        const theirs = getStudentCourseProgress(saved, activeCourseId);
+        const merged = { ...mine };
+        for (const [key, record] of Object.entries(theirs.lectureProgress || {})) {
+          merged[key] = {
+            ...mine[key],
+            ...record,
+            watchSeconds: Math.max(record.watchSeconds || 0, mine[key]?.watchSeconds || 0),
+            watchDone: Boolean(record.watchDone || mine[key]?.watchDone),
+          };
+        }
+        return { ...prev, ...getCourseProgressStatePatch(prev, activeCourseId, { ...theirs, lectureProgress: merged }) };
+      });
     };
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
-    window.addEventListener("beforeunload", flushWatchProgress);
-
+    window.addEventListener("pagehide", saveWatchedTime);
     return () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      window.removeEventListener("beforeunload", flushWatchProgress);
+      window.removeEventListener("pagehide", saveWatchedTime);
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeCourseId, isAdmin, saveWatchedTime]);
 
   const openLecture = (video) => {
+    saveWatchedTime();
     lecturePickedRef.current = true;
     setActiveVideo(video);
     setLecturesOpened(true);
@@ -3625,8 +3722,7 @@ export default function PortalPage() {
         const isMasterAdmin = currentUser.uid === OWNER_UID || currentUser.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
         const docRef = doc(db, "students", currentUser.uid);
-        const docSnap = await getDoc(docRef).catch(() => null);
-        let data = docSnap?.exists() ? docSnap.data() : null;
+        let data = await readStudentRecord(docRef);
 
         // Auto-recover missing student profile doc if auth user exists but Firestore doc is missing
         if (!data) {
@@ -3855,30 +3951,23 @@ export default function PortalPage() {
       const courseId = activeVideo.courseId || selectedCourseId;
       const courseProgress = getStudentCourseProgress(user, courseId);
       const newMinutes = courseProgress.watchTimeMinutes + Math.ceil(videoTotalSeconds / 60);
-      const updatedLectureProgress = {
-        ...courseProgress.lectureProgress,
-        [activeVideo.id]: {
-          ...(courseProgress.lectureProgress?.[activeVideo.id] || {}),
-          watchDone: true,
-          completed: true,
-          completedAt: new Date().toISOString(),
-        },
-      };
+      const changes = { watchDone: true, completed: true, completedAt: new Date().toISOString() };
 
       await updateDoc(doc(db, "students", user.uid), {
         [getCourseProgressFieldPath(courseId, "watchTimeMinutes")]: newMinutes,
         [getCourseProgressFieldPath(courseId, "completedVideos")]: arrayUnion(activeVideo.id),
-        [getCourseProgressFieldPath(courseId, "lectureProgress")]: updatedLectureProgress,
+        ...getLectureFieldUpdates(courseId, activeVideo.id, changes),
       });
 
       setUser((prev) => {
         if (!prev) return null;
+        const { lectureProgress: updated } = getStudentCourseProgress({ ...prev, ...patchLecture(prev, courseId, activeVideo.id, changes) }, courseId);
         return {
           ...prev,
           ...getCourseProgressStatePatch(prev, courseId, {
             watchTimeMinutes: newMinutes,
             completedVideos: [...new Set([...courseProgress.completedVideos, activeVideo.id])],
-            lectureProgress: updatedLectureProgress,
+            lectureProgress: updated,
           }),
         };
       });
@@ -4377,22 +4466,20 @@ export default function PortalPage() {
         lectureConfirmedAt: now,
         lectureConfirmedBy: user?.email || ADMIN_EMAIL,
       };
-      const updatedLectureProgress = {
-        ...currentProgress,
-        [lecture.id]: {
-          ...existingProgress,
-          watchDone: true,
-          completed: true,
-          completedAt: existingProgress.completedAt || now,
-          manuallyCompleted: true,
-          manuallyCompletedAt: now,
-          manuallyCompletedBy: user?.email || ADMIN_EMAIL,
-        },
+      const lectureRecord = {
+        ...existingProgress,
+        watchDone: true,
+        completed: true,
+        completedAt: existingProgress.completedAt || now,
+        manuallyCompleted: true,
+        manuallyCompletedAt: now,
+        manuallyCompletedBy: user?.email || ADMIN_EMAIL,
       };
+      const updatedLectureProgress = { ...currentProgress, [lecture.id]: lectureRecord };
 
       await updateDoc(studentRef, {
         [getCourseProgressFieldPath(courseId, "completedVideos")]: arrayUnion(lecture.id),
-        [getCourseProgressFieldPath(courseId, "lectureProgress")]: updatedLectureProgress,
+        [getCourseProgressFieldPath(courseId, `lectureProgress.${lecture.id}`)]: lectureRecord,
         ...getAdminReviewUpdates(courseId, lecture.id, confirmation),
       });
 
@@ -6188,6 +6275,8 @@ export default function PortalPage() {
             watchPercent={watchPercent}
             requiredWatchSeconds={requiredWatchSeconds}
             formatTime={formatTime}
+            videoNotSeen={videoClicked && !videoSeen}
+            watchNotSaved={watchNotSaved}
             onComplete={handleMarkAsCompleted}
             canComplete={canMarkLectureDone}
             saving={updatingVideo}
@@ -6353,6 +6442,9 @@ export default function PortalPage() {
                         <div>
                           <p className="text-sm font-bold text-[#51617a]">Lecture {lectureIndex + 1}</p>
                           <h3 className="mt-1 text-sm font-bold text-[#10203a] line-clamp-2">{shortTitle(lecture.title)}</h3>
+                          <p className="mt-0.5 text-sm text-[#51617a]">
+                            Watched {formatTime(progress.watchSeconds || 0)}{progress.requiredWatchSeconds ? ` of ${formatTime(progress.requiredWatchSeconds)} needed` : ""}
+                          </p>
                         </div>
                         <span className={`rounded-full px-2 py-1 text-sm font-bold ${
                           lectureConfirmed
