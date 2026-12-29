@@ -11,10 +11,10 @@ export const metadata = pageMeta(path, "Question Bank Sources and Corrections | 
 export default function Sources() {
   const sections = [
     { h: "The question bank", body: <ul>
-      <li><b>9,202 questions</b> for the test posts in version 3.4 of the app.</li>
+      <li><b>9,202 questions</b> for the test posts in version 3.5 of the app.</li>
       <li><b>About 5,900</b> are from 69 past papers for teaching and computer operator posts, most of them from 2019 to 2025. These carry the name of the test.</li>
       <li><b>The rest are practice questions.</b> They have no test name, and they are not from a real paper.</li>
-      <li><b>8,343 more</b> are in the Books tab, by class and chapter, from class 1 to 12. From class 4 up, most chapters also have questions from the book exercise. Where an exercise has no choice questions, as in Maths of class 6 to 8, HMT made them. HMT prepared the answers and reasons. The app is not made or approved by the textbook board.</li>
+      <li><b>9,065 more</b> are in the Books tab, by class and chapter, from class 1 to 12. From class 4 up, most chapters also have questions from the book exercise. Where an exercise has no choice questions, as in Maths of class 6 to 8, HMT made them. HMT prepared the answers and reasons. The app is not made or approved by the textbook board.</li>
       <li><b>7 of the 69 papers</b> were found as questions only. We wrote their options, and those papers are marked.</li>
       <li><b>SST General:</b> the two papers in the app are from the federal test. We have not found a real KPPSC paper. Its English literature and writing questions are written by us from the KPPSC syllabus of 30 July 2025.</li>
     </ul> },
