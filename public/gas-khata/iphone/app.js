@@ -600,7 +600,7 @@ const nf2 = v => num(v).toLocaleString('en-US',{maximumFractionDigits:2});
 /* ============ v2.3: license, staff, WhatsApp, backup, alerts, demo ============ */
 // ---- License: 15 day trial, then a key made for this phone's code ----
 const TRIAL_DAYS = 5;
-const APPVER = 'v3.9.1'+(IOS?' iPhone':'');
+const APPVER = 'v3.9.2'+(IOS?' iPhone':'');
 const MAKER = {name:'HMT Financial Services', web:'hmtfinancialservices.com', phone:'03422981356', show:'0342-2981356'};
 function makerHtml(){ return '<div class="maker"><div>'+t('Made by')+' <b>'+MAKER.name+'</b></div><div><a href="#" data-mk="web" class="ltr">'+MAKER.web+'</a> · <a href="#" data-mk="wa" class="ltr">💬 '+MAKER.show+'</a></div></div>'; }
 function bindMaker(){ $$('[data-mk]').forEach(a=>a.onclick=e=>{ e.preventDefault(); if(a.dataset.mk==='wa') waText(MAKER.phone, t('Assalam o Alaikum, I want to ask about the LPG app.')); else if(NATIVE&&Android.openUrl) Android.openUrl('https://'+MAKER.web); else window.open('https://'+MAKER.web,'_blank'); }); }
@@ -1112,11 +1112,13 @@ function openCard(o, compact){
 function homeSummary(st){
   let recv=0, nr=0, pay=0, np=0;
   all('customers').forEach(x=>{ const b=customerInfo(x.id).bal; if(b>0.5){ recv+=b; nr++; } }); all('suppliers').forEach(x=>{ const b=supplierInfo(x.id).bal; if(b>0.5){ pay+=b; np++; } });
-  const K=['full','empty','out'], ty=cylOrder(...K.map(k=>Object.fromEntries(Object.entries(st).map(([id,o])=>[id,o[k]])))), cell=(v,c)=>'<b class="'+c+(v<0?' neg':'')+'" dir="ltr">'+nf(v)+'</b>';
-  const line=(name,f)=>'<b class="ty"'+(name===t('Total')?'':' dir="ltr"')+'>'+esc(name)+'</b>'+cell(f('full'),'f')+cell(f('empty'),'e')+cell(f('out'),'o');
+  const K=['full','empty','open','out'], ty=cylOrder(...K.map(k=>Object.fromEntries(Object.entries(st).map(([id,o])=>[id,o[k]])))), cell=(v,c)=>'<b class="'+c+(v<0?' neg':'')+'" dir="ltr">'+nf(v)+'</b>';
+  // the total of a type counts connected cylinders too (same as the cylinder page), so they get a column whenever there are any
+  const C=[['full','Filled','f'],['empty','Empty','e'],['open','Connected','n'],['out','With customers','o']].filter(c=>c[0]!=='open'||ty.some(id=>num(st[id].open)));
+  const line=(name,f)=>'<b class="ty"'+(name===t('Total')?'':' dir="ltr"')+'>'+esc(name)+'</b>'+C.map(c=>cell(f(c[0]),c[2])).join('')+cell(C.reduce((a,c)=>a+f(c[0]),0),'tt');
   return '<div class="hsum"><button class="hm" data-go="customers"><div class="l">'+t('To receive from customers')+'</div><div class="v">'+M(recv)+'</div><div class="s">👥 '+nf(nr)+' '+t('Customers')+'</div></button>'+
     '<button class="hm pay" data-go="suppliers"><div class="l">'+t('To pay to suppliers')+'</div><div class="v">'+M(pay)+'</div><div class="s">🚚 '+nf(np)+' '+t('Suppliers')+'</div></button>'+
-    '<button class="hc" data-go="stock"><div class="hh"><span>🛢️ '+t('Cylinder summary')+'</span></div><div class="hg"><span></span><span>'+t('Filled')+'</span><span>'+t('Empty')+'</span><span>'+t('With customers')+'</span>'+
+    '<button class="hc" data-go="stock"><div class="hh"><span>🛢️ '+t('Cylinder summary')+'</span></div><div class="hg'+(C.length>3?' w':'')+'"><span></span>'+C.map(c=>'<span>'+t(c[1])+'</span>').join('')+'<span class="tt">'+t('Total')+'</span>'+
       ty.map(id=>line(cylName(id),k=>num(st[id][k]))).join('')+(ty.length===1?'':line(t('Total'),k=>ty.reduce((a,id)=>a+num(st[id][k]),0)))+'</div></button></div>';
 }
 PAGES.home = function(){
