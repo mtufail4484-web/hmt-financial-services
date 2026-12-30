@@ -2,10 +2,9 @@ import Link from "next/link";
 import AppInfo, { JsonLd } from "../components/AppInfo";
 import { pageFor } from "../../lib/testPrepPages";
 import InEnglish from "./InEnglish";
-import IntroVideo from "./IntroVideo";
+import AppVideo from "./AppVideo";
 
 const APK = "/test-prep/HMT-Test-Preparation.apk";
-const VIDEO = "FmN8IEPOvOg";
 const VERSION = "3.5";
 const SIZE = "2.3 MB";
 const BUY = "https://wa.me/923422981356?text=" + encodeURIComponent("السلام علیکم! مجھے ٹیسٹ کی تیاری والی ایپ کے بارے میں معلومات چاہییں۔\nHMT Test Preparation");
@@ -68,23 +67,43 @@ const truth = [
   ["سیکنڈری اسکول ٹیچر کی پوسٹ", "اس پوسٹ کے دو پیپر وفاقی ٹیسٹ کے ہیں۔ خیبر پختونخوا کے پبلک سروس کمیشن کا کوئی اصل پیپر ہمیں نہیں ملا۔ انگریزی ادب اور تحریر کے سوال سرکاری نصاب دیکھ کر ہم نے خود لکھے ہیں۔ باقی مضمونوں میں دوسری پوسٹوں کے سوال بھی ہیں۔"],
 ];
 
-const inVideo = [
-  "اپنی پوسٹ چننا اور روز کا کام دیکھنا",
-  "سبق، اور ہر جواب کی وجہ اردو میں",
-  "ریاضی کا سوال تختے پر، قدم بہ قدم",
-  "پچھلے پیپر، پورا ٹیسٹ اور غلطیوں کی کاپی",
+const videos = [
+  {
+    id: "FmN8IEPOvOg",
+    cover: "/test-prep/video-cover.webp",
+    title: "ڈھائی منٹ میں ایپ دیکھ لیں",
+    text: "ڈاؤن لوڈ کرنے سے پہلے دیکھیں کہ اندر کیا ہے۔",
+    points: ["سبق، اور ہر جواب کی وجہ اردو میں", "ریاضی کا سوال تختے پر، قدم بہ قدم", "پچھلے پیپر، پورا ٹیسٹ اور غلطیوں کی کاپی"],
+    name: "HMT Test Preparation: introduction in Urdu",
+    description: "A short Urdu introduction to the HMT Test Preparation app for KPK teaching tests: lessons, maths step by step, past papers and timed tests.",
+    date: "2026-12-28",
+    duration: "PT2M34S",
+  },
+  {
+    id: "9LrscF88P2I",
+    cover: "/test-prep/books-video-cover.webp",
+    title: "سکول کی کتابوں سے تیاری",
+    text: "ساڑھے تین منٹ کی ویڈیو، پہلی سے بارہویں جماعت تک کی کتابوں پر۔",
+    points: ["جماعت، مضمون اور باب چن کر سوال حل کرنا", "سائنس، تاریخ اور جغرافیہ کے تین سوال ساتھ حل کریں", "چوتھے سوال کا جواب آپ کمنٹ میں لکھیں"],
+    name: "ETEA preparation from school books, class 1 to 12, in Urdu",
+    description: "How to practise MCQs from class 1 to 12 school books in the HMT Test Preparation app, with three questions solved in Urdu and one left for the viewer.",
+    date: "2026-12-30",
+    duration: "PT3M33S",
+  },
 ];
 
 const videoData = {
   "@context": "https://schema.org",
-  "@type": "VideoObject",
-  name: "HMT Test Preparation: introduction in Urdu",
-  description: "A short Urdu introduction to the HMT Test Preparation app for KPK teaching tests: lessons, maths step by step, past papers and timed tests.",
-  thumbnailUrl: "https://www.hmtfinancialservices.com/test-prep/video-cover.webp",
-  uploadDate: "2026-12-28T00:00:00+05:00",
-  duration: "PT2M34S",
-  inLanguage: "ur",
-  embedUrl: `https://www.youtube.com/embed/${VIDEO}`,
+  "@graph": videos.map((v) => ({
+    "@type": "VideoObject",
+    name: v.name,
+    description: v.description,
+    thumbnailUrl: `https://www.hmtfinancialservices.com${v.cover}`,
+    uploadDate: `${v.date}T00:00:00+05:00`,
+    duration: v.duration,
+    inLanguage: "ur",
+    embedUrl: `https://www.youtube.com/embed/${v.id}`,
+  })),
 };
 
 const steps = [
@@ -151,16 +170,18 @@ export default function TestPrepPage() {
       </section>
 
       <section id="video" className="scroll-mt-4 bg-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-x-12 gap-y-8 px-5 py-14 md:grid-cols-[0.8fr_1.2fr]">
-          <div>
-            <h2 className="text-3xl font-bold leading-[2.2]" style={ur}>ڈھائی منٹ میں ایپ دیکھ لیں</h2>
-            <p className="mt-2 text-lg leading-[2.4] text-[#3f544a]" style={ur}>ڈاؤن لوڈ کرنے سے پہلے اردو میں دیکھیں کہ اندر کیا ہے۔</p>
-            <ul className="mt-3 list-disc space-y-1 pr-6 text-lg leading-[2.3] marker:text-[#c98d4e]" style={ur}>
-              {inVideo.map((l) => <li key={l}>{l}</li>)}
-            </ul>
-            <a href={`https://youtu.be/${VIDEO}`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-lg leading-[2.2] text-[#17463b] underline underline-offset-8" style={ur}>یوٹیوب پر دیکھیں</a>
-          </div>
-          <div className="order-first md:order-none"><IntroVideo id={VIDEO} /></div>
+        <div className="mx-auto grid max-w-6xl gap-x-12 gap-y-14 px-5 py-14 md:grid-cols-2">
+          {videos.map((v) => (
+            <div key={v.id}>
+              <AppVideo id={v.id} cover={v.cover} title={v.title} />
+              <h2 className="mt-5 text-2xl font-bold leading-[2.2] sm:text-3xl sm:leading-[2.2]" style={ur}>{v.title}</h2>
+              <p className="mt-1 text-lg leading-[2.4] text-[#3f544a]" style={ur}>{v.text}</p>
+              <ul className="mt-2 list-disc space-y-1 pr-6 text-lg leading-[2.3] marker:text-[#c98d4e]" style={ur}>
+                {v.points.map((l) => <li key={l}>{l}</li>)}
+              </ul>
+              <a href={`https://youtu.be/${v.id}`} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-lg leading-[2.2] text-[#17463b] underline underline-offset-8" style={ur}>یوٹیوب پر دیکھیں</a>
+            </div>
+          ))}
         </div>
       </section>
 
