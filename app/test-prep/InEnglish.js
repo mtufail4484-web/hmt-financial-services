@@ -28,7 +28,7 @@ export default function InEnglish() {
             <ul className="mt-3">{TOPIC_PAGES.map((t) => <li key={t.key} className="border-b border-[#cddad2]"><Link href={`/test-prep/${t.slug}`} className="block py-2.5 hover:underline">{t.name} MCQs with notes</Link></li>)}</ul>
             <h3 className="mt-8 text-2xl font-bold">Guides</h3>
             <ul className="mt-3">
-              {[["free-mock-test", "Free ETEA mock test online"], ["how-to-prepare", "How to prepare for ETEA PST and other teaching tests"], ["choose-an-app", "Which app helps with ETEA preparation?"], ["sources", "Where our questions come from, and corrections"]].map(([s, t]) => <li key={s} className="border-b border-[#cddad2]"><Link href={`/test-prep/${s}`} className="block py-2.5 hover:underline">{t}</Link></li>)}
+              {[["free-mock-test", "Free ETEA mock test online"], ["how-to-prepare", "How to prepare for ETEA PST and other teaching tests"], ["videos/introduction", "Video: ETEA test preparation in Urdu"], ["videos/school-books-mcqs", "Video: ETEA MCQs from school books"], ["choose-an-app", "Which app helps with ETEA preparation?"], ["sources", "Where our questions come from, and corrections"]].map(([s, t]) => <li key={s} className="border-b border-[#cddad2]"><Link href={`/test-prep/${s}`} className="block py-2.5 hover:underline">{t}</Link></li>)}
             </ul>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import AppInfo, { JsonLd } from "../components/AppInfo";
+import AppInfo from "../components/AppInfo";
 import { pageFor } from "../../lib/testPrepPages";
 import InEnglish from "./InEnglish";
 import AppVideo from "./AppVideo";
@@ -67,44 +67,25 @@ const truth = [
   ["سیکنڈری اسکول ٹیچر کی پوسٹ", "اس پوسٹ کے دو پیپر وفاقی ٹیسٹ کے ہیں۔ خیبر پختونخوا کے پبلک سروس کمیشن کا کوئی اصل پیپر ہمیں نہیں ملا۔ انگریزی ادب اور تحریر کے سوال سرکاری نصاب دیکھ کر ہم نے خود لکھے ہیں۔ باقی مضمونوں میں دوسری پوسٹوں کے سوال بھی ہیں۔"],
 ];
 
+// Google gets the video details from the video's own page (lib/testPrepVideos.js)
 const videos = [
   {
     id: "FmN8IEPOvOg",
+    page: "/test-prep/videos/introduction",
     cover: "/test-prep/video-cover.webp",
     title: "ڈھائی منٹ میں ایپ دیکھ لیں",
     text: "ڈاؤن لوڈ کرنے سے پہلے دیکھیں کہ اندر کیا ہے۔",
     points: ["سبق، اور ہر جواب کی وجہ اردو میں", "ریاضی کا سوال تختے پر، قدم بہ قدم", "پچھلے پیپر، پورا ٹیسٹ اور غلطیوں کی کاپی"],
-    name: "HMT Test Preparation: introduction in Urdu",
-    description: "A short Urdu introduction to the HMT Test Preparation app for KPK teaching tests: lessons, maths step by step, past papers and timed tests.",
-    date: "2026-12-28",
-    duration: "PT2M34S",
   },
   {
     id: "9LrscF88P2I",
+    page: "/test-prep/videos/school-books-mcqs",
     cover: "/test-prep/books-video-cover.webp",
     title: "سکول کی کتابوں سے تیاری",
     text: "ساڑھے تین منٹ کی ویڈیو، پہلی سے بارہویں جماعت تک کی کتابوں پر۔",
     points: ["جماعت، مضمون اور باب چن کر سوال حل کرنا", "سائنس، تاریخ اور جغرافیہ کے تین سوال ساتھ حل کریں", "چوتھے سوال کا جواب آپ کمنٹ میں لکھیں"],
-    name: "ETEA preparation from school books, class 1 to 12, in Urdu",
-    description: "How to practise MCQs from class 1 to 12 school books in the HMT Test Preparation app, with three questions solved in Urdu and one left for the viewer.",
-    date: "2026-12-30",
-    duration: "PT3M33S",
   },
 ];
-
-const videoData = {
-  "@context": "https://schema.org",
-  "@graph": videos.map((v) => ({
-    "@type": "VideoObject",
-    name: v.name,
-    description: v.description,
-    thumbnailUrl: `https://www.hmtfinancialservices.com${v.cover}`,
-    uploadDate: `${v.date}T00:00:00+05:00`,
-    duration: v.duration,
-    inLanguage: "ur",
-    embedUrl: `https://www.youtube.com/embed/${v.id}`,
-  })),
-};
 
 const steps = [
   ["ڈاؤن لوڈ کریں", "پیلا بٹن دبائیں۔ فون پوچھے کہ فائل رکھنی ہے یا نہیں، تو رکھنے والا بٹن دبا دیں۔", "Download anyway"],
@@ -180,6 +161,7 @@ export default function TestPrepPage() {
                 {v.points.map((l) => <li key={l}>{l}</li>)}
               </ul>
               <a href={`https://youtu.be/${v.id}`} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-lg leading-[2.2] text-[#17463b] underline underline-offset-8" style={ur}>یوٹیوب پر دیکھیں</a>
+              <Link href={v.page} className="mr-6 mt-3 inline-block text-lg leading-[2.2] text-[#17463b] underline underline-offset-8" style={ur}>ویڈیو کی پوری بات لکھی ہوئی</Link>
             </div>
           ))}
         </div>
@@ -284,7 +266,6 @@ export default function TestPrepPage() {
       </section>
     </div>
     <InEnglish />
-    <JsonLd data={videoData} />
     <AppInfo slug="test-prep" />
     </>
   );

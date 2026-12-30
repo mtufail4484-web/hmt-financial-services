@@ -1,6 +1,7 @@
 import { APPS_INFO, SITE_URL } from "../lib/apps";
 import { POST_PAGES } from "../lib/testPrepPages";
 import { TOPIC_PAGES } from "../lib/testPrepTopics";
+import { VIDEOS } from "../lib/testPrepVideos";
 
 // The day the text of these pages last really changed. Google stops trusting the date
 // if it moves on every visit, so change it by hand only when a page changes.
@@ -19,6 +20,11 @@ export default function sitemap() {
     { url: `${SITE_URL}/apps`, lastModified: APPS_UPDATED },
     ...APPS_INFO.map((a) => ({ url: `${SITE_URL}/${a.slug}`, lastModified: APPS_UPDATED, images: [`${SITE_URL}${a.share}`] })),
     ...[...POST_PAGES, ...TOPIC_PAGES].map((p) => ({ url: `${SITE_URL}/test-prep/${p.slug}`, lastModified: APPS_UPDATED })),
+    ...VIDEOS.map((v) => ({
+      url: `${SITE_URL}/test-prep/videos/${v.slug}`,
+      lastModified: v.date,
+      videos: [{ title: v.h1, description: v.description, thumbnail_loc: `${SITE_URL}${v.cover}`, player_loc: `https://www.youtube.com/embed/${v.id}`, duration: v.seconds, publication_date: v.date }],
+    })),
     ...datedPages.map((path) => ({ url: `${SITE_URL}${path}`, lastModified: APPS_UPDATED })),
     ...otherPages.map((path) => ({ url: `${SITE_URL}${path}` })),
   ];

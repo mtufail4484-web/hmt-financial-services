@@ -695,6 +695,19 @@ export default function MeritCalculatorPage() {
         </section>
       </div>
 
+      <section className="mx-auto max-w-7xl px-4 pb-12 print:hidden">
+        <div className="rounded-3xl border border-slate-800 bg-slate-900 p-6">
+          <h2 className="text-xl font-black text-white">Raise your ETEA test marks</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">Your academic marks are fixed, but the test is worth 100 of the 200 marks for teaching posts. Practise with questions from real papers, each with the reason in Urdu.</p>
+          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-bold">
+            <Link href="/test-prep/free-mock-test" className="rounded-xl bg-amber-400 px-5 py-3 text-slate-950 hover:bg-amber-300">Free ETEA mock test</Link>
+            <Link href="/test-prep/pst-past-papers" className="py-2 text-amber-300 underline underline-offset-4">PST past papers</Link>
+            <Link href="/test-prep/ct-past-papers" className="py-2 text-amber-300 underline underline-offset-4">CT past papers</Link>
+            <Link href="/test-prep" className="py-2 text-amber-300 underline underline-offset-4">HMT Test Preparation app</Link>
+          </div>
+        </div>
+      </section>
+
       {/* RESULT BAR ON PHONES (room on the right for the assistant button) */}
       {!resultVisible && (
         <button
