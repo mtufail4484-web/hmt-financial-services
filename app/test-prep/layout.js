@@ -2,7 +2,7 @@ const SITE_URL = "https://www.hmtfinancialservices.com";
 
 const title = "HMT Test Preparation: ETEA PST, CT, SST MCQs and Mock Tests";
 const description =
-  "Prepare for ETEA teaching jobs in KPK: subject-wise MCQs, pedagogy, solved questions and mock tests for PST, CT, TT, AT, SST and more. Free pages and tests online, Android app free for 2 days, then Rs 1,500.";
+  "Prepare for ETEA teaching jobs in KPK: subject-wise MCQs, pedagogy, solved questions and mock tests for PST, CT, TT, AT, SST and more. Free pages and tests online, Android app free for 2 days, then Rs 1,000.";
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),

@@ -81,7 +81,7 @@ export default async function PostPage({ params }) {
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Download />
-            <p>2 days free, then Rs 1,500 once. Works offline.</p>
+            <p>2 days free, then Rs 1,000 once. Works offline.</p>
           </div>
         </div>
       </header>

@@ -61,7 +61,7 @@ export function AppBox() {
       <h2 className="text-2xl font-bold">Practise every day in the app</h2>
       <p className="mt-2 max-w-2xl leading-relaxed text-[#dcebe3]">Lessons from zero, maths step by step, and the reason for every answer in Urdu. The app keeps your wrong answers and asks them again.</p>
       <div className="mt-5 flex flex-wrap items-center gap-5"><Download /><Link href="/test-prep" className="py-2 underline underline-offset-4">See how the app works</Link></div>
-      <p className="mt-3">2 days free, then Rs 1,500 once for one Android phone.</p>
+      <p className="mt-3">2 days free, then Rs 1,000 once for one Android phone, or Rs 1,500 for two phones together.</p>
       <p className="mt-4 text-sm text-[#dcebe3]">This app is made by HMT. It is not connected with ETEA, KPPSC or any government department.</p>
     </section>
   );

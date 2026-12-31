@@ -6,14 +6,15 @@ const lead = "The rules for using this website, the free apps and the paid apps 
 export const metadata = infoMeta("/terms", "Terms of Use | HMT Financial & Digital Services", "Terms for the HMT website and apps: free and paid apps, how the HMT Test Preparation key works, limits of our practice material, and how to contact us.");
 
 export default function Terms() {
-  return <InfoPage path="/terms" h1="Terms of use" lead={lead} updated="28 December 2026" sections={[
+  return <InfoPage path="/terms" h1="Terms of use" lead={lead} updated="31 December 2026" sections={[
     ["Free and paid", <>
       <p>Pages on this website are free to read. Each app has its own page that says whether the app is free or paid. At present <Link href="/test-prep" className={link}>HMT Test Preparation</Link>, <Link href="/gas-khata" className={link}>Gas Khata</Link> and <Link href="/madrasa-manager" className={link}>Madrasa Manager</Link> are not free, or are free only for a trial.</p>
     </>],
     ["Buying HMT Test Preparation", <ul key="b">
       <li>All features work for 2 days without payment. Please use them to see whether the app suits you.</li>
-      <li>After that the price is Rs 1,500, paid once.</li>
-      <li>The key works on one phone only, the phone whose code you sent us. A new phone needs a new key.</li>
+      <li>After that the price is Rs 1,000 for one phone, paid once. Two people who buy together pay Rs 1,500 for two phones.</li>
+      <li>Without a key the app gives 10 questions a day after the trial. The rest opens with the key.</li>
+      <li>Each key works on one phone only, the phone whose code you sent us. A new phone needs a new key.</li>
       <li>Screenshots are off until the key is entered.</li>
       <li>If something goes wrong with a payment or a key, write to us on WhatsApp.</li>
     </ul>],
