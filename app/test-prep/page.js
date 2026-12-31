@@ -5,7 +5,7 @@ import InEnglish from "./InEnglish";
 import AppVideo from "./AppVideo";
 
 const APK = "/test-prep/HMT-Test-Preparation.apk";
-const VERSION = "3.6";
+const VERSION = "3.7";
 const SIZE = "2.3 MB";
 const BUY = "https://wa.me/923422981356?text=" + encodeURIComponent("السلام علیکم! مجھے ٹیسٹ کی تیاری والی ایپ کے بارے میں معلومات چاہییں۔\nHMT Test Preparation");
 const MISTAKE = "https://wa.me/923422981356?text=" + encodeURIComponent("HMT Test Preparation\nاس سوال میں غلطی لگ رہی ہے:\n");
@@ -42,8 +42,8 @@ const features = [
   },
   {
     img: "glance",
-    alt: "غزلوں اور ان کے شاعروں کا جدول",
-    title: "98 جدول، سب کچھ ایک نظر میں",
+    alt: "نویں جماعت کی نثر، نظموں، غزلوں اور ان کے لکھنے والوں کا جدول",
+    title: "99 جدول، سب کچھ ایک نظر میں",
     text: "نظمیں، غزلیں اور ان کے شاعر، غزوات، اکائیاں، فارمولے، تاریخیں اور کھیلوں کے میدان۔ جواب چھپا کر خود کو آزمائیں۔ تھوڑے وقت میں دہرائی کے لیے۔",
   },
   {
