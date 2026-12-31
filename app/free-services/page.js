@@ -6,8 +6,8 @@ export default function FreeServicesPage() {
   const freePortals = [
     {
       title: "HMT Urdu Writer — Free Android App",
-      subtitle: "Urdu Nastaleeq • PDF & Word • CV & Paper Formats • PDF Reader",
-      desc: "Write Urdu on your phone with a built-in keyboard, use ready CV, application and question paper formats, save as PDF or Word, and read all your PDFs. Works offline.",
+      subtitle: "Urdu Nastaleeq • PDF Editor • Book Covers • CV & Paper Formats",
+      desc: "Write Urdu on your phone with a built-in keyboard, use ready CV, application and question paper formats, edit and sign PDFs, make book covers and certificates, and save as PDF or Word. Works offline.",
       image: "/urdu-writer/share.png",
       link: "/urdu-writer",
       badge: "✍️ URDU WRITER APP",
