@@ -13,7 +13,7 @@ const checks = [
   ["Does it explain the answers?", "A bare answer key teaches you one question. A reason teaches you the next ten.", "A reason in simple Urdu with each answer, and steps for maths."],
   ["Can you trust the answers?", "Test the app with five questions whose answers you know. Look for a way to report mistakes.", "We prepared the answers ourselves and corrected many printed ones. A subject teacher has not yet reviewed all of them, and you can report a mistake on WhatsApp."],
   ["Is there a timed test?", "Ninety minutes for 100 questions is short. Practise with a clock.", "Tests of 100, 50 and 20 questions with a clock, and past papers with a clock."],
-  ["What does it cost, and what does it collect?", "Check the full price, adverts, and the permissions the app asks for.", "2 days free, then Rs 1,000 once for one phone, or Rs 1,500 for two phones together. Without a key, 10 questions a day stay free. No adverts, no registration, and the app has no internet permission."],
+  ["What does it cost, and what does it collect?", "Check the full price, adverts, and the permissions the app asks for.", "2 days free, then Rs 1,000 once for one phone, or Rs 1,500 for two phones together. Without a key, 10 questions a day stay free. No adverts and no registration. The app uses the internet once, to start the free days."],
   ["Does it run on your phone?", "Check the size, the Android version and whether it works without internet.", "Android 7 or newer, less than 3 MB, works offline. There is no iPhone version, and it is downloaded from our website, not from the Play Store."],
 ];
 

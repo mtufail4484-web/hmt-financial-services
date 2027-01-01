@@ -5,7 +5,7 @@ import { VIDEOS } from "../lib/testPrepVideos";
 
 // The day the text of these pages last really changed. Google stops trusting the date
 // if it moves on every visit, so change it by hand only when a page changes.
-const APPS_UPDATED = "2026-12-31";
+const APPS_UPDATED = "2027-01-01";
 
 const datedPages = ["/test-prep/free-mock-test", "/test-prep/how-to-prepare", "/test-prep/choose-an-app", "/test-prep/sources", "/about", "/privacy", "/terms"];
 

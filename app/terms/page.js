@@ -11,10 +11,10 @@ export default function Terms() {
       <p>Pages on this website are free to read. Each app has its own page that says whether the app is free or paid. At present <Link href="/test-prep" className={link}>HMT Test Preparation</Link>, <Link href="/gas-khata" className={link}>Gas Khata</Link> and <Link href="/madrasa-manager" className={link}>Madrasa Manager</Link> are not free, or are free only for a trial.</p>
     </>],
     ["Buying HMT Test Preparation", <ul key="b">
-      <li>All features work for 2 days without payment. Please use them to see whether the app suits you.</li>
+      <li>All features work for 2 days without payment, once for each phone. Installing the app again does not start the free days again. Please use them to see whether the app suits you.</li>
       <li>After that the price is Rs 1,000 for one phone, paid once. Two people who buy together pay Rs 1,500 for two phones.</li>
       <li>Without a key the app gives 10 questions a day after the trial. The rest opens with the key.</li>
-      <li>Each key works on one phone only, the phone whose code you sent us. A new phone needs a new key.</li>
+      <li>Each key works on one phone only, the phone whose code you sent us. A new phone needs a new key. If you install the app again on the same phone, the same key works again.</li>
       <li>Screenshots are off until the key is entered.</li>
       <li>If something goes wrong with a payment or a key, write to us on WhatsApp.</li>
     </ul>],

@@ -6,12 +6,12 @@ const lead = "What this website and our apps collect, where it goes, and how to 
 export const metadata = infoMeta("/privacy", "Privacy Policy | HMT Financial & Digital Services", "What the HMT website and HMT Test Preparation app collect, where it is stored, which services are used, and how to ask for your data to be corrected or deleted.");
 
 export default function Privacy() {
-  return <InfoPage path="/privacy" h1="Privacy policy" lead={lead} updated="28 December 2026" sections={[
+  return <InfoPage path="/privacy" h1="Privacy policy" lead={lead} updated="1 January 2027" sections={[
     ["Reading the website", <>
       <p>We use no advertising and no visitor tracking scripts. The website runs on Vercel, which keeps technical logs such as the address of the connection, as every web host does. Urdu fonts are loaded from Google Fonts, and some pages show YouTube videos, so your browser also contacts Google when you open them.</p>
       <p>When you download an app we add one to a counter. We do not record who downloaded it.</p>
     </>],
-    ["HMT Test Preparation app", <p key="t">The app has no internet permission, so it cannot send us anything. Your answers, mistakes and results stay on your phone. It asks for permission to show notifications, for the daily reminder. When you buy it, you send us the phone code on WhatsApp, and we see your WhatsApp number and that code.</p>],
+    ["HMT Test Preparation app", <p key="t">Your answers, mistakes and results stay on your phone. From version 3.8 the app contacts our website to start the 2 free days: it sends a one-way code made from the phone’s Android ID and how long the free days have already run. We keep that code with the day the free days began, so that they are given once for each phone. It is not your name, number or the code you send us when you buy. After that the app does not need the internet. Older versions have no internet permission. It asks for permission to show notifications, for the daily reminder. When you buy it, you send us the phone code on WhatsApp, and we see your WhatsApp number and that code.</p>],
     ["Online practice tests", <ul key="m">
       <li>The <Link href="/test-prep/free-mock-test" className={link}>free ETEA mock test</Link> needs no registration and saves nothing.</li>
       <li>The <Link href="/daily-quiz" className={link}>daily quiz</Link> keeps your streak in your own browser.</li>

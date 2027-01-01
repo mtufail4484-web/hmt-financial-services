@@ -111,6 +111,15 @@ service cloud.firestore {
         && request.resource.data.count == (resource == null ? 0 : resource.data.count) + 1;
     }
 
+    // HMT Test Preparation: when the free days began on a phone. Written once, never changed or deleted.
+    match /testPrepTrials/{phone} {
+      allow get: if true;
+      allow create: if phone.matches("^[0-9a-f]{32}$")
+        && request.resource.data.keys().hasOnly(["start"])
+        && request.resource.data.start is timestamp
+        && request.resource.data.start <= request.time;
+    }
+
     match /students/{userId} {
       allow read: if isUserOwner(userId) || isTeacher();
       allow create: if (isUserOwner(userId) && isSafeNewStudent(userId)) || isMasterOwner();
