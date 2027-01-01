@@ -3,7 +3,7 @@ import { JsonLd, breadcrumbs } from "../components/AppInfo";
 import { APPS_INFO, SITE_URL } from "../../lib/apps";
 
 const title = "Urdu Apps for Shops, Study and Home in Pakistan | HMT Apps (Free APK Download)";
-const description = `All ${APPS_INFO.length} HMT apps in one place: LPG shop, POS billing, milk shop, tailor, repair, instalments, committee, tuition, ETEA test preparation, Urdu writing and more. Most are free and work without internet.`;
+const description = `All ${APPS_INFO.length} HMT apps in one place: LPG shop, perfume shop, POS billing, milk shop, tailor, repair, instalments, committee, tuition, ETEA test preparation, Urdu writing and more. Most are free and work without internet.`;
 const images = ["/hmt-logo-new.png"];
 
 export const metadata = {

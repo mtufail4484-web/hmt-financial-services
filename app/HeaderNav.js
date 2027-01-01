@@ -20,6 +20,7 @@ const navLinks = [
   { href: "/committee", label: "🤝 Committee App" },
   { href: "/unzipper", label: "🗂️ ZIP Opener App" },
   { href: "/gas-khata", label: "🛢️ LPG Shop App" },
+  { href: "/khushboo", label: "🌹 Perfume Shop App" },
   { href: "/test-prep", label: "🎓 Teaching Test App" },
   { href: "/calculator", label: "🧮 HMT Calculator" },
   { href: "/computer-course", label: "Computer Course" },

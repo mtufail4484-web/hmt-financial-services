@@ -20,6 +20,7 @@ const groups = [
     ["/committee", "HMT Committee"],
     ["/unzipper", "HMT Unzipper"],
     ["/gas-khata", "Gas Khata for LPG shops"],
+    ["/khushboo", "HMT Khushboo for perfume shops"],
     ["/test-prep", "HMT Test Preparation"],
     ["/calculator", "HMT Calculator"],
   ] },

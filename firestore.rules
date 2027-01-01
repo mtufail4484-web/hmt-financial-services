@@ -106,7 +106,7 @@ service cloud.firestore {
     // app download counts: anyone can read, and can only add 1 at a time
     match /appDownloads/{app} {
       allow read: if true;
-      allow create, update: if app in ["gas-khata", "committee", "doodh", "darzi", "repair", "qist", "ghar", "tuition", "pos", "urdu-writer", "unzipper", "qaza", "test-prep"]
+      allow create, update: if app in ["gas-khata", "committee", "doodh", "darzi", "repair", "qist", "ghar", "tuition", "pos", "urdu-writer", "unzipper", "qaza", "test-prep", "khushboo"]
         && request.resource.data.keys().hasOnly(["count"])
         && request.resource.data.count == (resource == null ? 0 : resource.data.count) + 1;
     }

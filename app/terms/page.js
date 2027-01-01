@@ -6,9 +6,9 @@ const lead = "The rules for using this website, the free apps and the paid apps 
 export const metadata = infoMeta("/terms", "Terms of Use | HMT Financial & Digital Services", "Terms for the HMT website and apps: free and paid apps, how the HMT Test Preparation key works, limits of our practice material, and how to contact us.");
 
 export default function Terms() {
-  return <InfoPage path="/terms" h1="Terms of use" lead={lead} updated="31 December 2026" sections={[
+  return <InfoPage path="/terms" h1="Terms of use" lead={lead} updated="1 January 2027" sections={[
     ["Free and paid", <>
-      <p>Pages on this website are free to read. Each app has its own page that says whether the app is free or paid. At present <Link href="/test-prep" className={link}>HMT Test Preparation</Link>, <Link href="/gas-khata" className={link}>Gas Khata</Link> and <Link href="/madrasa-manager" className={link}>Madrasa Manager</Link> are not free, or are free only for a trial.</p>
+      <p>Pages on this website are free to read. Each app has its own page that says whether the app is free or paid. At present <Link href="/test-prep" className={link}>HMT Test Preparation</Link>, <Link href="/gas-khata" className={link}>Gas Khata</Link>, <Link href="/khushboo" className={link}>HMT Khushboo</Link> and <Link href="/madrasa-manager" className={link}>Madrasa Manager</Link> are not free, or are free only for a trial.</p>
     </>],
     ["Buying HMT Test Preparation", <ul key="b">
       <li>Lessons, questions, past papers and tests work for 2 days without payment, once for each phone. Of the At a glance tables one in each subject is open; the others open with the key. Installing the app again does not start the free days again. Please use them to see whether the app suits you.</li>
@@ -18,6 +18,7 @@ export default function Terms() {
       <li>Screenshots are off until the key is entered.</li>
       <li>If something goes wrong with a payment or a key, write to us on WhatsApp.</li>
     </ul>],
+    ["Buying HMT Khushboo", <p key="k">Everything works for 2 days without payment, once for each phone. After that you can still open your old bills, accounts and reports and take a backup; new entries need a key. Each key works on one phone only, and works again if you reinstall the app on that phone. The price is given on WhatsApp.</p>],
     ["Practice material", <>
       <p>Our questions, answers, notes and mock tests are for practice. We correct mistakes when we find them, but we cannot promise that every answer is right, that the same questions will come in your test, or that you will pass. <Link href="/test-prep/sources" className={link}>How we prepare and correct questions</Link>.</p>
       <p>We are not ETEA, KPPSC or a government office. For dates, eligibility, syllabus and results, the official notice is always right.</p>
