@@ -1,7 +1,7 @@
 const APK = "/khushboo/HMT-Khushboo.apk";
-const VERSION = "0.2.1";
+const VERSION = "0.2.2";
 const SIZE = "655 KB";
-const BUY = "https://wa.me/923422981356?text=" + encodeURIComponent("السلام علیکم! مجھے HMT Khushboo ایپ کی قیمت اور چابی کے بارے میں معلومات چاہییں۔");
+const BUY = "https://wa.me/923422981356?text=" + encodeURIComponent("السلام علیکم! مجھے HMT Khushboo ایپ خریدنی ہے، مدد چاہیے۔");
 const SHARE = "https://wa.me/?text=" + encodeURIComponent("عطر اور پرفیوم کی دکان کا پورا حساب موبائل میں\nhttps://www.hmtfinancialservices.com/khushboo");
 const ur = { fontFamily: "'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', serif" };
 
@@ -26,7 +26,7 @@ const steps = [
 ];
 
 const faqs = [
-  ["کیا یہ مفت ہے؟", "پہلے 2 دن مفت ہیں اور سب کچھ کھلا ہوتا ہے۔ اس کے بعد ایک چابی چاہیے جو ہم سے واٹس ایپ پر ملتی ہے۔ قیمت بھی وہیں پوچھ لیں۔"],
+  ["کیا یہ مفت ہے؟", "پہلے 2 دن مفت ہیں اور سب کچھ کھلا ہوتا ہے۔ اس کے بعد قیمت 1,500 روپے ہے، ایک فون کے لیے، صرف ایک بار۔ رقم بھیجنے کے اکاؤنٹ ایپ میں “مکمل ایپ” والے صفحے پر لکھے ہیں۔ رسید اور فون کا کوڈ واٹس ایپ پر بھیجیں، چابی وہیں ملتی ہے۔"],
   ["دو دن بعد میرے حساب کا کیا ہو گا؟", "آپ کا حساب محفوظ رہتا ہے۔ پرانے بل، کھاتے اور رپورٹ دیکھ سکتے ہیں اور بیک اپ بھی لے سکتے ہیں۔ نیا بل اور نیا اندراج چابی لگانے پر کھلتا ہے۔"],
   ["چابی کتنے فون پر چلتی ہے؟", "ایک چابی ایک فون کے لیے ہے۔ اسی فون پر ایپ دوبارہ لگائیں تو وہی چابی پھر چلے گی۔"],
   ["کیا انٹرنیٹ ضروری ہے؟", "صرف پہلی بار، مفت دن شروع کرنے کے لیے۔ اس کے بعد سارا کام انٹرنیٹ کے بغیر ہوتا ہے۔ بل واٹس ایپ پر بھیجنے کے لیے انٹرنیٹ چاہیے۔"],
@@ -74,7 +74,7 @@ export default function KhushbooPage() {
               <DownloadButton />
               <a href="#install" className="px-2 text-lg leading-[2.2] underline underline-offset-8" style={ur}>انسٹال کا طریقہ</a>
             </div>
-            <p className="mt-4 text-lg leading-[2.2]" style={ur}>2 دن مفت آزمائیں</p>
+            <p className="mt-4 text-lg leading-[2.2]" style={ur}>2 دن مفت آزمائیں، پھر 1,500 روپے صرف ایک بار</p>
             <p dir="ltr" className="text-right text-sm text-[#f0d9e4]">Version {VERSION} · {SIZE} · Android 7 or newer</p>
           </div>
           <Phone name="home" alt="ہوم سکرین جس میں آج کی فروخت، منافع، نقد اور اُدھار ہے" eager />
@@ -146,7 +146,7 @@ export default function KhushbooPage() {
           <h2 className="text-3xl font-bold leading-[2.2]" style={ur}>اپنی دکان پر 2 دن چلا کر دیکھیں</h2>
           <DownloadButton />
           <div className="flex flex-wrap justify-center gap-3">
-            <a href={BUY} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-white/60 px-5 py-2 leading-[2.2] transition hover:bg-white/10" style={ur}>قیمت اور چابی کے لیے واٹس ایپ کریں</a>
+            <a href={BUY} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-white/60 px-5 py-2 leading-[2.2] transition hover:bg-white/10" style={ur}>خریدنے یا مدد کے لیے واٹس ایپ کریں</a>
             <a href={SHARE} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-white/60 px-5 py-2 leading-[2.2] transition hover:bg-white/10" style={ur}>کسی دکان والے کو بھیجیں</a>
           </div>
         </div>

@@ -18,7 +18,7 @@ export default function Terms() {
       <li>Screenshots are off until the key is entered.</li>
       <li>If something goes wrong with a payment or a key, write to us on WhatsApp.</li>
     </ul>],
-    ["Buying HMT Khushboo", <p key="k">Everything works for 2 days without payment, once for each phone. After that you can still open your old bills, accounts and reports and take a backup; new entries need a key. Each key works on one phone only, and works again if you reinstall the app on that phone. The price is given on WhatsApp.</p>],
+    ["Buying HMT Khushboo", <p key="k">Everything works for 2 days without payment, once for each phone. After that you can still open your old bills, accounts and reports and take a backup; new entries need a key. Each key works on one phone only, and works again if you reinstall the app on that phone. The price is Rs 1,500 for one phone, paid once.</p>],
     ["Practice material", <>
       <p>Our questions, answers, notes and mock tests are for practice. We correct mistakes when we find them, but we cannot promise that every answer is right, that the same questions will come in your test, or that you will pass. <Link href="/test-prep/sources" className={link}>How we prepare and correct questions</Link>.</p>
       <p>We are not ETEA, KPPSC or a government office. For dates, eligibility, syllabus and results, the official notice is always right.</p>

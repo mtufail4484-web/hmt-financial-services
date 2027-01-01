@@ -4,7 +4,7 @@ const SITE_URL = "https://www.hmtfinancialservices.com";
 
 const title = "Perfume & Attar Shop App in Urdu | HMT Khushboo";
 const description =
-  "HMT Khushboo is an Android app for attar and perfume shops: sales by tola and ml, perfume mixing with the amount to pour, bottles, discounts, bills with your logo, customer khata and profit. Urdu and English, 2 days free.";
+  "HMT Khushboo is an Android app for attar and perfume shops: sales by tola and ml, perfume mixing with the amount to pour, bottles, discounts, bills with your logo, customer khata and profit. 2 days free, then Rs 1,500 once.";
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
