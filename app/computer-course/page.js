@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ADMISSION_BATCH } from "../../lib/batches";
 
 const YOUTUBE_PLAYLIST_ID = "PL7-zXwiLK4QpTLwRwytLdvhBJplS1lnhA";
 const YOUTUBE_PLAYLIST_URL = `https://www.youtube.com/playlist?list=${YOUTUBE_PLAYLIST_ID}`;
@@ -19,7 +20,7 @@ const portalFeatures = [
   "Student ID card and QR verification",
   "Announcements and student questions",
   "Certificate status",
-  "Upcoming AI course interest registration",
+  "Admission to Batch 2027, Computer Course with AI",
 ];
 
 export default function ComputerCourse() {
@@ -29,12 +30,15 @@ export default function ComputerCourse() {
         <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <div>
             <p className="text-xs font-black uppercase tracking-wide text-cyan-200">HMT Success Academy</p>
-            <h1 className="mt-3 text-3xl font-black leading-tight md:text-5xl">Free Computer Course</h1>
+            <h1 className="mt-3 text-3xl font-black leading-tight md:text-5xl">Computer Course</h1>
             <p className="mt-3 max-w-2xl text-sm font-semibold leading-relaxed text-slate-300 md:text-base">
-              Batch 02 is live. Students can watch lectures, track progress, submit practice work, ask questions, and manage course documents inside the HMT student portal.
+              Admission is open for Batch 2027, Computer Course with AI. {ADMISSION_BATCH.hint} Students can watch lectures, track progress, submit practice work, ask questions, and manage course documents inside the HMT student portal.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
-              <Link href="/portal" className="rounded-xl bg-cyan-300 px-5 py-3 text-sm font-black text-slate-950 hover:bg-cyan-200">
+              <Link href="/portal?admission=2027" className="rounded-xl bg-cyan-300 px-5 py-3 text-sm font-black text-slate-950 hover:bg-cyan-200">
+                Batch 2027 Admission Form
+              </Link>
+              <Link href="/portal" className="rounded-xl bg-white/10 px-5 py-3 text-sm font-black text-white hover:bg-white/15">
                 Go to Student Portal
               </Link>
               <Link href="/tools" className="rounded-xl bg-white/10 px-5 py-3 text-sm font-black text-white hover:bg-white/15">
@@ -54,9 +58,9 @@ export default function ComputerCourse() {
 
       <section className="mx-auto grid max-w-6xl gap-4 px-4 py-6 md:grid-cols-3">
         {[
-          ["Status", "Batch 02 Live", "Current students should continue from the student portal."],
+          ["Admission", "Batch 2027 Open", `${ADMISSION_BATCH.hint} Current students should continue from the student portal.`],
           ["Access", "Portal Based", "Lecture progress, assignments, questions, and cards are handled in one place."],
-          ["Next Course", "Artificial Intelligence", "AI basics, prompt writing, ChatGPT workflows, and productivity tools are coming next."],
+          ["New Course", "Computer Course with AI", "Word, Excel and PowerPoint, with AI basics, prompt writing and AI for office work."],
         ].map(([label, value, detail]) => (
           <div key={label} className="rounded-2xl border bg-white p-5 shadow-sm">
             <p className="text-[10px] font-black uppercase text-blue-600">{label}</p>
@@ -113,10 +117,13 @@ export default function ComputerCourse() {
         </div>
 
         <div className="rounded-3xl border border-cyan-200 bg-gradient-to-br from-slate-950 via-cyan-950 to-slate-900 p-5 text-white shadow-sm">
-          <p className="text-[10px] font-black uppercase tracking-wide text-cyan-200">Next Course</p>
-          <h2 className="mt-2 text-2xl font-black">Artificial Intelligence Course</h2>
+          <p className="text-[10px] font-black uppercase tracking-wide text-cyan-200">New Admission Open</p>
+          <h2 className="mt-2 text-2xl font-black">Batch 2027: Computer Course with AI</h2>
           <p className="mt-3 text-sm font-semibold leading-relaxed text-slate-200">
-            HMT Success Academy will introduce AI basics, prompt writing, ChatGPT workflows, AI for study, office work, freelancing, and digital productivity.
+            Learn Word, Excel and PowerPoint together with AI basics, prompt writing, ChatGPT workflows, and AI for study and office work.
+          </p>
+          <p className="mt-3 text-base font-black text-cyan-200">
+            {ADMISSION_BATCH.hint}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {["AI basics", "Prompt writing", "ChatGPT workflows", "Office productivity"].map((topic) => (
@@ -125,8 +132,8 @@ export default function ComputerCourse() {
               </span>
             ))}
           </div>
-          <Link href="/portal" className="mt-5 inline-block rounded-xl bg-cyan-300 px-4 py-3 text-sm font-black text-slate-950 hover:bg-cyan-200">
-            Register Interest in Portal
+          <Link href="/portal?admission=2027" className="mt-5 inline-block rounded-xl bg-cyan-300 px-4 py-3 text-sm font-black text-slate-950 hover:bg-cyan-200">
+            Open the Admission Form
           </Link>
         </div>
       </section>

@@ -57,6 +57,7 @@ import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import { applyAdminReview, getAdminReview } from "../../lib/adminReview";
 import { getLectureQuiz } from "../../lib/lectureQuizzes";
 import CertificateModal from "./CertificateModal";
+import { ADMISSION_BATCH, BATCHES, getBatch } from "../../lib/batches";
 import { buildLectureReminder, isReminderOpen } from "../../lib/lectureReminder";
 import { AdminHome, AdminShell, ApproveHomework, ConfirmLectures, PersonRow, StudentCard } from "./AdminPanel";
 import { QUIZ_PASS_RATIO } from "./LectureQuiz";
@@ -105,11 +106,10 @@ const DEFAULT_COURSE = {
 };
 const OFFICE_2021_URL = "https://drive.google.com/file/d/11-Qk552kmKxK56-TWgi5afMQQv9Ej40O/view";
 const NEXT_COURSE = {
-  title: "Artificial Intelligence Course",
-  status: "Coming Soon",
-  description:
-    "Our next HMT Success Academy course will introduce students to AI tools, prompt writing, productivity workflows, and responsible use of artificial intelligence.",
-  topics: ["AI basics", "Prompt writing", "ChatGPT workflows", "AI for study and office work"],
+  title: "Batch 2027: Computer Course with AI",
+  status: "New admission open",
+  terms: ADMISSION_BATCH.hint,
+  topics: ["Word, Excel and PowerPoint", "AI basics", "Prompt writing", "AI for study and office work"],
 };
 
 const GENERAL_LECTURE_QUIZ = {
@@ -314,6 +314,7 @@ export default function PortalPage() {
   const [fatherName, setFatherName] = useState("");
   const [dob, setDob] = useState("");
   const [education, setEducation] = useState("");
+  const [batchId, setBatchId] = useState(ADMISSION_BATCH.id);
   const [phone, setPhone] = useState("");
   const [city, setCity] = useState("");
   const [device, setDevice] = useState("Mobile");
@@ -1278,7 +1279,7 @@ export default function PortalPage() {
     applicationCategory: "EducationalApplication",
     operatingSystem: "Web",
     description:
-      "Student learning portal for HMT Success Academy computer course lectures, assignments, progress tracking, student cards, certificate status, and upcoming AI course updates.",
+      "Student learning portal for HMT Success Academy computer course lectures, assignments, progress tracking, student cards, certificate status, and admission to Batch 2027, Computer Course with AI.",
     provider: {
       "@type": "EducationalOrganization",
       name: "HMT Success Academy",
@@ -1523,12 +1524,12 @@ export default function PortalPage() {
       name: merged.name || "",
       rollNo: normalizeRollNo(merged.rollNo),
       accountStatus: merged.accountStatus || "active",
-      course: "Free Computer Course 2026",
+      course: getBatch(merged).course,
       updatedAt: new Date().toISOString(),
       certificateIssued: merged.certificateIssued || false,
       certificateIssuedAt: merged.certificateIssuedAt || "",
       certificateId: merged.certificateId || "",
-      courseModules: ["MS Word", "Excel", "PowerPoint"],
+      courseModules: getBatch(merged).modules,
     };
   };
 
@@ -1770,9 +1771,9 @@ export default function PortalPage() {
       ctx.lineWidth = 6;
       ctx.strokeStyle = "#8a5a05";
       ctx.stroke();
-      drawText(ctx, "FOUNDING", 0, -25, { color: navy, size: 20, weight: "900", align: "center" });
+      drawText(ctx, getBatch(user).badge, 0, -25, { color: navy, size: 20, weight: "900", align: "center" });
       drawText(ctx, "BATCH", 0, 3, { color: navy, size: 20, weight: "900", align: "center" });
-      drawText(ctx, "2026", 0, 52, { color: navy, size: 44, weight: "900", align: "center" });
+      drawText(ctx, getBatch(user).id, 0, 52, { color: navy, size: 44, weight: "900", align: "center" });
       ctx.fillStyle = navy;
       ctx.fillRect(-18, 78, 12, 95);
       ctx.fillRect(6, 78, 12, 95);
@@ -1816,7 +1817,7 @@ export default function PortalPage() {
         ["STUDENT ID", user?.rollNo || "C-26-HMT000"],
         ["FATHER NAME", user?.fatherName || "N/A"],
         ["CITY", user?.city || "Pakistan"],
-        ["COURSE", "Free Computer Course 2026"],
+        ["COURSE", getBatch(user).course],
         ["DOMAIN", "Computer Sciences"],
         ["STATUS", "Active Student"],
       ];
@@ -2067,6 +2068,7 @@ export default function PortalPage() {
         no: index + 1,
         name: student.name || "N/A",
         rollNo: student.rollNo || "N/A",
+        batch: getBatch(student).id,
         email: student.email || "N/A",
         phone: student.phoneNumber || "N/A",
         city: student.city || "N/A",
@@ -2088,6 +2090,7 @@ export default function PortalPage() {
       "#",
       "Name",
       "Roll No",
+      "Batch",
       "Email",
       "Phone",
       "City",
@@ -2186,6 +2189,7 @@ export default function PortalPage() {
             <td>${index + 1}</td>
             <td>${escapeHtml(student.name || "N/A")}</td>
             <td>${escapeHtml(student.rollNo || "N/A")}</td>
+            <td>${getBatch(student).id}</td>
             <td>${escapeHtml(student.email || "N/A")}</td>
             <td>${escapeHtml(student.phoneNumber || "N/A")}</td>
             <td>${escapeHtml(student.city || "N/A")}</td>
@@ -2231,6 +2235,7 @@ export default function PortalPage() {
                 <th>#</th>
                 <th>Name</th>
                 <th>Roll No</th>
+                <th>Batch</th>
                 <th>Email</th>
                 <th>Phone</th>
                 <th>City</th>
@@ -3282,7 +3287,7 @@ export default function PortalPage() {
         assignments: student.assignments || [],
         uploadedDocuments: student.uploadedDocuments || [],
         courseInformation: {
-          courseTitle: student.courseTitle || "Free Computer Course 2026",
+          courseTitle: student.courseTitle || getBatch(student).course,
           courseStatus: student.courseStatus || "",
           className: student.className || "",
         },
@@ -3336,6 +3341,7 @@ export default function PortalPage() {
       const studentsCsvHeader = [
         "uid",
         "rollNo",
+        "batch",
         "name",
         "email",
         "phoneNumber",
@@ -3354,6 +3360,7 @@ export default function PortalPage() {
       const studentsCsvRows = studentRecords.map((student) => [
         student.uid || "",
         student.rollNo || "",
+        getBatch(student).id,
         student.name || "",
         student.email || "",
         student.phoneNumber || "",
@@ -3400,7 +3407,7 @@ export default function PortalPage() {
 
     const existingInterest = allAiInterests.find((item) => item.studentId === user.uid || item.id === user.uid);
     if (existingInterest) {
-      alert("Your AI course interest is already registered. Academy admin will contact you.");
+      alert("Your name is already on the list. The academy will contact you.");
       return;
     }
 
@@ -3420,9 +3427,9 @@ export default function PortalPage() {
         createdAt: now,
         updatedAt: now,
       });
-      alert("Your interest for the AI course has been registered.");
+      alert("Your name is on the list for Batch 2027, Computer Course with AI. The academy will contact you.");
     } catch (err) {
-      alert("Could not register AI course interest: " + err.message);
+      alert("Could not add your name: " + err.message);
     } finally {
       setAiInterestSubmitting(false);
     }
@@ -3632,7 +3639,8 @@ export default function PortalPage() {
           }
         });
 
-        const rollNo = `C-26-HMT${String(nextSequence).padStart(3, "0")}`;
+        const batch = BATCHES.find((item) => item.id === batchId) || ADMISSION_BATCH;
+        const rollNo = `${batch.rollPrefix}${String(nextSequence).padStart(3, "0")}`;
 
         let photoURL = "";
         let photoDataURL = "";
@@ -3648,6 +3656,7 @@ export default function PortalPage() {
         const studentData = {
           uid: currentUser.uid,
           rollNo,
+          batch: batch.id,
           name: fullName,
           fatherName,
           email,
@@ -3674,7 +3683,7 @@ export default function PortalPage() {
         await upsertPublicStudentVerification(studentData);
         setUser(studentData);
 
-        alert(`Account created successfully! Roll No: ${rollNo}\n\n${emailVerificationNotice}`);
+        alert(`Account created successfully! Roll No: ${rollNo}\n\n${batch.fee ? `${batch.course}\nFee: ${batch.fee} for the whole course. To pay, write to us on WhatsApp: 0342 2981356\nStarts: ${batch.starts}\n\n` : ""}${emailVerificationNotice}`);
         setIsSignUp(false);
         setEmail("");
         setPassword("");
@@ -3682,6 +3691,7 @@ export default function PortalPage() {
         setFatherName("");
         setDob("");
         setEducation("");
+        setBatchId(ADMISSION_BATCH.id);
         setPhone("");
         setCity("");
         setHeardAboutUs("");
@@ -4611,8 +4621,8 @@ export default function PortalPage() {
         uid: student.uid,
         rollNo: cleanRollNo,
         name: student.name || "Student",
-        course: "Free Computer Course 2026",
-        courseModules: ["MS Word", "Excel", "PowerPoint"],
+        course: getBatch(student).course,
+        courseModules: getBatch(student).modules,
         certificateIssuedAt,
         status: "valid",
         updatedAt: now,
@@ -4860,7 +4870,8 @@ export default function PortalPage() {
     && getPendingLectures(student).length > 0;
 
   const getLectureReminder = (student) => {
-    if (!isReminderOpen() || !hasLecturesLeft(student)) return "";
+    // The message is about the Batch 2026 certificate deadline
+    if (!isReminderOpen() || getBatch(student).id !== "2026" || !hasLecturesLeft(student)) return "";
     const pending = getPendingLectures(student);
     return buildLectureReminder({ name: student.name, pending, completed: courseVideos.length - pending.length });
   };
@@ -4976,6 +4987,7 @@ export default function PortalPage() {
         (adminFilter === "pending" && studentStats.pendingReview > 0) ||
         (adminFilter === "completed" && studentStats.completed >= courseVideos.length && courseVideos.length > 0) ||
         (adminFilter === "ready" && isReadyForCertificate(s, studentStats)) ||
+        (adminFilter === `batch${getBatch(s).id}`) ||
         (adminFilter === "left" && hasLecturesLeft(s)) ||
         (adminFilter === "rejected" && studentStats.rejected > 0) ||
         (adminFilter === "active" && (studentStats.completed > 0 || studentStats.submitted > 0)) ||
@@ -5217,7 +5229,7 @@ export default function PortalPage() {
                     { label: "Lectures to confirm", count: unconfirmedLectures.length, onOpen: () => showStudents("all") },
                     { label: "Questions to answer", count: unansweredQuestions, onOpen: () => { setForumFilter("unanswered"); setAdminSubTab("questions"); } },
                     { label: "Ready for a certificate", count: studentsReadyForCertificate, onOpen: () => showStudents("ready") },
-                    { label: "New names for the AI course", count: pendingAiInterests, onOpen: () => setAdminSubTab("ai") },
+                    { label: "New names for Batch 2027", count: pendingAiInterests, onOpen: () => setAdminSubTab("ai") },
                   ]}
                   numbers={[
                     { label: "Students", value: adminStats.totalStudents, detail: `From ${uniqueCities.length} ${uniqueCities.length === 1 ? "city" : "cities"}`, onOpen: () => showStudents("all") },
@@ -5293,6 +5305,7 @@ export default function PortalPage() {
                     <div className="flex flex-wrap gap-2">
                       {[
                         ["all", "All", adminStats.totalStudents],
+                        ...BATCHES.map((batch) => [`batch${batch.id}`, `Batch ${batch.id}`, allStudents.filter((s) => getBatch(s).id === batch.id).length]),
                         ["pending", "Homework to check"],
                         ["ready", "Ready for certificate", studentsReadyForCertificate],
                         ["left", "Lectures left", allStudents.filter(hasLecturesLeft).length],
@@ -5535,7 +5548,7 @@ export default function PortalPage() {
                 </div>
               ) : adminSubTab === "ai" ? (
                 <div className={`${card} p-4 sm:p-5`}>
-                  <p className="text-base text-[#43536c]">{allAiInterests.length} students want to join the AI course. {pendingAiInterests} are not contacted yet.</p>
+                  <p className="text-base text-[#43536c]">{allAiInterests.length} portal students want to join Batch 2027, Computer Course with AI. New students who chose it in the form are under Students, Batch 2027. {pendingAiInterests} are not contacted yet.</p>
                   <ul className="mt-2 divide-y divide-[#e3ebf6]">
                     {allAiInterests.map((interest) => (
                       <PersonRow
@@ -6463,7 +6476,7 @@ export default function PortalPage() {
             onOpenCard={() => setShowCardModal(true)}
             onEditProfile={openProfileEditor}
             onInstall={handleInstallPortal}
-            nextCourse={NEXT_COURSE}
+            nextCourse={getBatch(user).id === ADMISSION_BATCH.id ? null : NEXT_COURSE}
             aiInterest={currentAiInterest}
             aiSaving={aiInterestSubmitting}
             onAiInterest={handleRegisterAiInterest}
@@ -6862,9 +6875,9 @@ export default function PortalPage() {
                         <div className="absolute -bottom-11 right-10 h-16 w-5 bg-[#031735] border-x border-[#d99a1a]" />
                         <div className="relative flex h-full w-full flex-col items-center justify-center rounded-full border-2 border-[#8a5a05] bg-gradient-to-br from-[#fff7bd] via-[#f6c94a] to-[#d59a1e] text-center font-black">
                           <span className="text-xs leading-none">*</span>
-                          <span className="text-xs leading-tight">FOUNDING</span>
+                          <span className="text-xs leading-tight">{getBatch(user).badge}</span>
                           <span className="text-xs leading-tight">BATCH</span>
-                          <span className="text-4xl leading-none">2026</span>
+                          <span className="text-4xl leading-none">{getBatch(user).id}</span>
                           <span className="text-[10px] leading-none">* * *</span>
                         </div>
                       </div>
@@ -6896,7 +6909,7 @@ export default function PortalPage() {
                           ["STUDENT ID", user.rollNo || "C-26-HMT000", "card"],
                           ["FATHER NAME", user.fatherName || "N/A", "user"],
                           ["CITY", user.city || "Pakistan", "pin"],
-                          ["COURSE", "Free Computer Course 2026", "book"],
+                          ["COURSE", getBatch(user).course, "book"],
                           ["DOMAIN", "Computer Sciences", "screen"],
                         ].map(([label, value, icon]) => (
                           <div key={label} className="grid grid-cols-[34px_145px_1fr] items-center border-b border-dashed border-slate-300 py-1 last:border-b-0">
@@ -7294,7 +7307,7 @@ export default function PortalPage() {
           ["WhatsApp channel", WHATSAPP_CHANNEL_URL],
           ["Get help", WHATSAPP_CONTACT_URL],
         ]}
-        form={{ email, password, fullName, fatherName, dob, education, phone, city, device, heardAboutUs }}
+        form={{ batch: batchId, email, password, fullName, fatherName, dob, education, phone, city, device, heardAboutUs }}
         set={{
           email: setEmail,
           password: setPassword,
@@ -7302,6 +7315,7 @@ export default function PortalPage() {
           fatherName: setFatherName,
           dob: setDob,
           education: setEducation,
+          batch: setBatchId,
           phone: setPhone,
           city: setCity,
           device: setDevice,

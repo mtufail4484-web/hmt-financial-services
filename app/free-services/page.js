@@ -197,7 +197,7 @@ export default function FreeServicesPage() {
     },
     {
       title: "Free Live Computer Course",
-      subtitle: "Batch 02 Live • MS Office • CV Making",
+      subtitle: "Free lectures • Batch 2027 with AI: Rs 500",
       desc: "Comprehensive computer training including Windows basics, Word, Excel, PowerPoint, CV creation, and office productivity skills with progress tracking.",
       image: "/computer-course.webp",
       link: "/computer-course",

@@ -1,5 +1,6 @@
 "use client";
 
+import { getBatch } from "../../lib/batches";
 import { useState } from "react";
 import { ROLES } from "../../lib/roles";
 import { Avatar, card, Icon, primaryButton, ProgressBar, quietButton, shortDate, whatsAppLink } from "./ui";
@@ -20,7 +21,7 @@ const GROUPS = [
     ["rollno_slips", "Roll number slips", "ticket", "Add slip links"],
   ]],
   ["Academy", [
-    ["ai", "AI course list", "spark", "Students who are interested"],
+    ["ai", "Batch 2027 list", "spark", "Old students who want to join"],
     ["staff", "Staff and roles", "shield", "Teachers and admins"],
     ["safety", "Backup and security", "award", "Backup, 2FA, records"],
   ]],
@@ -207,7 +208,7 @@ export function StudentCard({ student, role, canChangeRole, onRole, stats, total
           <Avatar person={student} />
           <div className="min-w-0">
             <h3 className="text-base font-bold leading-tight">{student.name || "No name"}</h3>
-            <p className="text-sm text-[#51617a]"><span className="font-bold text-[#0b4fb3]">{student.rollNo}</span>{student.city ? ` · ${student.city}` : ""}</p>
+            <p className="text-sm text-[#51617a]"><span className="font-bold text-[#0b4fb3]">{student.rollNo}</span>{` · Batch ${getBatch(student).id}`}{student.city ? ` · ${student.city}` : ""}</p>
             <p className="mt-1 flex flex-wrap gap-1.5 text-sm font-bold empty:hidden">
               {status && <span className="rounded-full bg-[#fdecec] px-2.5 py-0.5 text-[#8f1a1a]">{status}</span>}
               {role !== ROLES.STUDENT && <span className="rounded-full bg-[#dfeafa] px-2.5 py-0.5 text-[#0b2c5f]">{ROLE_NAMES[role]}</span>}

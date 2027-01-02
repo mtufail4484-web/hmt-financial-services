@@ -151,6 +151,11 @@ export default function VerifyStudentPage() {
                         <div className="bg-[#031735] text-amber-300 font-black rounded-lg py-1.5 px-1 text-[10px] sm:text-[11px] border border-amber-400/40 shadow-xs">
                           POWERPOINT
                         </div>
+                        {student.courseModules?.includes("AI Tools") && (
+                          <div className="col-span-3 bg-[#031735] text-amber-300 font-black rounded-lg py-1.5 px-1 text-[10px] sm:text-[11px] border border-amber-400/40 shadow-xs">
+                            AI TOOLS
+                          </div>
+                        )}
                       </div>
                     </div>
                     <div className="flex justify-between gap-4 text-slate-600 items-center">

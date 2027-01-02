@@ -412,14 +412,15 @@ export default function StudentPortal(props) {
 
               <CertificateCard {...{ hasCertificate, canOpenCertificate, certificateRecordId, onOpenCertificate, completedCount, total, left, progressPercent }} />
 
-              <section aria-label="Next course" className={`${card} p-4 sm:p-5`}>
+              {nextCourse && <section aria-label="Next course" className={`${card} p-4 sm:p-5`}>
                 <p className="text-sm font-bold text-[#7a5a00]">{nextCourse.status}</p>
                 <h2 className="text-lg font-extrabold">{nextCourse.title}</h2>
                 <p className="mt-1 text-base text-[#43536c]">{nextCourse.topics.join(", ")}.</p>
+                <p className="mt-1 text-base font-bold">{nextCourse.terms}</p>
                 {aiInterest
                   ? <p className={`mt-3 rounded-xl border px-4 py-3 text-base font-semibold ${NOTICE_TONES.green}`}>{aiInterest.contacted ? "The academy has contacted you." : "Your name is on the list. The academy will contact you."}</p>
                   : <button type="button" onClick={onAiInterest} disabled={aiSaving} className={`${primaryButton} mt-3 w-full`}>{aiSaving ? "Saving..." : "Add my name to the list"}</button>}
-              </section>
+              </section>}
             </div>
 
             <div className="space-y-4">

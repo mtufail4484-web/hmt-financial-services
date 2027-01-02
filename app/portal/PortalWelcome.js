@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { APPS_INFO } from "../../lib/apps";
+import { ADMISSION_BATCH, BATCHES } from "../../lib/batches";
 import { validateDateOfBirth, validateEmail, validateName, validatePassword, validatePhone } from "../../lib/validation";
 
 // What a visitor sees at /portal before signing in: the sign in and new student
@@ -149,6 +150,9 @@ function AuthCard({ form, set, isSignUp, setIsSignUp, error, notice, clearMessag
           <p className="text-sm font-semibold text-[#43536c]">{step === 1 ? "Step 1 of 2: your name and sign in details" : "Step 2 of 2: a little about you"}</p>
           {step === 1 ? (
             <>
+              <Field as="select" label="Admission for batch" hint={BATCHES.find((b) => b.id === form.batch)?.hint} {...bind("batch")}>
+                {BATCHES.map((b) => <option key={b.id} value={b.id}>{b.option}</option>)}
+              </Field>
               <Field label="Full name" type="text" autoComplete="name" {...bind("fullName")} />
               <Field label="Father's name" type="text" autoComplete="off" {...bind("fatherName")} />
               <Field label="WhatsApp number" type="tel" autoComplete="tel" placeholder="0300 1234567" {...bind("phone")} />
@@ -175,7 +179,7 @@ function AuthCard({ form, set, isSignUp, setIsSignUp, error, notice, clearMessag
                   <Field label="How did you hear about us?" type="text" {...bind("heardAboutUs")} />
                 </div>
               </details>
-              <button type="submit" disabled={loading} className={primaryButton}>{loading ? "Creating your account..." : "Create free account"}</button>
+              <button type="submit" disabled={loading} className={primaryButton}>{loading ? "Creating your account..." : "Send admission form"}</button>
               <button type="button" disabled={loading} onClick={() => goToStep(1)} className="w-full py-2 text-sm font-bold text-[#0b4fb3] hover:underline">Back to step 1</button>
             </>
           )}
@@ -249,6 +253,13 @@ function AppIcon({ app, size }) {
 
 export default function PortalWelcome({ checking, logo, lectures, playlistUrl, channels, setIsSignUp, clearMessages, ...auth }) {
   const cardRef = useRef(null);
+  // Links such as /portal?admission=2027 open the new student form
+  useEffect(() => {
+    if (checking || !new URLSearchParams(window.location.search).has("admission")) return;
+    setIsSignUp(true);
+    cardRef.current?.scrollIntoView({ block: "start" });
+  }, [checking, setIsSignUp]);
+
   const join = () => {
     setIsSignUp(true);
     clearMessages();
@@ -266,6 +277,11 @@ export default function PortalWelcome({ checking, logo, lectures, playlistUrl, c
             </div>
             <h1 className="mt-6 max-w-xl text-3xl font-bold leading-tight sm:text-5xl sm:leading-[1.12]">Learn computer free, from the first lesson</h1>
             <p lang="ur" dir="rtl" className="mt-4 max-w-xl text-right text-2xl leading-[2.1] text-[#ffd75e] lg:text-left" style={ur}>مفت کمپیوٹر کورس، گھر بیٹھے سیکھیں</p>
+            <button type="button" onClick={join} className="mt-5 block w-full max-w-lg rounded-xl bg-[#ffd75e] px-5 py-3.5 text-left text-[#0a2550] transition hover:bg-[#ffe28a]">
+              <span className="block text-sm font-bold">New admission open</span>
+              <span className="block text-xl font-extrabold leading-snug">Batch 2027: Computer Course with AI</span>
+              <span className="mt-1 block font-semibold">{ADMISSION_BATCH.hint}</span>
+            </button>
             <ul className="mt-5 hidden max-w-lg space-y-3 text-lg leading-relaxed text-[#d5e2f5] lg:block">
               <li>Word, Excel, PowerPoint and CV making on video</li>
               <li>Your progress is saved after every lecture</li>
