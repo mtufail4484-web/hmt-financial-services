@@ -58,7 +58,7 @@ import { applyAdminReview, getAdminReview } from "../../lib/adminReview";
 import { getLectureQuiz } from "../../lib/lectureQuizzes";
 import CertificateModal from "./CertificateModal";
 import { buildLectureReminder, isReminderOpen } from "../../lib/lectureReminder";
-import { AdminHome, AdminShell, ConfirmLectures, PersonRow, StudentCard } from "./AdminPanel";
+import { AdminHome, AdminShell, ApproveHomework, ConfirmLectures, PersonRow, StudentCard } from "./AdminPanel";
 import { QUIZ_PASS_RATIO } from "./LectureQuiz";
 import PortalWelcome from "./PortalWelcome";
 import StudentPortal from "./StudentPortal";
@@ -484,6 +484,7 @@ export default function PortalPage() {
   const [manualCompletionSaving, setManualCompletionSaving] = useState("");
   const [confirmingLectures, setConfirmingLectures] = useState(false);
   const [lastConfirmed, setLastConfirmed] = useState([]); // so that one click can also be undone
+  const [lastApproved, setLastApproved] = useState([]);
   const [aiInterestSubmitting, setAiInterestSubmitting] = useState(false);
   const [syncingVerificationRecords, setSyncingVerificationRecords] = useState(false);
   const [studentLoadError, setStudentLoadError] = useState("");
@@ -4685,27 +4686,102 @@ export default function PortalPage() {
   };
 
   // Writes only the admin's own record of each lecture; the student's progress stays as it is
-  const saveLectureConfirmations = async (items, confirmed) => {
-    const review = {
-      lectureConfirmed: confirmed,
-      lectureConfirmedAt: confirmed ? new Date().toISOString() : "",
-      lectureConfirmedBy: confirmed ? user?.email || ADMIN_EMAIL : "",
-    };
+  const saveReviews = async (items) => {
     const byStudent = new Map();
     items.forEach((item) => byStudent.set(item.uid, [...(byStudent.get(item.uid) || []), item]));
     const withReviews = (student) =>
-      (byStudent.get(student?.uid) || []).reduce((result, item) => withAdminReview(result, item.courseId, item.lectureId, review), student);
+      (byStudent.get(student?.uid) || []).reduce((result, item) => withAdminReview(result, item.courseId, item.lectureId, item.review), student);
 
     const entries = [...byStudent];
     for (let start = 0; start < entries.length; start += 200) {
       const batch = writeBatch(db);
       entries.slice(start, start + 200).forEach(([uid, lectures]) => {
-        batch.update(doc(db, "students", uid), Object.assign({}, ...lectures.map((item) => getAdminReviewUpdates(item.courseId, item.lectureId, review))));
+        batch.update(doc(db, "students", uid), Object.assign({}, ...lectures.map((item) => getAdminReviewUpdates(item.courseId, item.lectureId, item.review))));
       });
       await batch.commit();
     }
     setAllStudents((prev) => prev.map(withReviews));
     setAdminAssignmentStudent((prev) => (prev ? withReviews(prev) : prev));
+  };
+
+  const saveLectureConfirmations = (items, confirmed) => {
+    const review = {
+      lectureConfirmed: confirmed,
+      lectureConfirmedAt: confirmed ? new Date().toISOString() : "",
+      lectureConfirmedBy: confirmed ? user?.email || ADMIN_EMAIL : "",
+    };
+    return saveReviews(items.map((item) => ({ ...item, review })));
+  };
+
+  // Homework that was sent and has no decision yet
+  const getWaitingHomework = (student, courseId = selectedCourseId) =>
+    courseVideos.flatMap((lecture) => {
+      const progress = getReviewedProgress(student, courseId, lecture);
+      const sent = progress.homeworkDone || progress.homeworkFileURL || progress.homeworkNeedsManualReview;
+      if (!sent || progress.homeworkConfirmed || progress.homeworkRejected) return [];
+      return [{
+        uid: student.uid,
+        courseId,
+        lectureId: lecture.id,
+        hasFile: isValidSubmissionUrl(progress.homeworkFileURL),
+        homeworkUploadedAt: progress.homeworkUploadedAt || "",
+        homeworkFileURL: progress.homeworkFileURL || "",
+        before: student.adminReviews?.[courseId]?.[lecture.id] || {},
+      }];
+    });
+
+  const handleApproveHomework = async (items) => {
+    if (!requireBackupBeforeAdminMutation("approve homework")) return;
+    if (!items.length || confirmingLectures) return;
+
+    const students = new Set(items.map((item) => item.uid)).size;
+    const noFile = items.filter((item) => !item.hasFile).length;
+    const question = [
+      `Approve ${items.length} homework of ${students} ${students === 1 ? "student" : "students"} without opening the files?`,
+      noFile ? `${noFile} of them ${noFile === 1 ? "has" : "have"} no file, because the upload did not work.` : "",
+      "The students will see that their homework is approved.",
+    ].filter(Boolean).join("\n\n");
+    if (!confirm(question)) return;
+
+    setConfirmingLectures(true);
+    try {
+      const now = new Date().toISOString();
+      // The decision names the exact upload, so a newer file sent meanwhile stays waiting
+      await saveReviews(items.map((item) => ({
+        ...item,
+        review: {
+          homeworkStatus: "approved",
+          homeworkFeedback: "Approved by academy instructor.",
+          homeworkUploadedAt: item.homeworkUploadedAt,
+          homeworkFileURL: item.homeworkFileURL,
+          homeworkReviewedAt: now,
+          homeworkReviewedBy: user?.email || ADMIN_EMAIL,
+        },
+      })));
+      setLastApproved(items);
+    } catch (err) {
+      await fetchStudents();
+      alert("Could not approve all the homework: " + err.message);
+    } finally {
+      setConfirmingLectures(false);
+    }
+  };
+
+  const handleUndoApproveHomework = async () => {
+    if (confirmingLectures) return;
+    setConfirmingLectures(true);
+    try {
+      const fields = ["homeworkStatus", "homeworkFeedback", "homeworkUploadedAt", "homeworkFileURL", "homeworkReviewedAt", "homeworkReviewedBy"];
+      await saveReviews(lastApproved.map((item) => ({
+        ...item,
+        review: Object.fromEntries(fields.map((field) => [field, item.before[field] || ""])),
+      })));
+      setLastApproved([]);
+    } catch (err) {
+      alert("Could not undo: " + err.message);
+    } finally {
+      setConfirmingLectures(false);
+    }
   };
 
   const handleConfirmLectures = async (items) => {
@@ -4815,9 +4891,9 @@ export default function PortalPage() {
     }
   );
   const averageProgress = adminStats.totalStudents ? Math.round(adminStats.totalProgress / adminStats.totalStudents) : 0;
-  const unconfirmedLectures = allStudents
-    .filter((student) => !["deactivated", "struckOff"].includes(student.accountStatus))
-    .flatMap((student) => getUnconfirmedLectures(student));
+  const currentStudents = allStudents.filter((student) => !["deactivated", "struckOff"].includes(student.accountStatus));
+  const unconfirmedLectures = currentStudents.flatMap((student) => getUnconfirmedLectures(student));
+  const waitingHomework = currentStudents.flatMap((student) => getWaitingHomework(student));
   const studentsReadyForCertificate = allStudents.filter((student) => isReadyForCertificate(student)).length;
   const unansweredQuestions = allQuestions.filter((q) => !q.reply).length;
 
@@ -5249,6 +5325,7 @@ export default function PortalPage() {
                     <p className="rounded-2xl bg-[#e5f6ec] p-4 text-base text-[#0c5a2f]">Press &quot;Send lecture reminder&quot; on a student. WhatsApp opens with the Urdu message ready, with their name and lectures left. Read it, then press send. The message is also copied: if the chat box is empty, paste it.</p>
                   )}
                   <ConfirmLectures items={unconfirmedLectures} saving={confirmingLectures} undoCount={lastConfirmed.length} onConfirm={handleConfirmLectures} onUndo={handleUndoConfirmLectures} />
+                  <ApproveHomework items={waitingHomework} saving={confirmingLectures} undoCount={lastApproved.length} onConfirm={handleApproveHomework} onUndo={handleUndoApproveHomework} />
 
                   {filteredStudents.length === 0 && <p className={`${card} p-6 text-center text-base text-[#51617a]`}>No student matches. Change the search or choose All.</p>}
                   {paginatedStudents.map((s) => (
@@ -6498,7 +6575,7 @@ export default function PortalPage() {
                 </button>
               </div>
 
-              <div className="mt-4">
+              <div className="mt-4 space-y-3">
                 <ConfirmLectures
                   oneStudent
                   items={getUnconfirmedLectures(adminAssignmentStudent, adminAssignmentStudent.courseId || selectedCourseId)}
@@ -6506,6 +6583,14 @@ export default function PortalPage() {
                   undoCount={lastConfirmed.every((item) => item.uid === adminAssignmentStudent.uid) ? lastConfirmed.length : 0}
                   onConfirm={handleConfirmLectures}
                   onUndo={handleUndoConfirmLectures}
+                />
+                <ApproveHomework
+                  oneStudent
+                  items={getWaitingHomework(adminAssignmentStudent, adminAssignmentStudent.courseId || selectedCourseId)}
+                  saving={confirmingLectures}
+                  undoCount={lastApproved.every((item) => item.uid === adminAssignmentStudent.uid) ? lastApproved.length : 0}
+                  onConfirm={handleApproveHomework}
+                  onUndo={handleUndoApproveHomework}
                 />
               </div>
 

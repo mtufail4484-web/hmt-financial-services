@@ -285,27 +285,64 @@ export function StudentCard({ student, role, canChangeRole, onRole, stats, total
   );
 }
 
-/** One click for every lecture that students marked done and the admin has not confirmed. */
-export function ConfirmLectures({ items, saving, undoCount, onConfirm, onUndo, oneStudent }) {
-  const enough = items.filter((item) => item.watchedEnough);
-  const students = new Set(items.map((item) => item.uid)).size;
+/** One click for many decisions: all of them, or only the good ones when some look doubtful. */
+function ConfirmMany({ label, title, note, done, allLabel, goodLabel, items, good, saving, undoCount, onConfirm, onUndo }) {
   if (!items.length && !undoCount) return null;
   return (
-    <section aria-label="Confirm lectures" className="rounded-2xl border border-[#ecd48a] bg-[#fffaea] p-4">
+    <section aria-label={label} className="rounded-2xl border border-[#ecd48a] bg-[#fffaea] p-4">
       {items.length > 0 ? (
         <>
-          <p className="text-base font-bold">
-            {items.length} {items.length === 1 ? "lecture" : "lectures"} marked done {oneStudent ? "by this student" : `by ${students} ${students === 1 ? "student" : "students"}`}, not confirmed by you yet
-          </p>
-          <p className="text-sm text-[#5f4700]">{enough.length} of {items.length} {items.length === 1 ? "has" : "have"} enough watched time saved.</p>
+          <p className="text-base font-bold">{title}</p>
+          <p className="text-sm text-[#5f4700]">{note}</p>
         </>
-      ) : <p className="text-base font-bold text-[#0c5a2f]">All lectures marked done are confirmed.</p>}
+      ) : <p className="text-base font-bold text-[#0c5a2f]">{done}</p>}
       <div className="mt-3 flex flex-wrap gap-2 empty:hidden">
-        {items.length > 0 && <button type="button" disabled={saving} onClick={() => onConfirm(items)} className={primaryButton}>{saving ? "Saving..." : `Confirm all (${items.length})`}</button>}
-        {enough.length > 0 && enough.length < items.length && <button type="button" disabled={saving} onClick={() => onConfirm(enough)} className={quietButton}>Only those watched enough ({enough.length})</button>}
+        {items.length > 0 && <button type="button" disabled={saving} onClick={() => onConfirm(items)} className={primaryButton}>{saving ? "Saving..." : `${allLabel} (${items.length})`}</button>}
+        {good.length > 0 && good.length < items.length && <button type="button" disabled={saving} onClick={() => onConfirm(good)} className={quietButton}>{goodLabel} ({good.length})</button>}
         {undoCount > 0 && <button type="button" disabled={saving} onClick={onUndo} className={quietButton}>Undo last ({undoCount})</button>}
       </div>
     </section>
+  );
+}
+
+const byWhom = (items, oneStudent) => {
+  const students = new Set(items.map((item) => item.uid)).size;
+  return oneStudent ? "by this student" : `by ${students} ${students === 1 ? "student" : "students"}`;
+};
+
+/** Every lecture that students marked done and the admin has not confirmed. */
+export function ConfirmLectures({ oneStudent, ...props }) {
+  const { items } = props;
+  const good = items.filter((item) => item.watchedEnough);
+  return (
+    <ConfirmMany
+      {...props}
+      good={good}
+      label="Confirm lectures"
+      title={`${items.length} ${items.length === 1 ? "lecture" : "lectures"} marked done ${byWhom(items, oneStudent)}, not confirmed by you yet`}
+      note={`${good.length} of ${items.length} ${items.length === 1 ? "has" : "have"} enough watched time saved.`}
+      done="All lectures marked done are confirmed."
+      allLabel="Confirm all"
+      goodLabel="Only those watched enough"
+    />
+  );
+}
+
+/** Every homework that was sent and has no decision yet. */
+export function ApproveHomework({ oneStudent, ...props }) {
+  const { items } = props;
+  const good = items.filter((item) => item.hasFile);
+  return (
+    <ConfirmMany
+      {...props}
+      good={good}
+      label="Approve homework"
+      title={`${items.length} homework sent ${byWhom(items, oneStudent)}, not checked by you yet`}
+      note={good.length === items.length ? (oneStudent ? "To look at a file first, open it below." : "To look at a file first, open Homework on the student's card.") : `${items.length - good.length} without a file, because the upload did not work.`}
+      done="All homework is checked."
+      allLabel="Approve all homework"
+      goodLabel="Only those with a file"
+    />
   );
 }
 
