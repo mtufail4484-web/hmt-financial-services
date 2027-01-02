@@ -1180,6 +1180,7 @@ export default function HMTFinancialServices() {
               { icon: "🗂️", title: "HMT Unzipper", text: "Free Android app: open ZIP files and take out only what you need", href: "/unzipper", cta: "Download the app" },
               { icon: "🛢️", title: "Gas Khata", text: "Urdu app for LPG shops: sales, cylinders, ledgers and profit", href: "/gas-khata", cta: "Try it for 5 days" },
               { icon: "🌹", title: "HMT Khushboo", text: "Attar and perfume shops: tola and ml, mixing, bills, khata and profit", href: "/khushboo", cta: "Try it for 2 days" },
+              { icon: "🍲", title: "HMT Catering", text: "Caterers and pakwan centres: bookings, degs, ration, khata and profit", href: "/catering", cta: "Try it for 2 days" },
               { icon: "📝", title: "HMT Test Preparation", text: "KP teaching tests: 69 past papers, lessons and Urdu explanations", href: "/test-prep", cta: "Try it for 2 days" },
               { icon: "🧮", title: "HMT Calculator", text: "Free shop calculator: every entry on screen, bills, cash count and profit", href: "/calculator", cta: "Open the calculator" },
               { icon: "🎓", title: "HMT Student Portal", text: "Online courses, mock tests and student ID cards", href: "/portal", cta: "Open portal" },
