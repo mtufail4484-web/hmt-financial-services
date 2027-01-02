@@ -285,6 +285,30 @@ export function StudentCard({ student, role, canChangeRole, onRole, stats, total
   );
 }
 
+/** One click for every lecture that students marked done and the admin has not confirmed. */
+export function ConfirmLectures({ items, saving, undoCount, onConfirm, onUndo, oneStudent }) {
+  const enough = items.filter((item) => item.watchedEnough);
+  const students = new Set(items.map((item) => item.uid)).size;
+  if (!items.length && !undoCount) return null;
+  return (
+    <section aria-label="Confirm lectures" className="rounded-2xl border border-[#ecd48a] bg-[#fffaea] p-4">
+      {items.length > 0 ? (
+        <>
+          <p className="text-base font-bold">
+            {items.length} {items.length === 1 ? "lecture" : "lectures"} marked done {oneStudent ? "by this student" : `by ${students} ${students === 1 ? "student" : "students"}`}, not confirmed by you yet
+          </p>
+          <p className="text-sm text-[#5f4700]">{enough.length} of {items.length} {items.length === 1 ? "has" : "have"} enough watched time saved.</p>
+        </>
+      ) : <p className="text-base font-bold text-[#0c5a2f]">All lectures marked done are confirmed.</p>}
+      <div className="mt-3 flex flex-wrap gap-2 empty:hidden">
+        {items.length > 0 && <button type="button" disabled={saving} onClick={() => onConfirm(items)} className={primaryButton}>{saving ? "Saving..." : `Confirm all (${items.length})`}</button>}
+        {enough.length > 0 && enough.length < items.length && <button type="button" disabled={saving} onClick={() => onConfirm(enough)} className={quietButton}>Only those watched enough ({enough.length})</button>}
+        {undoCount > 0 && <button type="button" disabled={saving} onClick={onUndo} className={quietButton}>Undo last ({undoCount})</button>}
+      </div>
+    </section>
+  );
+}
+
 /** A person in a list: AI course interest, mock test candidates. */
 export function PersonRow({ name, id, details, phone, children }) {
   const chat = whatsAppLink(phone);

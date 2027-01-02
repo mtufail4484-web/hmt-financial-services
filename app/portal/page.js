@@ -58,7 +58,7 @@ import { applyAdminReview, getAdminReview } from "../../lib/adminReview";
 import { getLectureQuiz } from "../../lib/lectureQuizzes";
 import CertificateModal from "./CertificateModal";
 import { buildLectureReminder, isReminderOpen } from "../../lib/lectureReminder";
-import { AdminHome, AdminShell, PersonRow, StudentCard } from "./AdminPanel";
+import { AdminHome, AdminShell, ConfirmLectures, PersonRow, StudentCard } from "./AdminPanel";
 import { QUIZ_PASS_RATIO } from "./LectureQuiz";
 import PortalWelcome from "./PortalWelcome";
 import StudentPortal from "./StudentPortal";
@@ -482,6 +482,8 @@ export default function PortalPage() {
   const [studentPageSize, setStudentPageSize] = useState("10");
   const [adminAssignmentStudent, setAdminAssignmentStudent] = useState(null);
   const [manualCompletionSaving, setManualCompletionSaving] = useState("");
+  const [confirmingLectures, setConfirmingLectures] = useState(false);
+  const [lastConfirmed, setLastConfirmed] = useState([]); // so that one click can also be undone
   const [aiInterestSubmitting, setAiInterestSubmitting] = useState(false);
   const [syncingVerificationRecords, setSyncingVerificationRecords] = useState(false);
   const [studentLoadError, setStudentLoadError] = useState("");
@@ -4670,6 +4672,80 @@ export default function PortalPage() {
     }
   };
 
+  // Lectures a student marked done that the admin has not confirmed yet
+  const getUnconfirmedLectures = (student, courseId = selectedCourseId) => {
+    const { lectureProgress: progressMap, completedVideos: completedIds } = getStudentCourseProgress(student, courseId);
+    return courseVideos
+      .filter((lecture) => isLectureCompleted(progressMap || {}, completedIds || [], lecture) && !getReviewedProgress(student, courseId, lecture).lectureConfirmed)
+      .map((lecture) => {
+        const progress = getLectureProgress(progressMap, lecture);
+        const needed = progress.requiredWatchSeconds || lecture.duration * 60 * WATCH_REQUIRED_RATIO;
+        return { uid: student.uid, courseId, lectureId: lecture.id, watchedEnough: (progress.watchSeconds || 0) >= needed };
+      });
+  };
+
+  // Writes only the admin's own record of each lecture; the student's progress stays as it is
+  const saveLectureConfirmations = async (items, confirmed) => {
+    const review = {
+      lectureConfirmed: confirmed,
+      lectureConfirmedAt: confirmed ? new Date().toISOString() : "",
+      lectureConfirmedBy: confirmed ? user?.email || ADMIN_EMAIL : "",
+    };
+    const byStudent = new Map();
+    items.forEach((item) => byStudent.set(item.uid, [...(byStudent.get(item.uid) || []), item]));
+    const withReviews = (student) =>
+      (byStudent.get(student?.uid) || []).reduce((result, item) => withAdminReview(result, item.courseId, item.lectureId, review), student);
+
+    const entries = [...byStudent];
+    for (let start = 0; start < entries.length; start += 200) {
+      const batch = writeBatch(db);
+      entries.slice(start, start + 200).forEach(([uid, lectures]) => {
+        batch.update(doc(db, "students", uid), Object.assign({}, ...lectures.map((item) => getAdminReviewUpdates(item.courseId, item.lectureId, review))));
+      });
+      await batch.commit();
+    }
+    setAllStudents((prev) => prev.map(withReviews));
+    setAdminAssignmentStudent((prev) => (prev ? withReviews(prev) : prev));
+  };
+
+  const handleConfirmLectures = async (items) => {
+    if (!requireBackupBeforeAdminMutation("confirm lectures")) return;
+    if (!items.length || confirmingLectures) return;
+
+    const students = new Set(items.map((item) => item.uid)).size;
+    const short = items.filter((item) => !item.watchedEnough).length;
+    const question = [
+      `Confirm ${items.length} ${items.length === 1 ? "lecture" : "lectures"} of ${students} ${students === 1 ? "student" : "students"}?`,
+      short ? `${short} of them ${short === 1 ? "shows" : "show"} less watched time than needed. The portal lost some watched time before 29 December, so this can be a mistake of the portal.` : "",
+      "Homework is not approved by this.",
+    ].filter(Boolean).join("\n\n");
+    if (!confirm(question)) return;
+
+    setConfirmingLectures(true);
+    try {
+      await saveLectureConfirmations(items, true);
+      setLastConfirmed(items);
+    } catch (err) {
+      await fetchStudents();
+      alert("Could not confirm all the lectures: " + err.message);
+    } finally {
+      setConfirmingLectures(false);
+    }
+  };
+
+  const handleUndoConfirmLectures = async () => {
+    if (confirmingLectures) return;
+    setConfirmingLectures(true);
+    try {
+      await saveLectureConfirmations(lastConfirmed, false);
+      setLastConfirmed([]);
+    } catch (err) {
+      alert("Could not undo: " + err.message);
+    } finally {
+      setConfirmingLectures(false);
+    }
+  };
+
   const getStudentLectureStats = (student) => {
     const courseProgress = getStudentCourseProgress(student);
     const lp = courseProgress.lectureProgress;
@@ -4739,6 +4815,9 @@ export default function PortalPage() {
     }
   );
   const averageProgress = adminStats.totalStudents ? Math.round(adminStats.totalProgress / adminStats.totalStudents) : 0;
+  const unconfirmedLectures = allStudents
+    .filter((student) => !["deactivated", "struckOff"].includes(student.accountStatus))
+    .flatMap((student) => getUnconfirmedLectures(student));
   const studentsReadyForCertificate = allStudents.filter((student) => isReadyForCertificate(student)).length;
   const unansweredQuestions = allQuestions.filter((q) => !q.reply).length;
 
@@ -5059,6 +5138,7 @@ export default function PortalPage() {
                   onSection={setAdminSubTab}
                   todo={[
                     { label: "Homework to check", count: adminStats.pendingAssignments, onOpen: () => showStudents("pending") },
+                    { label: "Lectures to confirm", count: unconfirmedLectures.length, onOpen: () => showStudents("all") },
                     { label: "Questions to answer", count: unansweredQuestions, onOpen: () => { setForumFilter("unanswered"); setAdminSubTab("questions"); } },
                     { label: "Ready for a certificate", count: studentsReadyForCertificate, onOpen: () => showStudents("ready") },
                     { label: "New names for the AI course", count: pendingAiInterests, onOpen: () => setAdminSubTab("ai") },
@@ -5168,6 +5248,8 @@ export default function PortalPage() {
                   {adminFilter === "left" && isReminderOpen() && filteredStudents.length > 0 && (
                     <p className="rounded-2xl bg-[#e5f6ec] p-4 text-base text-[#0c5a2f]">Press &quot;Send lecture reminder&quot; on a student. WhatsApp opens with the Urdu message ready, with their name and lectures left. Read it, then press send. The message is also copied: if the chat box is empty, paste it.</p>
                   )}
+                  <ConfirmLectures items={unconfirmedLectures} saving={confirmingLectures} undoCount={lastConfirmed.length} onConfirm={handleConfirmLectures} onUndo={handleUndoConfirmLectures} />
+
                   {filteredStudents.length === 0 && <p className={`${card} p-6 text-center text-base text-[#51617a]`}>No student matches. Change the search or choose All.</p>}
                   {paginatedStudents.map((s) => (
                     <StudentCard
@@ -6414,6 +6496,17 @@ export default function PortalPage() {
                 >
                   Close
                 </button>
+              </div>
+
+              <div className="mt-4">
+                <ConfirmLectures
+                  oneStudent
+                  items={getUnconfirmedLectures(adminAssignmentStudent, adminAssignmentStudent.courseId || selectedCourseId)}
+                  saving={confirmingLectures}
+                  undoCount={lastConfirmed.every((item) => item.uid === adminAssignmentStudent.uid) ? lastConfirmed.length : 0}
+                  onConfirm={handleConfirmLectures}
+                  onUndo={handleUndoConfirmLectures}
+                />
               </div>
 
               <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
